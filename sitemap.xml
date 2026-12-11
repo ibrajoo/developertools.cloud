@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- sitemap.xml — developertools.cloud
+     NOTE: the site is currently a single-file app with hash-routed tool/policy
+     pages (#json-formatter, #privacy, ...). Google ignores URL fragments, so
+     only the homepage is listed here. For real per-tool SEO, each tool needs
+     its own real URL (multi-page build) — see the audit report. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://developertools.cloud/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
