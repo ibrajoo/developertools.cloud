@@ -1475,6 +1475,10 @@ function makeCard(t){
 }
 function renderChips(){
   var box=$("#catChips"); box.innerHTML="";
+  var all=document.createElement("button"); all.className="chip"; all.type="button"; all.textContent="All ("+TOOLS.length+")";
+  all.setAttribute("aria-pressed",activeCat===-1?"true":"false");
+  all.onclick=function(){activeCat=-1;renderChips();renderCatalog()};
+  box.appendChild(all);
   var pop=document.createElement("button"); pop.className="chip"; pop.type="button"; pop.textContent="Most Popular ("+POPULAR.length+")";
   pop.setAttribute("aria-pressed",activeCat===-2?"true":"false");
   pop.onclick=function(){activeCat=(activeCat===-2?-1:-2);renderChips();renderCatalog()};
@@ -1483,10 +1487,6 @@ function renderChips(){
   enc.setAttribute("aria-pressed",activeCat===-3?"true":"false");
   enc.onclick=function(){activeCat=(activeCat===-3?-1:-3);renderChips();renderCatalog()};
   box.appendChild(enc);
-  var all=document.createElement("button"); all.className="chip"; all.type="button"; all.textContent="All ("+TOOLS.length+")";
-  all.setAttribute("aria-pressed",activeCat===-1?"true":"false");
-  all.onclick=function(){activeCat=-1;renderChips();renderCatalog()};
-  box.appendChild(all);
   CATS.forEach(function(c,i){
     var count=TOOLS.filter(function(t){return t.cat===i}).length; if(!count)return;
     var b=document.createElement("button"); b.className="chip"; b.type="button";
