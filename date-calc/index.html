@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/date-calc/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How is the years, months, and days breakdown calculated?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It counts whole calendar years first, then whole calendar months from that point, then the remaining days, clamping month-end dates such as January 31 sensibly. That mirrors how people describe ages and tenures, unlike dividing total days by thirty."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do time zones or daylight saving time affect results?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Inputs are calendar dates only, and the difference is computed on UTC midnights, so a daylight saving transition inside the range cannot add or remove an hour. The weekday shown for an added date uses your device's local calendar."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I subtract days instead of adding them?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. In Add / subtract days mode, enter a negative number such as -30 to move backwards from the start date. Offsets from -36,500 to 36,500 days are accepted, roughly a century in either direction."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens if the end date is before the start date?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The totals go negative and the summary says the end date is that many days before the start, while the breakdown still shows the positive calendar distance. Nothing is swapped silently, so sign errors in your inputs stay visible."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,40 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Date Calculator</h2>
-    <p>Find the difference between two dates or add/subtract days from a date. This free online tool is part of the Time, Color &amp; Units collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>This calculator works in two modes: difference mode takes a start and end date and reports total days, hours, and minutes plus a calendar breakdown in years, months, and days; add mode takes a start date and a whole number of days, positive or negative, and returns the resulting date with its weekday. Defaults start from today so you can experiment immediately.</p>
+    <p>It answers everyday planning questions such as contract lengths, warranty expiry, or a delivery date forty-five days out, without spreadsheet formulas. Dates are treated as plain calendar dates in your device time zone, so daylight saving shifts never change the count. Times of day are not supported, and offsets are limited to 36,500 days either way.</p>
+    <h3>Example</h3>
+    <p>January and February 2026 contribute 59 days and the first half of March adds 14, giving 73 days, or two calendar months plus fourteen days.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Mode: Difference between two dates
+Start date: 2026-01-01
+End date: 2026-03-15</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Total days: 73
+Total hours: 1752
+Total minutes: 105120
+Breakdown: 2 months, 14 days
+Summary: End date is 73 days after start date</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Count days until a contract renewal or warranty expiry</li>
+        <li>Find the date forty-five days after an invoice is issued</li>
+        <li>Measure how long a project phase actually lasted in days</li>
+        <li>Work backwards from a deadline to a start date</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Choose Difference between two dates or Add / subtract days from the Mode menu, set the date fields, and click the calculate button. Use a negative day count in add mode to move backwards.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How is the years, months, and days breakdown calculated?</h3>
+    <p>It counts whole calendar years first, then whole calendar months from that point, then the remaining days, clamping month-end dates such as January 31 sensibly. That mirrors how people describe ages and tenures, unlike dividing total days by thirty.</p>
+    <h3>Do time zones or daylight saving time affect results?</h3>
+    <p>No. Inputs are calendar dates only, and the difference is computed on UTC midnights, so a daylight saving transition inside the range cannot add or remove an hour. The weekday shown for an added date uses your device's local calendar.</p>
+    <h3>Can I subtract days instead of adding them?</h3>
+    <p>Yes. In Add / subtract days mode, enter a negative number such as -30 to move backwards from the start date. Offsets from -36,500 to 36,500 days are accepted, roughly a century in either direction.</p>
+    <h3>What happens if the end date is before the start date?</h3>
+    <p>The totals go negative and the summary says the end date is that many days before the start, while the breakdown still shows the positive calendar distance. Nothing is swapped silently, so sign errors in your inputs stay visible.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/cron-builder/">Cron Builder</a> — Build a cron expression visually and see its plain-language explanation.</li>

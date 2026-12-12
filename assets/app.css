@@ -131,3 +131,10 @@ footer p{margin:0 0 10px}
 .seo-section p{margin:0 0 10px;color:var(--muted);max-width:75ch}
 .seo-section ul{margin:0;padding-left:20px;color:var(--muted)}
 .seo-section li{margin:4px 0}
+
+/* --- enriched SEO content: examples + FAQ (2026-12-12) --- */
+.seo-section h2{margin-top:26px}
+.seo-section h2:first-child{margin-top:0}
+.seo-section pre{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:6px 0 12px}
+.seo-section pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86rem;line-height:1.55;color:var(--text);white-space:pre}
+.seo-section .seo-ex-label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 0}

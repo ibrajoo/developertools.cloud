@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/yaml-format/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Will formatting keep my comments and anchors?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Re-serializing drops comments and anchors, because the output is parsed data dumped back as YAML rather than your original text with new spacing. Keep a copy of the commented original, or edit indentation manually when comments carry important explanations."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did valid-looking YAML fail to parse?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tabs in indentation, inconsistent nesting, unquoted colons inside plain scalars, and duplicate keys are frequent culprits. The error message from js-yaml usually names the line, so fix the first problem and re-run, since one bad indent can cascade through the document."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it check my config against a schema?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, it validates YAML syntax only. A misspelled key, a string where your tool expects a number, or a missing required field all pass here and fail later in Kubernetes, Compose, or your CI system, so schema validation remains a separate step."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to anchors and merge keys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Anchors are resolved during parsing and the merged values are written out explicitly, because anchors do not survive the dump. The resulting file means the same thing but can be longer, which is worth knowing before formatting a DRY, anchor-heavy config."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,46 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the YAML Formatter &amp; Validator</h2>
-    <p>Format and validate YAML with js-yaml — re-serializing drops comments and anchors. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste YAML, choose a two-space or four-space indent, and the tool parses the document with js-yaml and writes it back with consistent indentation, confirming validity or reporting the parse error. It is a fast way to normalize hand-edited config, check that lists and nested maps line up, and download a clean .yaml file for a repository or deployment pipeline.</p>
+    <p>Know the trade-off before pasting anything precious: formatting is parse plus dump, so comments and anchors are dropped and the output is the parsed data written back, not your original text. That is fine for generated or uncommented config, but destructive for files where comments explain why a setting exists. Always keep the commented original.</p>
+    <h3>Example</h3>
+    <p>Four-space nesting becomes two-space, and the flow-style ports list is expanded into ordinary block sequence entries.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>title: Example
+owner:
+    name: Ada
+    age: 36
+ports: [8000, 8001]
+debug: true</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>title: Example
+owner:
+  name: Ada
+  age: 36
+ports:
+  - 8000
+  - 8001
+debug: true</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Validate a Kubernetes or CI config before applying it</li>
+        <li>Normalize indentation in a hand-edited compose file before deployment</li>
+        <li>Convert flow-style lists into readable block sequences for easier reviews</li>
+        <li>Find the line causing a YAML parse failure</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste YAML, select an Indent of 2 or 4, and press Format &amp; validate. If it parses, copy the normalized output or Download .yaml; if not, use the error message to find the offending line and try again.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Will formatting keep my comments and anchors?</h3>
+    <p>No. Re-serializing drops comments and anchors, because the output is parsed data dumped back as YAML rather than your original text with new spacing. Keep a copy of the commented original, or edit indentation manually when comments carry important explanations.</p>
+    <h3>Why did valid-looking YAML fail to parse?</h3>
+    <p>Tabs in indentation, inconsistent nesting, unquoted colons inside plain scalars, and duplicate keys are frequent culprits. The error message from js-yaml usually names the line, so fix the first problem and re-run, since one bad indent can cascade through the document.</p>
+    <h3>Does it check my config against a schema?</h3>
+    <p>No, it validates YAML syntax only. A misspelled key, a string where your tool expects a number, or a missing required field all pass here and fail later in Kubernetes, Compose, or your CI system, so schema validation remains a separate step.</p>
+    <h3>What happens to anchors and merge keys?</h3>
+    <p>Anchors are resolved during parsing and the merged values are written out explicitly, because anchors do not survive the dump. The resulting file means the same thing but can be longer, which is worth knowing before formatting a DRY, anchor-heavy config.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/json-format/">JSON Formatter &amp; Validator</a> — Format and validate JSON with error position (line/column).</li>

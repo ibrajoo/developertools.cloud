@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/hmac/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does my signature not match the provider's?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually the signed bytes differ: providers sign the raw request body, so reformatting JSON, adding a newline, or using the wrong key encoding changes everything. Match the exact payload, algorithm, and hex or base64 output they specify."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should the key be text or hexadecimal?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use whichever form the provider issued. Tick Key is hexadecimal only when the secret is given as hex characters; otherwise the typed text is used as-is. The random key button generates hex and ticks the box for you."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which algorithm should I choose?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "SHA-256 is the common default for webhooks and APIs. Use SHA-384 or SHA-512 when the provider specifies them, and SHA-1 only for legacy systems that still require it, since stronger options are preferred."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is HMAC the same as hashing or encryption?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A plain hash uses no key, so anyone can recompute it, and encryption is reversible with the key. HMAC proves a message came from someone holding the secret and was not altered, without hiding its contents. Plan key rotation before a leaked secret forces it urgently."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,37 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the HMAC Generator</h2>
-    <p>Generate HMAC signatures (SHA-1/256/384/512) with a secret key. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Compute an HMAC signature for a message using a secret key, with SHA-256, SHA-384, SHA-512, or SHA-1. The key can be typed as plain text or hexadecimal, output is hex or base64, and a button generates a fresh random 32-byte hex key when you need one for testing a webhook or API integration. The result line confirms the algorithm and bit length, helping you spot a mismatched setting before comparing signatures.</p>
+    <p>Developers use it to verify that a webhook payload really came from the sender, or to reproduce a signature while debugging an integration. The exact message bytes matter: extra spaces or reordered JSON change the result. HMAC-MD5 is not offered because WebCrypto does not provide it, and key and message never leave your browser. Compare signatures using a constant-time method in production code to avoid leaking information through timing differences.</p>
+    <h3>Example</h3>
+    <p>This is the exact HMAC-SHA-256 of that message under that key, so you can reproduce it to confirm your own implementation matches.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Message: Hello, webhook!
+Secret key: secret
+Algorithm: SHA-256
+Output format: Hex</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>7609a81e4bcc9fca9f2b3847b9770b2b003dccc04c39a81e304f8fd399f7399a</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Verify webhook signatures from payment or chat providers</li>
+        <li>Debug why an API rejects your signed request</li>
+        <li>Reproduce a partner signature while building an integration</li>
+        <li>Generate a test key and signature for unit tests</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type the exact message, enter the secret key and tick the hexadecimal box if the key is hex, then choose the algorithm and hex or base64 output. Click Generate HMAC, compare the signature, and copy it if needed.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Why does my signature not match the provider's?</h3>
+    <p>Usually the signed bytes differ: providers sign the raw request body, so reformatting JSON, adding a newline, or using the wrong key encoding changes everything. Match the exact payload, algorithm, and hex or base64 output they specify.</p>
+    <h3>Should the key be text or hexadecimal?</h3>
+    <p>Use whichever form the provider issued. Tick Key is hexadecimal only when the secret is given as hex characters; otherwise the typed text is used as-is. The random key button generates hex and ticks the box for you.</p>
+    <h3>Which algorithm should I choose?</h3>
+    <p>SHA-256 is the common default for webhooks and APIs. Use SHA-384 or SHA-512 when the provider specifies them, and SHA-1 only for legacy systems that still require it, since stronger options are preferred.</p>
+    <h3>Is HMAC the same as hashing or encryption?</h3>
+    <p>No. A plain hash uses no key, so anyone can recompute it, and encryption is reversible with the key. HMAC proves a message came from someone holding the secret and was not altered, without hiding its contents. Plan key rotation before a leaked secret forces it urgently.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/aes-demo/">AES Encryption Demo</a> — Educational AES-GCM encryption demo — encrypt and decrypt in your browser, keys never stored.</li>

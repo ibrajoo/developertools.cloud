@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/json-xml/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I create XML attributes from JSON?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Prefix the key with @_ and tick Treat @_ keys as attributes. For example, an @_id key inside a book object becomes id on the book element, while ordinary keys become child elements. Without the checkbox, @_ keys are rejected so nothing is silently misconverted."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to JSON arrays in XML?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each array item repeats the element named by the array key, so a book array with two objects produces two book elements in order. There is no wrapper element per item, which matches common XML catalog and feed conventions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I convert a single JSON string or number?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The top level must be an object or an array, because XML needs named elements. Wrap a lone value in an object first, for example with a value key, then set a meaningful root element name before converting."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the XML declaration matter?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is optional here. Include it when the receiving system expects a standalone XML document declaring version 1.0 and UTF-8 encoding; omit it when pasting a fragment into an existing document or message template. Escaping is handled automatically, so ampersands and angle brackets in values will not break the document."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,44 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the JSON to XML</h2>
-    <p>Convert JSON to XML with attributes, arrays, and declaration options. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>This converter turns a JSON object or array into XML in your browser. Nested objects become child elements, arrays repeat the same element for each item, and keys prefixed with @_ become attributes when that option is enabled. You can set the root element name, choose two-space, four-space, tab, or single-line output, and include or omit the XML declaration. Special characters in text and attribute values are escaped so the document stays well-formed for parsers.</p>
+    <p>Use it when an API, feed, or legacy system expects XML but your data starts as JSON, for example when preparing a product catalog or testing a SOAP-style payload. Keys must be valid XML names, a lone top-level value cannot be converted, and JSON types such as numbers and booleans become plain text inside elements. Download the result as an .xml file when a partner system needs an actual file rather than pasted text.</p>
+    <h3>Example</h3>
+    <p>With the @_ attribute option and declaration enabled, each book object becomes a repeated element carrying its id as an attribute.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>{"catalog": {"book": [{"@_id": "bk101", "title": "XML Guide", "price": 44.95}, {"@_id": "bk102", "title": "JSON Guide", "price": 39.95}]}}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;catalog&gt;
+  &lt;book id="bk101"&gt;
+    &lt;title&gt;XML Guide&lt;/title&gt;
+    &lt;price&gt;44.95&lt;/price&gt;
+  &lt;/book&gt;
+  &lt;book id="bk102"&gt;
+    &lt;title&gt;JSON Guide&lt;/title&gt;
+    &lt;price&gt;39.95&lt;/price&gt;
+  &lt;/book&gt;
+&lt;/catalog&gt;</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Prepare a JSON product catalog for an XML-only supplier feed</li>
+        <li>Turn API test data into XML for a legacy integration</li>
+        <li>Check how nested arrays map to repeated XML elements</li>
+        <li>Generate a small XML config from structured JSON quickly</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste JSON, set the root element name if your object has several top-level keys, choose indentation, and tick the declaration and @_ attribute options as needed. Click Convert to XML, then copy the result or download it as an .xml file.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How do I create XML attributes from JSON?</h3>
+    <p>Prefix the key with @_ and tick Treat @_ keys as attributes. For example, an @_id key inside a book object becomes id on the book element, while ordinary keys become child elements. Without the checkbox, @_ keys are rejected so nothing is silently misconverted.</p>
+    <h3>What happens to JSON arrays in XML?</h3>
+    <p>Each array item repeats the element named by the array key, so a book array with two objects produces two book elements in order. There is no wrapper element per item, which matches common XML catalog and feed conventions.</p>
+    <h3>Can I convert a single JSON string or number?</h3>
+    <p>No. The top level must be an object or an array, because XML needs named elements. Wrap a lone value in an object first, for example with a value key, then set a meaningful root element name before converting.</p>
+    <h3>Does the XML declaration matter?</h3>
+    <p>It is optional here. Include it when the receiving system expects a standalone XML document declaring version 1.0 and UTF-8 encoding; omit it when pasting a fragment into an existing document or message template. Escaping is handled automatically, so ampersands and angle brackets in values will not break the document.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/xml-json/">XML to JSON</a> — Convert XML to JSON with attributes and text nodes preserved.</li>

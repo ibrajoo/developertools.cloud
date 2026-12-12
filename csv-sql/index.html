@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/csv-sql/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does type inference work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A column of whole numbers becomes INTEGER, decimals become REAL, true and false values become BOOLEAN, and anything else stays TEXT. Untick inference if codes or phone numbers must remain text exactly as written."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if my CSV has no header row?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Untick First row is a header and columns are named col1, col2, and so on, with every row treated as data. You can rename columns later in your database or edit the generated SQL."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to empty cells and messy headers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Empty cells become NULL. Spaces and invalid characters in headers are replaced with underscores, leading digits are dropped, and duplicates get a numeric suffix; the result message lists every rename."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which SQL dialects are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Generic, MySQL, PostgreSQL, and SQLite identifier quoting are offered, with backticks for MySQL and double quotes otherwise. You can also toggle the CREATE TABLE and multi-row INSERT options. Opening the CSV in a spreadsheet first helps spot stray blank rows and shifted columns."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,45 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the CSV to SQL</h2>
-    <p>Convert CSV rows to SQL INSERT statements with an optional CREATE TABLE. This free online tool is part of the SQL &amp; Databases collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Convert CSV rows into ready-to-run SQL: an optional CREATE TABLE plus INSERT statements, with column types inferred from the values. The first row can be treated as headers, empty cells become NULL, and strings are escaped by doubling single quotes. Header names are cleaned into valid column names and any renames are reported. Quoted CSV fields containing commas or line breaks are parsed correctly instead of splitting rows in the wrong places.</p>
+    <p>It is built for loading spreadsheet exports, reports, or sample data into MySQL, PostgreSQL, SQLite, or a generic SQL database without hand-writing inserts. Every row must have the same number of fields, inference can be switched off to make all columns TEXT, and nothing is executed until you run the SQL yourself. Testing the generated SQL on a copy of your database first protects real data from inference surprises.</p>
+    <h3>Example</h3>
+    <p>Headers become column names, numeric and boolean columns are inferred, and both CSV rows land in one multi-row INSERT statement.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>id,name,age,active
+1,Ada,36,true
+2,Bob,28,false</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>CREATE TABLE "users" (
+  "id" INTEGER,
+  "name" TEXT,
+  "age" INTEGER,
+  "active" BOOLEAN
+);
+
+INSERT INTO users ("id", "name", "age", "active") VALUES
+  (1, 'Ada', 36, TRUE),
+  (2, 'Bob', 28, FALSE);</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Load a spreadsheet export into a SQL database table</li>
+        <li>Seed test data from a CSV report or sample file</li>
+        <li>Prototype table columns from real tabular data quickly</li>
+        <li>Import contacts, products, or orders without manual inserts</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste CSV text, set the table name and dialect, and confirm the header-row, type-inference, CREATE TABLE, and multi-row options. Click Convert to SQL, check any header renames, then copy the statements or download them as an .sql file.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How does type inference work?</h3>
+    <p>A column of whole numbers becomes INTEGER, decimals become REAL, true and false values become BOOLEAN, and anything else stays TEXT. Untick inference if codes or phone numbers must remain text exactly as written.</p>
+    <h3>What if my CSV has no header row?</h3>
+    <p>Untick First row is a header and columns are named col1, col2, and so on, with every row treated as data. You can rename columns later in your database or edit the generated SQL.</p>
+    <h3>What happens to empty cells and messy headers?</h3>
+    <p>Empty cells become NULL. Spaces and invalid characters in headers are replaced with underscores, leading digits are dropped, and duplicates get a numeric suffix; the result message lists every rename.</p>
+    <h3>Which SQL dialects are supported?</h3>
+    <p>Generic, MySQL, PostgreSQL, and SQLite identifier quoting are offered, with backticks for MySQL and double quotes otherwise. You can also toggle the CREATE TABLE and multi-row INSERT options. Opening the CSV in a spreadsheet first helps spot stray blank rows and shifted columns.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/sql-minify/">SQL Minifier</a> — Minify SQL to a single line — lightweight built-in minifier (not sql-formatter).</li>

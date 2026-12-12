@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/xml-format/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does this validate XML against a schema?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It checks well-formedness only: matching tags, quoted attributes, and legal characters. It does not load an XSD or DTD, so an element in the wrong place or a missing required child will still format cleanly even though a schema validator would reject it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are comments and CDATA sections kept?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The built-in formatter preserves comments, CDATA sections, and processing instructions, and keeps the XML declaration when one is present. That makes it safe for feeds and configs where comments carry meaning, unlike a quick parse-and-reserialize that strips them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my XML fail to format?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Common causes are unclosed or mismatched tags, unquoted attribute values, a raw ampersand that should be written as an entity, or multiple root elements. Fix the first reported problem and run it again, since one early error can hide later ones."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I download the formatted XML?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. After formatting, Copy output puts the result on the clipboard and Download .xml saves it as a file. Choose the indent first, two spaces, four spaces, or tab, because the download uses exactly the formatting shown in the output pane."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,40 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the XML Formatter &amp; Validator</h2>
-    <p>Format XML and check well-formedness — lightweight built-in formatter (not a full XML validator). This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste XML, choose a two-space, four-space, or tab indent, and the formatter parses the document and reprints it with consistent nesting so elements, attributes, and text are easy to scan. Comments, CDATA sections, and processing instructions are preserved, the XML declaration is kept when present, and malformed markup returns an error instead of a half-formatted guess.</p>
+    <p>It helps when an API response, feed, sitemap, or config file arrives as one long line and you need to read or diff it. Be clear about the limit: this checks well-formedness only, meaning balanced tags and legal syntax, not validity against an XSD schema or DTD, so schema errors pass unnoticed during ordinary schema validation work.</p>
+    <h3>Example</h3>
+    <p>The one-line catalog becomes readable nested markup, with the declaration and the book id attribute preserved exactly as supplied.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;catalog&gt;&lt;book id="bk101"&gt;&lt;title&gt;XML Guide&lt;/title&gt;&lt;price&gt;44.95&lt;/price&gt;&lt;/book&gt;&lt;/catalog&gt;</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;catalog&gt;
+  &lt;book id="bk101"&gt;
+    &lt;title&gt;XML Guide&lt;/title&gt;
+    &lt;price&gt;44.95&lt;/price&gt;
+  &lt;/book&gt;
+&lt;/catalog&gt;</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Pretty-print a one-line API response before reading it</li>
+        <li>Find an unclosed tag in a hand-edited config file</li>
+        <li>Reindent a sitemap so version-control diffs stay readable</li>
+        <li>Check an RSS feed is well-formed before publishing</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste XML into the input pane, pick an Indent of 2, 4, or Tab, and press Format &amp; validate. Read the success or error message, then Copy output or Download .xml; inputs up to one million characters are accepted.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Does this validate XML against a schema?</h3>
+    <p>No. It checks well-formedness only: matching tags, quoted attributes, and legal characters. It does not load an XSD or DTD, so an element in the wrong place or a missing required child will still format cleanly even though a schema validator would reject it.</p>
+    <h3>Are comments and CDATA sections kept?</h3>
+    <p>Yes. The built-in formatter preserves comments, CDATA sections, and processing instructions, and keeps the XML declaration when one is present. That makes it safe for feeds and configs where comments carry meaning, unlike a quick parse-and-reserialize that strips them.</p>
+    <h3>Why did my XML fail to format?</h3>
+    <p>Common causes are unclosed or mismatched tags, unquoted attribute values, a raw ampersand that should be written as an entity, or multiple root elements. Fix the first reported problem and run it again, since one early error can hide later ones.</p>
+    <h3>Can I download the formatted XML?</h3>
+    <p>Yes. After formatting, Copy output puts the result on the clipboard and Download .xml saves it as a file. Choose the indent first, two spaces, four spaces, or tab, because the download uses exactly the formatting shown in the output pane.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/dotenv/">.env Parser &amp; Validator</a> — Parse and validate .env files, convert to JSON, YAML, or shell export — with secret detection.</li>

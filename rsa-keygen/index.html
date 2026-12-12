@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/rsa-keygen/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Should I generate a 2048-bit or 4096-bit key?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "2048 bits is the common minimum and generates and operates quickly, while 4096 bits adds margin for long-lived keys at the cost of slower operations and larger ciphertexts. Match whatever your counterpart system expects, and prefer 4096 for keys protecting data for years."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why can I only encrypt 190 bytes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "RSA-OAEP with SHA-256 reserves space for padding and the hash, leaving key size minus overhead: 190 bytes at 2048 bits and 446 at 4096 bits. Real systems encrypt a random AES key with RSA and the actual message with AES, called hybrid encryption."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can this tool sign messages or make SSH keys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is RSA-OAEP encryption only and cannot sign, verify, or produce OpenSSH format. The separate SSH Key Generator on this site makes RSA keys in authorized_keys format, and signing needs an RSA-PSS or PKCS#1 v1.5 tool instead."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How should I store the private key?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is unencrypted PEM, so the file itself is the credential: keep it off shared drives, restrict its permissions, and never paste it into tickets or chats. Keys are generated locally and never leave the browser, but your own storage still decides their safety."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,39 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the RSA Key Pair Generator</h2>
-    <p>Generate RSA-OAEP key pairs, export PEM/JWK, and encrypt and decrypt — all local. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Generate a 2048- or 4096-bit RSA-OAEP key pair with SHA-256 via WebCrypto, and export the public key as SPKI PEM or JWK and the private key as unencrypted PKCS#8 PEM, each with copy and download buttons. Below, encrypt short text with a pasted public key in PEM or JWK form, and decrypt Base64 ciphertext with the matching private key, all without anything leaving the browser.</p>
+    <p>It fits learning how RSA encryption works, producing test keys for an integration, or encrypting a small secret such as a symmetric key for someone else. RSA-OAEP here cannot sign, and plaintext is capped at 190 bytes for 2048-bit keys or 446 bytes for 4096-bit keys, so longer messages need hybrid encryption, which is not offered.</p>
+    <h3>Example</h3>
+    <p>Generated keys and OAEP padding are random, so ciphertext differs every time and only the formats and limits are illustrated.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Key size: 2048 bits
+Action: Generate key pair
+Plaintext to encrypt: session-key-42</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Public key shape: -----BEGIN PUBLIC KEY----- [base64 SPKI lines] -----END PUBLIC KEY-----
+Private key shape: -----BEGIN PRIVATE KEY----- [base64 PKCS#8 lines] -----END PRIVATE KEY-----
+Max plaintext: 190 bytes, Hash: SHA-256, Format: RSA-OAEP
+Ciphertext: [Base64, 256 bytes for a 2048-bit key]</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Create test RSA keys for an API integration sandbox</li>
+        <li>Encrypt a short secret for a colleague's public key</li>
+        <li>Learn why RSA plaintext limits are so small</li>
+        <li>Export a public key as JWK for a web application</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Pick a Key size, press Generate key pair, and copy or download the public PEM, private PEM, and public JWK. Then paste a public key and short plaintext under Encrypt, and reverse the process under Decrypt with the private key and Base64 ciphertext.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Should I generate a 2048-bit or 4096-bit key?</h3>
+    <p>2048 bits is the common minimum and generates and operates quickly, while 4096 bits adds margin for long-lived keys at the cost of slower operations and larger ciphertexts. Match whatever your counterpart system expects, and prefer 4096 for keys protecting data for years.</p>
+    <h3>Why can I only encrypt 190 bytes?</h3>
+    <p>RSA-OAEP with SHA-256 reserves space for padding and the hash, leaving key size minus overhead: 190 bytes at 2048 bits and 446 at 4096 bits. Real systems encrypt a random AES key with RSA and the actual message with AES, called hybrid encryption.</p>
+    <h3>Can this tool sign messages or make SSH keys?</h3>
+    <p>No. It is RSA-OAEP encryption only and cannot sign, verify, or produce OpenSSH format. The separate SSH Key Generator on this site makes RSA keys in authorized_keys format, and signing needs an RSA-PSS or PKCS#1 v1.5 tool instead.</p>
+    <h3>How should I store the private key?</h3>
+    <p>It is unencrypted PEM, so the file itself is the credential: keep it off shared drives, restrict its permissions, and never paste it into tickets or chats. Keys are generated locally and never leave the browser, but your own storage still decides their safety.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/file-hasher/">File Hasher / Checksum</a> — Hash files with SHA-1/256/384/512, chunked streaming, with SRI output — nothing uploaded.</li>

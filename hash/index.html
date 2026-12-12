@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/hash/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which hash algorithm should I choose?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "SHA-256 is the sensible default for integrity checks and fingerprints. Use SHA-384 or SHA-512 when a specification asks for them. Avoid MD5 and SHA-1 for anything security-related because collisions can be manufactured; they remain here only for matching legacy checksums you were given."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I hash a file instead of text?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, pick a file below the text area and its digest is computed with the selected SHA algorithm. MD5 file hashing is not offered, so switch to SHA-256 first. The file is read locally in your browser, which keeps large downloads and private documents on your device."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my hash not match the expected value?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually the input differs invisibly: a trailing newline, extra spaces, different line endings, or a different character encoding all change the digest completely. Check whether the expected hash was computed over the raw file bytes or over text, and remove accidental whitespace before recomputing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to paste sensitive text here to hash it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hashing runs locally in your browser and the text is not uploaded. Even so, a hash of a low-entropy secret such as a short password can be brute-forced by anyone who sees the digest, so do not share hashes of guessable values."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Hash Generator (MD5 / SHA)</h2>
-    <p>Generate MD5 and SHA-1/256/384/512 hashes — MD5 for integrity checks only, not security. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Compute a hexadecimal hash digest of any text using MD5, SHA-1, SHA-256, SHA-384, or SHA-512, with SHA-256 selected by default. The status line confirms the algorithm and digest size in bits. You can also hash a file with the SHA algorithms, which is the practical way to verify a downloaded archive against a published checksum.</p>
+    <p>Hashes are for integrity checks and fingerprinting, not for storing passwords, which need a slow salted algorithm such as bcrypt or Argon2. MD5 and SHA-1 are both broken for security purposes, so MD5 here is labelled integrity only and file hashing with MD5 is refused; choose SHA-256 or a stronger algorithm whenever collisions would actually matter.</p>
+    <h3>Example</h3>
+    <p>This is the SHA-256 digest of the exact text hello world with no trailing newline, shown as 64 hex characters.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>hello world</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Verify a downloaded file against its published SHA-256 checksum</li>
+        <li>Fingerprint a config or payload to detect unexpected changes</li>
+        <li>Generate a cache key or content identifier from text</li>
+        <li>Compare two strings for equality without sharing the originals</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste text, choose an algorithm from the menu (SHA-256 unless you need another), and click Compute hash. To verify a download instead, select the file below and compare the displayed digest with the published checksum.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Which hash algorithm should I choose?</h3>
+    <p>SHA-256 is the sensible default for integrity checks and fingerprints. Use SHA-384 or SHA-512 when a specification asks for them. Avoid MD5 and SHA-1 for anything security-related because collisions can be manufactured; they remain here only for matching legacy checksums you were given.</p>
+    <h3>Can I hash a file instead of text?</h3>
+    <p>Yes, pick a file below the text area and its digest is computed with the selected SHA algorithm. MD5 file hashing is not offered, so switch to SHA-256 first. The file is read locally in your browser, which keeps large downloads and private documents on your device.</p>
+    <h3>Why does my hash not match the expected value?</h3>
+    <p>Usually the input differs invisibly: a trailing newline, extra spaces, different line endings, or a different character encoding all change the digest completely. Check whether the expected hash was computed over the raw file bytes or over text, and remove accidental whitespace before recomputing.</p>
+    <h3>Is it safe to paste sensitive text here to hash it?</h3>
+    <p>Hashing runs locally in your browser and the text is not uploaded. Even so, a hash of a low-entropy secret such as a short password can be brute-forced by anyone who sees the digest, so do not share hashes of guessable values.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/jwt/">JWT Decoder</a> — Decode, encode, and verify JWTs — verify HS/RS/PS/ES/EdDSA signatures and show header, payload and expiry.</li>

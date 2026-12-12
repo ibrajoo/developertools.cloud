@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/url-parser/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does my URL fail to parse?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A scheme such as https:// is required; a bare domain like example.com/path is rejected by the URL standard. Add the scheme and check for spaces or stray characters copied from a document or chat message."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does port show as default mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The URL did not specify a port, so the scheme default applies, 443 for https and 80 for http. An explicit non-default port, such as 8443, is shown as its number and included in the origin."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are query parameters decoded?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each name and value pair is listed separately with percent-encoding decoded, so color=dark%20red appears as dark red. Repeated parameter names appear as separate rows, though the copied JSON keeps the last value per name."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to paste a URL with a password?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Parsing happens locally in your browser and credentials are only displayed back to you, never transmitted. Still, avoid sharing screenshots or copied JSON that include the password field with anyone else. Copying the JSON breakdown into a ticket saves teammates from reparsing the same long link."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,41 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the URL Parser</h2>
-    <p>Break a URL into scheme, host, port, path, query, and fragment. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Break any URL into its parts: scheme, username, password, host, port, path, query string, fragment, and origin, shown in a clear table. Query parameters are also listed individually with decoded names and values, and the whole breakdown can be copied as JSON for use in code, tests, or documentation. Percent-encoded path and query values are presented readably, while the copied JSON keeps every component separately addressable.</p>
+    <p>It helps when debugging redirect chains, OAuth callbacks, signed links, and analytics parameters that are hard to read in one long string. Parsing uses the browser URL standard, so a missing scheme is an error rather than a guess. Credentials inside a URL are displayed on your screen only and never sent anywhere. That separation is especially helpful when a signed link contains several opaque tokens and expiry parameters.</p>
+    <h3>Example</h3>
+    <p>Host, non-default port, path, both query parameters, and the fragment are separated so each piece can be checked independently.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>https://shop.example.com:8443/products/shoes?color=red&amp;size=42#reviews</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Scheme: https:
+Host: shop.example.com
+Port: 8443
+Path: /products/shoes
+Query string: ?color=red&amp;size=42
+Fragment: #reviews
+Origin: https://shop.example.com:8443
+Query parameters: color=red, size=42</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Debug OAuth callback and redirect URLs piece by piece</li>
+        <li>Inspect tracking parameters hiding in a shared link</li>
+        <li>Verify host and port before configuring an API client</li>
+        <li>Extract query values without writing parsing code first</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the complete URL including its scheme, then click Parse to see the component table and the decoded query parameter list. Use Copy as JSON when you need the breakdown in code, a test fixture, or a bug report.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Why does my URL fail to parse?</h3>
+    <p>A scheme such as https:// is required; a bare domain like example.com/path is rejected by the URL standard. Add the scheme and check for spaces or stray characters copied from a document or chat message.</p>
+    <h3>What does port show as default mean?</h3>
+    <p>The URL did not specify a port, so the scheme default applies, 443 for https and 80 for http. An explicit non-default port, such as 8443, is shown as its number and included in the origin.</p>
+    <h3>How are query parameters decoded?</h3>
+    <p>Each name and value pair is listed separately with percent-encoding decoded, so color=dark%20red appears as dark red. Repeated parameter names appear as separate rows, though the copied JSON keeps the last value per name.</p>
+    <h3>Is it safe to paste a URL with a password?</h3>
+    <p>Parsing happens locally in your browser and credentials are only displayed back to you, never transmitted. Still, avoid sharing screenshots or copied JSON that include the password field with anyone else. Copying the JSON breakdown into a ticket saves teammates from reparsing the same long link.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/qr-reader/">QR Code Reader</a> — Decode a QR code from an uploaded image — entirely in your browser.</li>

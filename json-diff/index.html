@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/json-diff/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is an RFC 6902 JSON Patch?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is a standard list of add, remove, and replace operations, each with a JSON Pointer path such as /address/city. Applying the operations in order to the original document yields the modified document, which makes patches handy for APIs, tests, and audit trails."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are arrays compared?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "By index: element 0 against element 0, element 1 against element 1, and so on, with extra trailing elements reported as additions or removals. Inserting an item at the front therefore shows as many changed indexes rather than one insertion, a known limit of structural diffs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does key order or formatting affect the result?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Both inputs are parsed as JSON first, so whitespace, indentation, and object key order do not create differences. Only actual values matter, which is the main advantage over a plain text diff for JSON files that tools rewrite frequently."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if one side is invalid JSON?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The comparison stops and reports the parse problem instead of diffing garbage. Fix trailing commas, single quotes, or unquoted keys, which JSON forbids, then run Compare again; both documents must parse before any patch can be produced."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,46 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the JSON Diff</h2>
-    <p>Compare two JSON documents and get an RFC 6902 JSON Patch — hand-rolled structural diff. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste an original JSON document and a modified version, press Compare, and the tool walks both structures to list what was added, removed, or changed, followed by an RFC 6902 JSON Patch you can copy or download. Objects are compared by key and arrays by index, paths use JSON Pointer escaping, and identical documents are reported as having no differences.</p>
+    <p>Use it to review config changes, API response drift, fixture updates, or a generated file that changed unexpectedly, when a line diff drowns the real change in formatting noise. Because arrays compare by index, inserting one element early looks like many replacements, so read array patches with that behavior in mind when reading those patches.</p>
+    <h3>Example</h3>
+    <p>Three values changed and one key was added, and applying this patch to the original document reproduces the modified one exactly.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Original JSON (A): {"name":"Ada","age":36,"tags":["admin","dev"],"address":{"city":"Cairo","zip":"11511"}}
+Modified JSON (B): {"name":"Ada","age":37,"tags":["admin","ops"],"address":{"city":"Giza","zip":"11511"},"active":true}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>~ /age: 36 -&gt; 37
+~ /tags/1: "dev" -&gt; "ops"
+~ /address/city: "Cairo" -&gt; "Giza"
++ /active: true
+
+JSON Patch (RFC 6902):
+[
+  {"op": "replace", "path": "/age", "value": 37},
+  {"op": "replace", "path": "/tags/1", "value": "ops"},
+  {"op": "replace", "path": "/address/city", "value": "Giza"},
+  {"op": "add", "path": "/active", "value": true}
+]</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Review what changed between two environment config files</li>
+        <li>Spot drift between expected and actual API responses</li>
+        <li>Produce a JSON Patch for an update endpoint test</li>
+        <li>Check a regenerated fixture before committing it to version control</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the Original JSON (A) and Modified JSON (B) into their panes and press Compare. Read the added, removed, and changed summary with its readable change list, then Copy patch or Download patch to save the RFC 6902 operations.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What is an RFC 6902 JSON Patch?</h3>
+    <p>It is a standard list of add, remove, and replace operations, each with a JSON Pointer path such as /address/city. Applying the operations in order to the original document yields the modified document, which makes patches handy for APIs, tests, and audit trails.</p>
+    <h3>How are arrays compared?</h3>
+    <p>By index: element 0 against element 0, element 1 against element 1, and so on, with extra trailing elements reported as additions or removals. Inserting an item at the front therefore shows as many changed indexes rather than one insertion, a known limit of structural diffs.</p>
+    <h3>Does key order or formatting affect the result?</h3>
+    <p>No. Both inputs are parsed as JSON first, so whitespace, indentation, and object key order do not create differences. Only actual values matter, which is the main advantage over a plain text diff for JSON files that tools rewrite frequently.</p>
+    <h3>What if one side is invalid JSON?</h3>
+    <p>The comparison stops and reports the parse problem instead of diffing garbage. Fix trailing commas, single quotes, or unquoted keys, which JSON forbids, then run Compare again; both documents must parse before any patch can be produced.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/yaml-format/">YAML Formatter &amp; Validator</a> — Format and validate YAML with js-yaml — re-serializing drops comments and anchors.</li>

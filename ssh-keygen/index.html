@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/ssh-keygen/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which SSH key type should I choose?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ed25519 is the usual first choice: small keys, fast signing, and wide modern support. Pick RSA-4096 when an older server or appliance rejects Ed25519, and ECDSA P-256 or P-384 when a policy or platform specifically requires elliptic-curve keys of that family."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where does the public key go?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Paste the one-line ssh-ed25519 or ssh-rsa public key into the authorized_keys file on the server, or into your Git host's SSH keys settings. The public half is safe to share; the PEM private key must stay on your machine and never be uploaded anywhere."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the private key protected by a passphrase?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is exported as unencrypted PKCS#8 PEM, so treat the file itself as the credential and store it with restrictive permissions, such as chmod 600. If you need a passphrase, add one afterwards with ssh-keygen -p on a machine you control."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are the keys generated on a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, generation happens locally with WebCrypto and the keys never leave your browser, as the tool notes state. That still leaves your own device security in scope, so generate production keys on a trusted machine and download them straight to safe storage."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,41 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the SSH Key Generator</h2>
-    <p>Generate Ed25519, RSA, and ECDSA SSH key pairs locally with WebCrypto — public key, PEM private key, and fingerprint. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Choose Ed25519, RSA-2048, RSA-4096, or ECDSA P-256 or P-384 and generate an SSH key pair with WebCrypto, entirely in the browser. You get the public key in OpenSSH authorized_keys format for pasting onto a server, the private key as unencrypted PKCS#8 PEM, and the SHA-256 fingerprint for verifying the key on first connection, each with copy and download buttons.</p>
+    <p>Use it to provision a fresh server login, a deploy key, or a test account without opening a terminal. Two cautions matter: the private key has no passphrase, so anyone who copies it owns the login, and Ed25519 needs a modern browser with WebCrypto support, falling back to RSA or ECDSA if generation fails on that particular browser setup.</p>
+    <h3>Example</h3>
+    <p>Every generation creates fresh random keys, so your base64 blocks and fingerprint will differ from this shape-only illustration.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Key type: Ed25519
+Action: Generate key pair</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Public key (OpenSSH authorized_keys format):
+ssh-ed25519 [base64 public key]
+Private key (PEM, PKCS#8, unencrypted):
+-----BEGIN PRIVATE KEY-----
+[base64 private key lines]
+-----END PRIVATE KEY-----
+Fingerprint (SHA-256): SHA256:[base64 fingerprint]</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Create a login key for a new VPS before first SSH access</li>
+        <li>Generate a deploy key for a single repository or server</li>
+        <li>Make an ECDSA key for a system that rejects Ed25519</li>
+        <li>Check the fingerprint format before trusting a host key</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Select a Key type, press Generate key pair, then copy or download the public key, private key, and fingerprint from their labeled panes. Install the public line on the server, save the private PEM somewhere safe, and compare the fingerprint when you first connect.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Which SSH key type should I choose?</h3>
+    <p>Ed25519 is the usual first choice: small keys, fast signing, and wide modern support. Pick RSA-4096 when an older server or appliance rejects Ed25519, and ECDSA P-256 or P-384 when a policy or platform specifically requires elliptic-curve keys of that family.</p>
+    <h3>Where does the public key go?</h3>
+    <p>Paste the one-line ssh-ed25519 or ssh-rsa public key into the authorized_keys file on the server, or into your Git host's SSH keys settings. The public half is safe to share; the PEM private key must stay on your machine and never be uploaded anywhere.</p>
+    <h3>Is the private key protected by a passphrase?</h3>
+    <p>No. It is exported as unencrypted PKCS#8 PEM, so treat the file itself as the credential and store it with restrictive permissions, such as chmod 600. If you need a passphrase, add one afterwards with ssh-keygen -p on a machine you control.</p>
+    <h3>Are the keys generated on a server?</h3>
+    <p>No, generation happens locally with WebCrypto and the keys never leave your browser, as the tool notes state. That still leaves your own device security in scope, so generate production keys on a trusted machine and download them straight to safe storage.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/ulid/">ULID Generator</a> — Generate ULIDs, decode them to timestamps, and convert ULID to and from UUID.</li>

@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/js-minify/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How is this different from Terser or UglifyJS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Those tools parse your code and rename variables, drop dead code, and fold constants, which shrinks far more but needs care with scope. This minifier only removes comments and whitespace and never renames anything, so output stays debuggable but larger than a real minifier's."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can minifying break my JavaScript?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It can in edge cases. Collapsing whitespace may alter spaces inside strings or template literals, and joining lines can change automatic semicolon insertion, for example after a return statement. Always run the minified output once before deploying it, especially for code with regex literals."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are comments inside strings removed by mistake?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The comment stripper tracks quoted strings, so a // or /* sequence inside a string literal is kept as data. That protection covers comment removal; the later whitespace pass is simpler, which is another reason to test code containing significant spaces in strings."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much smaller will my file get?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Typically the indentation and comment share of the file, often 10 to 30 percent for hand-written code. The status line shows exact character counts and the percentage saved. For production bundles, a bundler with Terser and gzip will go much further."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,37 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the JavaScript Minifier</h2>
-    <p>Lightweight built-in JavaScript minifier — strips comments and whitespace (not Terser). This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>This lightweight built-in minifier strips line and block comments, collapses runs of whitespace, and removes spaces around operators and punctuation, then reports the before and after character counts and the percentage saved overall. Comment removal is string-aware, so comment-like text inside quoted strings is not mistaken for an actual comment and deleted from your code.</p>
+    <p>It gives a quick size reduction for a small script you embed in a page or paste somewhere size-limited. It is not Terser: there is no variable renaming, dead-code elimination, or scope analysis, so savings are modest. Test the output before shipping, because whitespace collapsing can affect string contents, template literals, regexes, and automatic semicolon insertion edge cases.</p>
+    <h3>Example</h3>
+    <p>The comment disappears and spacing around punctuation is removed, while names and logic stay completely untouched and readable.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>// add two numbers
+function add(a, b) {
+  return a + b;
+}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>function add(a,b){return a+b;}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Shrink a small inline script before embedding it in a page</li>
+        <li>Reduce a snippet to fit a size-limited field or message</li>
+        <li>Strip comments from code you are about to share</li>
+        <li>Estimate whitespace overhead before adopting a real bundler</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste JavaScript into the Input box and click Minify. Check the character counts and percentage saved in the status line, copy the output, and run it once to confirm strings and semicolons still behave as intended.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How is this different from Terser or UglifyJS?</h3>
+    <p>Those tools parse your code and rename variables, drop dead code, and fold constants, which shrinks far more but needs care with scope. This minifier only removes comments and whitespace and never renames anything, so output stays debuggable but larger than a real minifier's.</p>
+    <h3>Can minifying break my JavaScript?</h3>
+    <p>It can in edge cases. Collapsing whitespace may alter spaces inside strings or template literals, and joining lines can change automatic semicolon insertion, for example after a return statement. Always run the minified output once before deploying it, especially for code with regex literals.</p>
+    <h3>Are comments inside strings removed by mistake?</h3>
+    <p>No. The comment stripper tracks quoted strings, so a // or /* sequence inside a string literal is kept as data. That protection covers comment removal; the later whitespace pass is simpler, which is another reason to test code containing significant spaces in strings.</p>
+    <h3>How much smaller will my file get?</h3>
+    <p>Typically the indentation and comment share of the file, often 10 to 30 percent for hand-written code. The status line shows exact character counts and the percentage saved. For production bundles, a bundler with Terser and gzip will go much further.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/css-minify/">CSS Minifier</a> — Lightweight built-in CSS minifier — single-line minification.</li>

@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/ulid/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How is a ULID structured?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A ULID is 26 Crockford Base32 characters encoding 128 bits: a 48-bit millisecond timestamp in the first ten characters and 80 bits of randomness in the remaining sixteen. That layout is why ULIDs sort by creation time as plain strings."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "ULID or UUID for primary keys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Choose ULIDs when insert order and index locality matter, since time-ordered keys cluster at the end of a B-tree instead of scattering randomly. UUIDs remain the safer default when ecosystems, tooling, or hiding creation time matter more than sortability."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does monotonic mode do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Within the same millisecond it increments the random part instead of re-rolling it, guaranteeing each new ULID sorts after the previous one. Without it, same-millisecond ULIDs share a timestamp prefix but their random suffixes can sort in any order."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which characters are invalid in a ULID?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The letters I, L, O, and U are excluded from the Crockford alphabet to avoid confusion with digits and each other, and a ULID must be exactly 26 characters. The decoder rejects those letters and wrong lengths with a specific message."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,38 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the ULID Generator</h2>
-    <p>Generate ULIDs, decode them to timestamps, and convert ULID to and from UUID. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Generate up to one hundred ULIDs at once, optionally monotonic so identifiers created within the same millisecond still sort in creation order, then copy or download the list. A decoder breaks any ULID into its millisecond timestamp, UTC date, random part, and equivalent UUID, and a converter turns a UUID back into the ULID with the same 128 bits.</p>
+    <p>ULIDs suit database primary keys, log correlation IDs, and filenames where lexicographic sort order should match creation time, unlike random UUIDs. The timestamp is visible to anyone who decodes the identifier, so do not use ULIDs where creation time must stay secret, and remember monotonic mode increments randomness rather than re-rolling it each and every time.</p>
+    <h3>Example</h3>
+    <p>This fixed example decodes deterministically, showing the 2016 timestamp embedded in its first ten characters and the matching UUID form.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Decode a ULID: 01ARZ3NDEKTSV4RRFFQ69G5FAV</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Timestamp (ms): 1469922850259
+Timestamp (UTC, ISO 8601): 2016-07-30T23:54:10.259Z
+Random part (Crockford): TSV4RRFFQ69G5FAV
+Random part (hex): d6764c61efb99302bd5b
+UUID (same 128 bits): 01563e3a-b5d3-d676-4c61-efb99302bd5b</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Generate sortable IDs for database records or log lines</li>
+        <li>Decode when a ULID in a bug report was created</li>
+        <li>Convert between ULID and UUID forms of one identifier</li>
+        <li>Mint a batch of test IDs that sort in order</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Set a Count from 1 to 100, tick Monotonic if same-millisecond ordering matters, and press Generate ULID(s). Below, paste a ULID and press Decode for its timestamp and UUID, or convert a UUID to a ULID with the last section.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How is a ULID structured?</h3>
+    <p>A ULID is 26 Crockford Base32 characters encoding 128 bits: a 48-bit millisecond timestamp in the first ten characters and 80 bits of randomness in the remaining sixteen. That layout is why ULIDs sort by creation time as plain strings.</p>
+    <h3>ULID or UUID for primary keys?</h3>
+    <p>Choose ULIDs when insert order and index locality matter, since time-ordered keys cluster at the end of a B-tree instead of scattering randomly. UUIDs remain the safer default when ecosystems, tooling, or hiding creation time matter more than sortability.</p>
+    <h3>What does monotonic mode do?</h3>
+    <p>Within the same millisecond it increments the random part instead of re-rolling it, guaranteeing each new ULID sorts after the previous one. Without it, same-millisecond ULIDs share a timestamp prefix but their random suffixes can sort in any order.</p>
+    <h3>Which characters are invalid in a ULID?</h3>
+    <p>The letters I, L, O, and U are excluded from the Crockford alphabet to avoid confusion with digits and each other, and a ULID must be exactly 26 characters. The decoder rejects those letters and wrong lengths with a specific message.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/uuid/">UUID Generator</a> — Generate UUIDs in v4, v1, and v7.</li>

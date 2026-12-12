@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/csr-generator/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What should the Common Name and SANs contain?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The common name is usually the primary domain, such as example.com, and subject alternative names list every hostname the certificate must cover, comma-separated, such as www and api subdomains. Browsers check SANs, so include the bare domain there too if you serve it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "RSA or ECDSA for a new certificate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ECDSA P-256 gives smaller keys and faster handshakes with broad modern support, while RSA-2048 remains the most compatible choice for older clients. Pick RSA-4096 only if policy demands it, since it slows handshakes, and confirm your CA and server support your choice."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens if I lose the private key?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The issued certificate becomes useless, because installation requires the matching private key, and it is shown once and never stored here. Download it immediately, back it up securely, use Clear private key when finished, and start over with a new CSR if it is lost."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can I verify the CSR before sending it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Download request.csr and run openssl req -in request.csr -text -noout -verify, as the tool suggests, to confirm the subject, SANs, key type, and signature. Sending the CSR itself is safe; it contains the public key only, never the private key."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,40 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the CSR Generator (PKCS#10)</h2>
-    <p>Generate a certificate signing request with RSA or ECDSA — private key shown once. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Generate a PKCS#10 certificate signing request signed in the browser, choosing RSA-2048, RSA-4096, or ECDSA P-256 or P-384, and filling in common name, organization, organizational unit, two-letter country, state, locality, optional email, and comma-separated DNS subject alternative names. You receive the CSR as PEM ready to send to a CA, plus the matching private key as unencrypted PKCS#8 PEM.</p>
+    <p>The workflow is the standard one for ordering a TLS certificate without shell access, and the warning deserves emphasis: save the private key now, because it is shown once, never stored, and cannot be recovered, yet you need it to install whatever certificate the CA issues. Ed25519 is not offered, since public CAs do not issue for it.</p>
+    <h3>Example</h3>
+    <p>A fresh key pair is created each time, so the CSR and private key differ on every run and only their shapes are shown.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Key type: RSA-2048
+Common Name (CN): example.com
+Organization (O): Test Org
+Country (C): EG
+Subject Alternative Names: www.example.com, api.example.com</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>CSR shape: -----BEGIN CERTIFICATE REQUEST----- [base64 PKCS#10 lines] -----END CERTIFICATE REQUEST-----
+Private key shape: -----BEGIN PRIVATE KEY----- [base64 PKCS#8 lines] -----END PRIVATE KEY-----
+Subject and SANs are summarized after generation.</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Prepare a CSR to order a TLS certificate from a CA</li>
+        <li>Request one certificate covering several subdomains via SANs</li>
+        <li>Create an ECDSA CSR for a modern TLS deployment</li>
+        <li>Generate a test CSR for a staging certificate authority</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Choose a Key type, fill in the Common Name and any organization, country, email, and SAN fields, then press Generate CSR. Copy or download the CSR for your CA, download the private key immediately, and clear it from the page when done.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What should the Common Name and SANs contain?</h3>
+    <p>The common name is usually the primary domain, such as example.com, and subject alternative names list every hostname the certificate must cover, comma-separated, such as www and api subdomains. Browsers check SANs, so include the bare domain there too if you serve it.</p>
+    <h3>RSA or ECDSA for a new certificate?</h3>
+    <p>ECDSA P-256 gives smaller keys and faster handshakes with broad modern support, while RSA-2048 remains the most compatible choice for older clients. Pick RSA-4096 only if policy demands it, since it slows handshakes, and confirm your CA and server support your choice.</p>
+    <h3>What happens if I lose the private key?</h3>
+    <p>The issued certificate becomes useless, because installation requires the matching private key, and it is shown once and never stored here. Download it immediately, back it up securely, use Clear private key when finished, and start over with a new CSR if it is lost.</p>
+    <h3>How can I verify the CSR before sending it?</h3>
+    <p>Download request.csr and run openssl req -in request.csr -text -noout -verify, as the tool suggests, to confirm the subject, SANs, key type, and signature. Sending the CSR itself is safe; it contains the public key only, never the private key.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/base64/">Base64 Encoder/Decoder</a> — Encode and decode Base64 for text and files, locally.</li>

@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/markdown/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which Markdown flavour does the preview use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The marked parser, which covers GitHub-style Markdown including tables, strikethrough, and fenced code blocks. Minor differences from GitHub or your static site generator can still occur, so treat the preview as a close approximation and check the final platform for critical documents."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do my images not appear in the preview?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The sanitiser deliberately forbids image tags in the rendered output, so Markdown image syntax produces no picture here and none in the exported HTML. That keeps the preview safe from tracking pixels and broken embeds; add images in your final publishing step."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I export the result as HTML?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Copy HTML puts the sanitised markup on your clipboard, and Download HTML saves it as output.html. The export contains only the rendered fragment, not a full page with head and styles, so it drops cleanly into a template or CMS body field."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my draft saved if I close the tab?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. There is no autosave or account storage, and reloading resets the editor to its sample text. Copy your Markdown into your repository or notes before leaving, especially for long drafts; the tool is a scratchpad, not a document store."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,44 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Markdown Editor &amp; Preview</h2>
-    <p>Markdown editor with live preview and HTML export. This free online tool is part of the Documents collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Write Markdown on the left and watch a live rendered preview on the right, updating as you type. The preview is produced with the marked parser and sanitised with DOMPurify before display, and you can copy the resulting HTML or download it as an output.html file. Headings, emphasis, lists, links, code, and tables render as they would on a typical site.</p>
+    <p>It suits drafting README sections, release notes, and blog posts while checking formatting in real time. Images are stripped from the preview and export by the sanitiser, so image syntax will not show a picture here. There is no file open or autosave, so copy your Markdown into your project files before closing the tab.</p>
+    <h3>Example</h3>
+    <p>The preview shows this rendered as a heading, a paragraph with bold and italic text, and a bulleted list.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>## Release notes
+
+Version **2.1** adds *faster* exports.
+
+- CSV download
+- Bug fixes</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>&lt;h2&gt;Release notes&lt;/h2&gt;
+&lt;p&gt;Version &lt;strong&gt;2.1&lt;/strong&gt; adds &lt;em&gt;faster&lt;/em&gt; exports.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;CSV download&lt;/li&gt;
+&lt;li&gt;Bug fixes&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Draft a README section and check rendering before committing</li>
+        <li>Write release notes with instant live formatting feedback</li>
+        <li>Convert a Markdown draft to HTML for a CMS or email</li>
+        <li>Teach or test Markdown syntax with instant visual results</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type Markdown in the left editor and watch the live preview update on the right. When it looks right, use Copy HTML for a fragment to paste elsewhere, or Download HTML to save output.html, and keep your Markdown source safe.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Which Markdown flavour does the preview use?</h3>
+    <p>The marked parser, which covers GitHub-style Markdown including tables, strikethrough, and fenced code blocks. Minor differences from GitHub or your static site generator can still occur, so treat the preview as a close approximation and check the final platform for critical documents.</p>
+    <h3>Why do my images not appear in the preview?</h3>
+    <p>The sanitiser deliberately forbids image tags in the rendered output, so Markdown image syntax produces no picture here and none in the exported HTML. That keeps the preview safe from tracking pixels and broken embeds; add images in your final publishing step.</p>
+    <h3>Can I export the result as HTML?</h3>
+    <p>Yes. Copy HTML puts the sanitised markup on your clipboard, and Download HTML saves it as output.html. The export contains only the rendered fragment, not a full page with head and styles, so it drops cleanly into a template or CMS body field.</p>
+    <h3>Is my draft saved if I close the tab?</h3>
+    <p>No. There is no autosave or account storage, and reloading resets the editor to its sample text. Copy your Markdown into your repository or notes before leaving, especially for long drafts; the tool is a scratchpad, not a document store.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/html-md/">HTML to Markdown</a> — Convert HTML to Markdown.</li>

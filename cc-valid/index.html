@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/cc-valid/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does a valid result mean the card will work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It only means the number has a plausible length, brand prefix, and Luhn check digit. The card may not exist, may be cancelled, or may have no funds; only the issuing bank can confirm that."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the Luhn algorithm checking?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It doubles every second digit from the right, sums the digits, and requires a total divisible by ten. That single check digit catches most single-digit typos and many transposed pairs before a form is submitted."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which brands are recognized?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Visa, Mastercard including the 2221 to 2720 range, American Express, and Discover, based on prefix and length. A number can pass Luhn with an unrecognized brand, which the result reports honestly instead of guessing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to enter a real card number?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The check runs locally and nothing is uploaded, but the safe habit is to use test numbers like 4242 4242 4242 4242 in tools. Keep real card details for the payment page itself. Form validation should still run on the server, since browser checks can be bypassed entirely."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,38 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Credit Card Validator</h2>
-    <p>Check a card number with the Luhn algorithm and detect Visa, Mastercard, Amex, and Discover. This free online tool is part of the Validation collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Check whether a card number is structurally valid: digits only with spaces or hyphens allowed, a length between 13 and 19 digits, and a correct Luhn check digit. The brand is detected from the prefix and length for Visa, Mastercard, American Express, and Discover, and the number is shown neatly formatted. American Express numbers are grouped in the familiar four-six-five pattern, while other brands use groups of four.</p>
+    <p>It is for testing checkout forms and payment integrations with well-known test numbers, or spotting a typo in a number you are entering. This is a format check only: a passing number may not exist, be active, or have funds, and no charge or bank check happens. Never type a real card into a tool you do not trust. Payment providers publish their own test numbers for simulating approvals, declines, and specific error responses safely.</p>
+    <h3>Example</h3>
+    <p>This famous test number starts with 4 like a Visa and satisfies the Luhn checksum, so every structural check passes.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>4242 4242 4242 4242</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Valid card number
+Brand: Visa
+Length (digits): 16
+Luhn check: Passed
+Formatted number: 4242 4242 4242 4242</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Test checkout form validation with standard test numbers</li>
+        <li>Catch a mistyped digit before submitting a payment form</li>
+        <li>Check which brand a card prefix belongs to</li>
+        <li>Teach how the Luhn checksum catches typing errors</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type or paste the card number, spaces and hyphens included if you like, then click Validate. Read the checklist for length, Luhn, and brand, and use a published test number rather than a real card whenever possible.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Does a valid result mean the card will work?</h3>
+    <p>No. It only means the number has a plausible length, brand prefix, and Luhn check digit. The card may not exist, may be cancelled, or may have no funds; only the issuing bank can confirm that.</p>
+    <h3>What is the Luhn algorithm checking?</h3>
+    <p>It doubles every second digit from the right, sums the digits, and requires a total divisible by ten. That single check digit catches most single-digit typos and many transposed pairs before a form is submitted.</p>
+    <h3>Which brands are recognized?</h3>
+    <p>Visa, Mastercard including the 2221 to 2720 range, American Express, and Discover, based on prefix and length. A number can pass Luhn with an unrecognized brand, which the result reports honestly instead of guessing.</p>
+    <h3>Is it safe to enter a real card number?</h3>
+    <p>The check runs locally and nothing is uploaded, but the safe habit is to use test numbers like 4242 4242 4242 4242 in tools. Keep real card details for the payment page itself. Form validation should still run on the server, since browser checks can be bypassed entirely.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/iban-valid/">IBAN Validator</a> — Validate an IBAN with the mod-97 checksum and country length rules.</li>

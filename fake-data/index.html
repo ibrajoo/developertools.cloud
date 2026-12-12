@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/fake-data/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I get the data as CSV instead of JSON?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Set Format to CSV and the same fields become a header row plus one line per record, ready to open in a spreadsheet or feed to an import script. JSON is better for nested API fixtures; CSV suits database imports and spreadsheet prototypes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many records can I generate at once?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "From 1 to 200 per click. That covers most UI prototypes and seed scripts; for load testing with thousands of rows, generate several batches or use a scripting library such as Faker locally, where you also control locales and field types."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are the people and companies real?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Names, emails, and addresses are assembled randomly from small lists, emails use example-style domains, and the page states the data is for testing only. Coincidental resemblance to a real person is possible with common names, so never use it as contact data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do product prices appear as strings in JSON?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Prices and ratings are formatted to fixed decimals, two places and one place respectively, which produces strings like \"149.90\". If your schema expects numbers, convert them when seeding, or choose CSV where every field is text anyway and your importer will cast them."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,53 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Fake / Mock Data Generator</h2>
-    <p>Generate fake data: people, companies, and products as JSON or CSV. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Generate up to 200 rows of realistic fake people, companies, or products as JSON or CSV. People include an ID, name, email on an example domain, phone, street address, and city; companies get an industry, employee count, and website; products get a price, stock level, and rating. One click regenerates a fresh batch, and Copy output takes the whole set.</p>
+    <p>It is made for seeding development databases, prototyping tables and forms, and demoing an interface without touching real customer data. Values are drawn from small built-in lists, so duplicates occur in large batches, and product price and rating are strings with fixed decimals in JSON. Never present this output as real records; it is test data only.</p>
+    <h3>Example</h3>
+    <p>Names, emails, and addresses differ on every run; the field names and shapes stay the same for your fixtures.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Data type: People
+Count: 2
+Format: JSON</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>[
+  {
+    "id": 48213,
+    "name": "Sara Hassan",
+    "email": "sara.hassan@example.com",
+    "phone": "+20 1012345678",
+    "address": "42 Nile Ave",
+    "city": "Cairo"
+  },
+  {
+    "id": 90741,
+    "name": "Liam Smith",
+    "email": "liam.smith@demo.io",
+    "phone": "+20 1158765432",
+    "address": "7 Oak Street",
+    "city": "London"
+  }
+]</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Seed a development database with believable user records</li>
+        <li>Prototype an admin table before real data exists</li>
+        <li>Fill a CSV import test with company or product rows</li>
+        <li>Demo an interface without exposing real customer details</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Pick People, Companies, or Products, set a count up to 200, and choose JSON or CSV. Click Generate, inspect the rows, then Copy output into your seed file, fixture, or spreadsheet import.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Can I get the data as CSV instead of JSON?</h3>
+    <p>Yes. Set Format to CSV and the same fields become a header row plus one line per record, ready to open in a spreadsheet or feed to an import script. JSON is better for nested API fixtures; CSV suits database imports and spreadsheet prototypes.</p>
+    <h3>How many records can I generate at once?</h3>
+    <p>From 1 to 200 per click. That covers most UI prototypes and seed scripts; for load testing with thousands of rows, generate several batches or use a scripting library such as Faker locally, where you also control locales and field types.</p>
+    <h3>Are the people and companies real?</h3>
+    <p>No. Names, emails, and addresses are assembled randomly from small lists, emails use example-style domains, and the page states the data is for testing only. Coincidental resemblance to a real person is possible with common names, so never use it as contact data.</p>
+    <h3>Why do product prices appear as strings in JSON?</h3>
+    <p>Prices and ratings are formatted to fixed decimals, two places and one place respectively, which produces strings like "149.90". If your schema expects numbers, convert them when seeding, or choose CSV where every field is text anyway and your importer will cast them.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/gitignore/">gitignore Generator</a> — Generate a .gitignore file from official GitHub templates.</li>

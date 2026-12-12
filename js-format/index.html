@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/js-format/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How is this different from Prettier?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Prettier parses JavaScript into a syntax tree and reprints it with consistent quotes, semicolons, spacing, and line wrapping. This tool only re-indents around braces and semicolons using a lightweight scanner. It makes code readable quickly, but it will not enforce a style guide."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did formatting fail with an invalid JavaScript error?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The built-in check found something structurally wrong, such as an unclosed bracket, string, template literal, or comment, or a pattern like a const declaration with no value. The message includes a line number. Fix that spot first; formatting broken code would only hide the real bug."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will formatting change how my code runs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Re-indentation only moves whitespace between statements, and strings and comments are tracked so their contents are preserved. Even so, treat the output as a reading aid: run your tests before committing reformatted code, as you should with any formatter."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it format JSX, TypeScript, or JSON?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It targets plain JavaScript and its sanity check may reject TypeScript annotations or JSX syntax. Use the JSON Formatter for JSON data, and a full toolchain such as Prettier with the right parser for TypeScript or JSX files in a project."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,36 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the JavaScript Formatter</h2>
-    <p>Lightweight built-in JavaScript formatter — re-indentation (not Prettier). This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>This lightweight built-in formatter re-indents JavaScript by tracking braces, brackets, strings, and comments, putting statements on their own lines with two-space indentation. Before formatting it runs a syntax sanity check that catches unbalanced brackets, unclosed strings or comments, and common malformed patterns, reporting the line where the problem starts instead of producing garbage output for you.</p>
+    <p>It is enough to make a minified snippet or a pasted one-liner readable during debugging. Be clear about the limit: this is not Prettier. It does not normalise quotes, semicolons, spacing around operators, or line width, and it will not restructure your code. For a project codebase, run Prettier or your editor's formatter; use this for quick inspection.</p>
+    <h3>Example</h3>
+    <p>The body moves onto its own indented line; spacing inside the signature and expression is left exactly as written.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>function add(a,b){return a+b;}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>function add(a,b){
+  return a+b;
+}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Make a minified snippet readable while debugging in the browser</li>
+        <li>Expand a one-liner copied from a console or log</li>
+        <li>Sanity-check brackets and strings before running code elsewhere</li>
+        <li>Tidy a small script before sharing it in a message</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste JavaScript into the Input box and click Format. If the sanity check finds a structural error, fix the reported line and retry; otherwise copy the re-indented output. Expect indentation fixes only, not Prettier-style normalisation.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How is this different from Prettier?</h3>
+    <p>Prettier parses JavaScript into a syntax tree and reprints it with consistent quotes, semicolons, spacing, and line wrapping. This tool only re-indents around braces and semicolons using a lightweight scanner. It makes code readable quickly, but it will not enforce a style guide.</p>
+    <h3>Why did formatting fail with an invalid JavaScript error?</h3>
+    <p>The built-in check found something structurally wrong, such as an unclosed bracket, string, template literal, or comment, or a pattern like a const declaration with no value. The message includes a line number. Fix that spot first; formatting broken code would only hide the real bug.</p>
+    <h3>Will formatting change how my code runs?</h3>
+    <p>Re-indentation only moves whitespace between statements, and strings and comments are tracked so their contents are preserved. Even so, treat the output as a reading aid: run your tests before committing reformatted code, as you should with any formatter.</p>
+    <h3>Does it format JSX, TypeScript, or JSON?</h3>
+    <p>No. It targets plain JavaScript and its sanity check may reject TypeScript annotations or JSX syntax. Use the JSON Formatter for JSON data, and a full toolchain such as Prettier with the right parser for TypeScript or JSX files in a project.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/js-minify/">JavaScript Minifier</a> — Lightweight built-in JavaScript minifier — strips comments and whitespace (not Terser).</li>

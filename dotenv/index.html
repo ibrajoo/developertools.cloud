@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/dotenv/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why are numbers and booleans strings in the output?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Environment variables are strings at the operating-system level, so APP_PORT=3000 becomes the string \"3000\", not the number 3000. Your application or framework must cast values to numbers and booleans itself, which is worth remembering when a comparison unexpectedly fails."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do multiline values work in .env files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Wrap them in double quotes and the parser keeps reading until the closing quote, which suits certificates and keys pasted into config. Unquoted values containing spaces are rejected with a line error, so quote anything with spaces even when it fits on one line."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What counts as a secret-like value here?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Keys matching names such as SECRET, KEY, TOKEN, PASSWORD, or CREDENTIAL are checked, and values with known prefixes or enough length and character variety get flagged. It is a heuristic warning to review before committing, never a guarantee that unflagged values are safe."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to paste a real .env file?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Values stay in your browser and nothing is uploaded, according to the tool note, and flagged secrets are never sent anywhere. Still, avoid pasting production credentials on shared machines, and rotate anything that may have been exposed in screenshots or tickets."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,44 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the .env Parser &amp; Validator</h2>
-    <p>Parse and validate .env files, convert to JSON, YAML, or shell export — with secret detection. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste .env content and the parser validates every line, reporting missing equals signs, invalid key names, unterminated quotes, unquoted values containing spaces, and duplicate keys with line numbers. Valid files convert to JSON, YAML, or shell export statements, handling comments, export prefixes, quoted values, and multiline values in double quotes, while secret-like values are flagged by name and shape.</p>
+    <p>It fits debugging why an app will not start, migrating config between formats, or reviewing a file before sharing it. The secret detection is a heuristic based on key names such as TOKEN or PASSWORD plus value patterns, so it can miss renamed secrets and flag harmless ones; treat it as a prompt to look, not proof.</p>
+    <h3>Example</h3>
+    <p>Values stay strings in the JSON output, the export prefix is stripped, and the token-shaped value is flagged for review.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code># App config
+APP_NAME="My App"
+APP_PORT=3000
+export DEBUG=true
+API_TOKEN=sk-test-1234567890abcdef</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>{
+  "APP_NAME": "My App",
+  "APP_PORT": "3000",
+  "DEBUG": "true",
+  "API_TOKEN": "sk-test-1234567890abcdef"
+}
+Warning: 1 value looks like a secret: API_TOKEN</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Find the malformed line stopping an app from starting</li>
+        <li>Convert .env settings to JSON for a deployment tool</li>
+        <li>Turn config into shell export lines for a script</li>
+        <li>Scan a file for secret-like values before sharing it</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste .env text, choose JSON, YAML, or Shell export as the Output format, and press Parse &amp; validate. Fix any line-numbered errors, heed secret warnings, then Copy output or Download the converted file in the selected format.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Why are numbers and booleans strings in the output?</h3>
+    <p>Environment variables are strings at the operating-system level, so APP_PORT=3000 becomes the string "3000", not the number 3000. Your application or framework must cast values to numbers and booleans itself, which is worth remembering when a comparison unexpectedly fails.</p>
+    <h3>How do multiline values work in .env files?</h3>
+    <p>Wrap them in double quotes and the parser keeps reading until the closing quote, which suits certificates and keys pasted into config. Unquoted values containing spaces are rejected with a line error, so quote anything with spaces even when it fits on one line.</p>
+    <h3>What counts as a secret-like value here?</h3>
+    <p>Keys matching names such as SECRET, KEY, TOKEN, PASSWORD, or CREDENTIAL are checked, and values with known prefixes or enough length and character variety get flagged. It is a heuristic warning to review before committing, never a guarantee that unflagged values are safe.</p>
+    <h3>Is it safe to paste a real .env file?</h3>
+    <p>Values stay in your browser and nothing is uploaded, according to the tool note, and flagged secrets are never sent anywhere. Still, avoid pasting production credentials on shared machines, and rotate anything that may have been exposed in screenshots or tickets.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/http-headers/">HTTP Headers Parser &amp; Security Audit</a> — Parse raw HTTP headers, explain them, and audit security headers — paste text only, no fetching.</li>

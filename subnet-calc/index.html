@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/subnet-calc/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How many usable hosts are in a /24 subnet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A /24 contains 256 addresses, from the network address to the broadcast address, leaving 254 usable hosts once those two are reserved. Each step shorter, such as /23, doubles the block, while each step longer, such as /25, halves it to 126 usable hosts."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do /31 and /32 mean for host counts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A /32 is a single address, often used for a host route, so there are no spare hosts. A /31 has two addresses and is used for point-to-point links under RFC 3021, but classic subnet math treats both as reserved, so check your platform's convention."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I enter a netmask instead of a CIDR prefix?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Leave the prefix or fill the optional netmask field with a valid mask such as 255.255.255.192, and the calculator derives the prefix from it. Masks with non-contiguous ones are rejected, because they do not describe a normal CIDR subnet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the IPv6 tool calculate subnets too?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The IPv6 Expander only writes an address such as 2001:db8::1 in full eight-group form and back to canonical compressed form. For IPv6 prefix planning you still need a dedicated IPv6 calculator; the subnet math on this page is IPv4 only."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,43 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Subnet Calculator</h2>
-    <p>Calculate network, broadcast, and host ranges for an IPv4 subnet — with IPv6 expander and IP-to-binary tools. This free online tool is part of the Time, Color &amp; Units collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Enter an IPv4 address with a CIDR prefix from 0 to 32, or supply a netmask instead, and the calculator returns the network and broadcast addresses, first and last usable hosts, total and usable counts, wildcard mask, IP class, and whether the address is private or public. Binary forms of the IP, mask, network, and broadcast appear below, alongside separate IPv6 expander and IP-to-binary tools.</p>
+    <p>Network engineers and developers use it when carving up a VPC, checking whether two hosts share a subnet, or sizing a range before assigning addresses. It is an IPv4 subnet calculator first: the IPv6 section only expands and compresses addresses, and does not compute IPv6 prefixes, host ranges, or allocations anywhere in this particular tool.</p>
+    <h3>Example</h3>
+    <p>A /26 block holds sixty-four addresses, and after reserving network and broadcast, sixty-two remain assignable to hosts.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>IPv4 address: 10.0.5.23
+CIDR prefix: 26</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>CIDR notation: 10.0.5.23/26
+Subnet mask: 255.255.255.192
+Wildcard mask: 0.0.0.63
+Network address: 10.0.5.0
+Broadcast address: 10.0.5.63
+First usable host: 10.0.5.1
+Last usable host: 10.0.5.62
+Total addresses: 64
+Usable hosts: 62</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Size a VPC subnet before assigning instance addresses</li>
+        <li>Check whether two hosts fall inside the same subnet</li>
+        <li>Find the broadcast address for a wake-on-LAN packet</li>
+        <li>Expand a compressed IPv6 address for a firewall rule</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Enter an IPv4 address and a CIDR prefix, or a netmask in the optional field, then press Calculate and read the network, broadcast, and host range. Copy results saves everything, while the IPv6 Expander and IP to Binary sections below handle those conversions separately.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How many usable hosts are in a /24 subnet?</h3>
+    <p>A /24 contains 256 addresses, from the network address to the broadcast address, leaving 254 usable hosts once those two are reserved. Each step shorter, such as /23, doubles the block, while each step longer, such as /25, halves it to 126 usable hosts.</p>
+    <h3>What do /31 and /32 mean for host counts?</h3>
+    <p>A /32 is a single address, often used for a host route, so there are no spare hosts. A /31 has two addresses and is used for point-to-point links under RFC 3021, but classic subnet math treats both as reserved, so check your platform's convention.</p>
+    <h3>Can I enter a netmask instead of a CIDR prefix?</h3>
+    <p>Yes. Leave the prefix or fill the optional netmask field with a valid mask such as 255.255.255.192, and the calculator derives the prefix from it. Masks with non-contiguous ones are rejected, because they do not describe a normal CIDR subnet.</p>
+    <h3>Does the IPv6 tool calculate subnets too?</h3>
+    <p>No. The IPv6 Expander only writes an address such as 2001:db8::1 in full eight-group form and back to canonical compressed form. For IPv6 prefix planning you still need a dedicated IPv6 calculator; the subnet math on this page is IPv4 only.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/chmod/">Chmod Calculator</a> — Convert between octal and symbolic Unix file permissions, with presets.</li>

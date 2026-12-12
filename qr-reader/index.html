@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/qr-reader/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is my uploaded image sent to a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Decoding runs entirely in your browser with jsQR, and the image never leaves your device. That makes it safe for codes containing Wi-Fi passwords or payment details, though you should still handle the decoded text carefully."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my image fail to decode?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The code may be too small, blurry, rotated with glare, or cropped so its corner squares are missing. Try a sharper, larger image with the full code and some quiet margin around it visible."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it read several QR codes in one image?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, only the first code found is decoded. Crop the image around each additional code and decode them one at a time, or use the camera option to aim at a specific code."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I scan with my camera instead?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, choose Use camera instead and allow camera access, then point it at the code. If permission is denied, you can still upload an image file; stopping the camera ends the preview immediately. Screenshots from messaging apps often compress images, so request the original file when decoding fails."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the QR Code Reader</h2>
-    <p>Decode a QR code from an uploaded image — entirely in your browser. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Decode a QR code from an uploaded image file, such as a screenshot, photo, or saved graphic in PNG, JPG, GIF, or WebP form. The decoded text appears with a copy button, and a camera option lets you scan a code directly instead of uploading. Only the first QR code found in an image is decoded. A preview of the uploaded image confirms you selected the right file before trusting the decoded result.</p>
+    <p>It is useful for checking where a printed code leads before scanning it with your phone, or extracting Wi-Fi, payment, or link text from an image someone sent you. Decoding runs locally with jsQR and the image never leaves your device. Blurry, tiny, or heavily cropped codes may not decode. Treat decoded links like any unknown link: check the domain carefully before opening or signing in.</p>
+    <h3>Example</h3>
+    <p>The tool reads the code from the image pixels and returns the exact text it encodes, ready to copy or open deliberately.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Uploaded image: a PNG containing a QR code for https://example.com/menu</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Decoded text: https://example.com/menu</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Check where a printed QR code leads before scanning</li>
+        <li>Extract a link or Wi-Fi text from a screenshot</li>
+        <li>Verify a generated QR code encodes the right content</li>
+        <li>Read a code from a photo without a phone handy</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Choose an image file containing the QR code, or click Use camera instead to scan live. When decoding succeeds, read the decoded text carefully before opening any link, then copy it with the Copy button if needed.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Is my uploaded image sent to a server?</h3>
+    <p>No. Decoding runs entirely in your browser with jsQR, and the image never leaves your device. That makes it safe for codes containing Wi-Fi passwords or payment details, though you should still handle the decoded text carefully.</p>
+    <h3>Why did my image fail to decode?</h3>
+    <p>The code may be too small, blurry, rotated with glare, or cropped so its corner squares are missing. Try a sharper, larger image with the full code and some quiet margin around it visible.</p>
+    <h3>Can it read several QR codes in one image?</h3>
+    <p>No, only the first code found is decoded. Crop the image around each additional code and decode them one at a time, or use the camera option to aim at a specific code.</p>
+    <h3>Can I scan with my camera instead?</h3>
+    <p>Yes, choose Use camera instead and allow camera access, then point it at the code. If permission is denied, you can still upload an image file; stopping the camera ends the preview immediately. Screenshots from messaging apps often compress images, so request the original file when decoding fails.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/hmac/">HMAC Generator</a> — Generate HMAC signatures (SHA-1/256/384/512) with a secret key.</li>

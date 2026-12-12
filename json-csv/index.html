@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/json-csv/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What JSON shape does the converter expect?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An array of objects works best, because each object becomes a row and its keys become columns. A single object is wrapped automatically as one row. A bare array of numbers or strings is rejected, since there are no field names for a header."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are nested objects and arrays handled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They are serialized back to compact JSON and placed inside one quoted CSV cell rather than expanded into extra columns. That preserves the data, but spreadsheet formulas cannot read inside it, so flatten important nested fields before converting when analysis matters."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens when records have different keys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The header is the union of every key seen, in the order keys first appear. Records missing a key simply get an empty cell in that column, which makes inconsistent API payloads easy to spot when you open the file."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my JSON uploaded anywhere during conversion?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Parsing and CSV generation happen in your browser tab, and the download is created locally. That makes the tool safe for customer exports or internal records you would rather not paste into a third-party converter website."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,36 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the JSON to CSV</h2>
-    <p>Convert a JSON array to CSV. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste a JSON array of objects and this converter turns the object keys into a CSV header row, then writes one comma-separated row per record. Keys that appear in only some objects still become columns, with blank cells where a record lacks them. Values containing commas, quotes, or newlines are quoted correctly, and nested objects or arrays are kept as JSON text inside their cell.</p>
+    <p>It is useful for handing API responses to spreadsheet users, preparing seed data, or eyeballing records in a grid. CSV is flat, so deeply nested data will not become separate columns, and a single object is treated as a one-row table. The result can be copied or downloaded as output.csv. Always inspect the header row before sharing the exported file with anyone else.</p>
+    <h3>Example</h3>
+    <p>The city value contains a comma, so it is wrapped in quotes, while Sara's missing city becomes an empty trailing cell under the shared header.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>[{"name":"Ali","age":30,"city":"Cairo, Egypt"},{"name":"Sara","age":25}]</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>name,age,city
+Ali,30,"Cairo, Egypt"
+Sara,25,</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Turn an API user list into a spreadsheet-ready CSV file</li>
+        <li>Export product records for a colleague who prefers Excel</li>
+        <li>Flatten survey responses before importing them into a database</li>
+        <li>Check which fields appear across inconsistent JSON records</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the JSON array into the input box and click Convert to CSV. Check the row and column count in the status line, then copy the output or download it as a .csv file.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What JSON shape does the converter expect?</h3>
+    <p>An array of objects works best, because each object becomes a row and its keys become columns. A single object is wrapped automatically as one row. A bare array of numbers or strings is rejected, since there are no field names for a header.</p>
+    <h3>How are nested objects and arrays handled?</h3>
+    <p>They are serialized back to compact JSON and placed inside one quoted CSV cell rather than expanded into extra columns. That preserves the data, but spreadsheet formulas cannot read inside it, so flatten important nested fields before converting when analysis matters.</p>
+    <h3>What happens when records have different keys?</h3>
+    <p>The header is the union of every key seen, in the order keys first appear. Records missing a key simply get an empty cell in that column, which makes inconsistent API payloads easy to spot when you open the file.</p>
+    <h3>Is my JSON uploaded anywhere during conversion?</h3>
+    <p>No. Parsing and CSV generation happen in your browser tab, and the download is created locally. That makes the tool safe for customer exports or internal records you would rather not paste into a third-party converter website.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/csv-json/">CSV to JSON</a> — Convert CSV to JSON.</li>

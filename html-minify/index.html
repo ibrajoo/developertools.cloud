@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/html-minify/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I keep HTML comments in the output?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Tick Keep comments before minifying and comment nodes survive while whitespace is still collapsed. That is useful for licence headers or comments a downstream tool reads. Leave it unticked for maximum saving, since comments are pure overhead for browsers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will minifying break my page layout?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Joining tags and collapsing spaces is safe for ordinary markup, but whitespace is meaningful inside pre, textarea, and sometimes inline elements separated by spaces. If your page relies on preformatted text or spacing between inline links, test the minified version before publishing it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it minify inline CSS and JavaScript too?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Script and style contents are left as they are apart from general whitespace collapsing, which is another reason to test pages with inline code. Minify those assets with the CSS and JavaScript minifiers separately, then paste the results into your HTML."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much smaller will the HTML get?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pages with deep indentation and comments can shrink noticeably, while already-compact markup barely changes. The status line gives exact character counts. Server compression with gzip or Brotli usually delivers larger savings, so treat minification as a complement, not a replacement."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,37 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the HTML Minifier</h2>
-    <p>Lightweight built-in HTML minifier — strips comments. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Minify HTML by removing comments, joining tags that were separated only by whitespace, and collapsing runs of two or more spaces down to one. A Keep comments checkbox preserves comment nodes when you need them, for example conditional comments or licence notices. The status line reports character counts before and after, and the output copies as a compact block.</p>
+    <p>Use it for email templates, embed snippets, and small static pages where every kilobyte counts. This is a lightweight built-in minifier: it does not remove optional tags, unquote attributes, or minify inline CSS and JavaScript. Whitespace inside pre and textarea elements is collapsed as well, so exclude pages where preformatted text layout really matters to readers.</p>
+    <h3>Example</h3>
+    <p>The comment is stripped and indentation between tags removed, leaving identical markup in a single compact line.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>&lt;!-- nav --&gt;
+&lt;nav&gt;
+  &lt;a href="/docs"&gt;Docs&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>&lt;nav&gt;&lt;a href="/docs"&gt;Docs&lt;/a&gt;&lt;/nav&gt;</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Shrink an HTML email template before sending it to a provider</li>
+        <li>Compact an embed snippet with strict size limits</li>
+        <li>Strip developer comments from markup before publishing it live</li>
+        <li>Reduce a small static page without any build pipeline</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste HTML into the Input box, tick Keep comments if any must survive, and click Minify HTML. Check the character counts, copy the output, and preview pages containing pre blocks or inline scripts before publishing.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Can I keep HTML comments in the output?</h3>
+    <p>Yes. Tick Keep comments before minifying and comment nodes survive while whitespace is still collapsed. That is useful for licence headers or comments a downstream tool reads. Leave it unticked for maximum saving, since comments are pure overhead for browsers.</p>
+    <h3>Will minifying break my page layout?</h3>
+    <p>Joining tags and collapsing spaces is safe for ordinary markup, but whitespace is meaningful inside pre, textarea, and sometimes inline elements separated by spaces. If your page relies on preformatted text or spacing between inline links, test the minified version before publishing it.</p>
+    <h3>Does it minify inline CSS and JavaScript too?</h3>
+    <p>No. Script and style contents are left as they are apart from general whitespace collapsing, which is another reason to test pages with inline code. Minify those assets with the CSS and JavaScript minifiers separately, then paste the results into your HTML.</p>
+    <h3>How much smaller will the HTML get?</h3>
+    <p>Pages with deep indentation and comments can shrink noticeably, while already-compact markup barely changes. The status line gives exact character counts. Server compression with gzip or Brotli usually delivers larger savings, so treat minification as a complement, not a replacement.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/html-beautify/">HTML Beautifier</a> — Format messy HTML into clean, indented code — lightweight built-in formatter, not Prettier.</li>

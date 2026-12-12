@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/html-md/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What happens to tables and complex layouts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tables are not converted into Markdown pipe tables; their cell text is flattened into the flow, and layout markup such as divs and spans simply passes its text through. For table-heavy pages, convert the prose here and rebuild tables manually or with a dedicated tool."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are links and images preserved?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Anchors become [text](url) and images become ![alt](src), keeping the original addresses. Relative URLs stay relative, so if you move the Markdown to another site you may need to rewrite paths that pointed at the old domain's folders."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is removed during conversion?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Script, style, and head elements are dropped entirely, along with classes, ids, and inline styling. That is usually what you want when migrating content, but it means embedded widgets, forms, and styled callouts will need recreating in the destination system."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my ordered list become dashes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "This lightweight converter emits dash items for both unordered and ordered lists, so numbering is lost. Renumber short lists by hand after converting, or accept bullets where order was not essential. Nested list indentation is also flattened, so check deep lists carefully."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,39 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the HTML to Markdown</h2>
-    <p>Convert HTML to Markdown. This free online tool is part of the Documents collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Convert HTML markup into clean Markdown: headings become hash prefixes, strong and emphasis become asterisks, links and images keep their URLs, lists become dash items, and pre blocks become fenced code. Script, style, and head content is discarded, and blockquotes and horizontal rules map to their Markdown equivalents, giving you text ready for a README or static site.</p>
+    <p>It is useful when rescuing content from a CMS, an email, or a web page into a Markdown-based workflow. The converter is a lightweight built-in walker, not a full Turndown setup: tables are not rebuilt as Markdown tables, ordered lists lose their numbering, and headings beyond h4 lose their level, so review complex pages after converting.</p>
+    <h3>Example</h3>
+    <p>Heading, bold text, link, and list items all map to their Markdown equivalents with blank lines between blocks.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>&lt;h2&gt;Install&lt;/h2&gt;&lt;p&gt;Run &lt;strong&gt;npm install&lt;/strong&gt; then read the &lt;a href="https://example.com/docs"&gt;docs&lt;/a&gt;.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Node 18+&lt;/li&gt;&lt;li&gt;npm 9+&lt;/li&gt;&lt;/ul&gt;</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>## Install
+
+Run **npm install** then read the [docs](https://example.com/docs).
+
+- Node 18+
+- npm 9+</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Move a blog post from a CMS into a Markdown static site</li>
+        <li>Turn HTML documentation into a clean README-friendly Markdown format</li>
+        <li>Extract readable text and links from an HTML email</li>
+        <li>Convert a web page snippet into notes you can edit</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste HTML into the Input box and click Convert to Markdown. Review the output for flattened tables or renumbered lists, then Copy output into your README, notes, or static site content folder.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What happens to tables and complex layouts?</h3>
+    <p>Tables are not converted into Markdown pipe tables; their cell text is flattened into the flow, and layout markup such as divs and spans simply passes its text through. For table-heavy pages, convert the prose here and rebuild tables manually or with a dedicated tool.</p>
+    <h3>Are links and images preserved?</h3>
+    <p>Yes. Anchors become [text](url) and images become ![alt](src), keeping the original addresses. Relative URLs stay relative, so if you move the Markdown to another site you may need to rewrite paths that pointed at the old domain's folders.</p>
+    <h3>What is removed during conversion?</h3>
+    <p>Script, style, and head elements are dropped entirely, along with classes, ids, and inline styling. That is usually what you want when migrating content, but it means embedded widgets, forms, and styled callouts will need recreating in the destination system.</p>
+    <h3>Why did my ordered list become dashes?</h3>
+    <p>This lightweight converter emits dash items for both unordered and ordered lists, so numbering is lost. Renumber short lists by hand after converting, or accept bullets where order was not essential. Nested list indentation is also flattened, so check deep lists carefully.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/md-html/">Markdown to HTML</a> — Convert Markdown to HTML with live preview.</li>

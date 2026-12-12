@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/file-hasher/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I verify a download with this tool?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Select the downloaded file, choose the algorithm the publisher used, usually SHA-256, and compute the hash. Paste the published checksum into the expected-hash box and press Compare; a match means the bytes are identical, while a mismatch means re-download and investigate."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is the file read in chunks?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "WebCrypto has no streaming digest, so the tool hashes with a vendored library while reading four megabytes at a time, keeping memory flat even for files up to 1 GB. Progress is shown as chunks are read, and nothing is uploaded at any point."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the SRI output for?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Subresource Integrity lets a browser refuse a CDN script or stylesheet whose bytes do not match the hash in your HTML. Tick Show SRI output after computing a SHA-256, SHA-384, or SHA-512 hash, then copy the integrity value into the tag."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is SHA-1 safe for checking files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For accidental-corruption checks against a trusted checksum it still works, but SHA-1 collisions are practical, so an attacker can craft a malicious file with the same hash. The tool labels SHA-1 integrity-only for that reason; prefer SHA-256 for anything security-relevant."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,37 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the File Hasher / Checksum</h2>
-    <p>Hash files with SHA-1/256/384/512, chunked streaming, with SRI output — nothing uploaded. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Choose a file up to 1 GB, pick SHA-256, SHA-1, SHA-384, or SHA-512, and the tool reads the file in four-megabyte chunks, hashing as it goes so memory stays flat, then shows the digest in hex or Base64. You can compare the result against an expected hash in either encoding, and optionally reveal a Subresource Integrity value for use in a script or link tag.</p>
+    <p>It is for verifying downloads against a publisher's checksum, confirming a backup or disk image copied intact, and generating SRI hashes for CDN assets. SHA-1 is included for legacy checksums only and, like MD5, must never be relied on for security; for anything adversarial, use SHA-256 or stronger and a trusted source for the expected value.</p>
+    <h3>Example</h3>
+    <p>This tiny file hashes deterministically, so you can reproduce the same SHA-256 and SRI values with any standard checksum tool.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>File: hello.txt containing the six bytes hello plus a newline
+Algorithm: SHA-256
+Output format: Hex</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Hash: 5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03
+SRI: sha256-WJG1tSLV3whtD/CxEPvZ0hu0/HFjrzTQgoai6Eb2vgM=</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Verify a downloaded installer against its published checksum</li>
+        <li>Confirm a backup archive copied without corruption to new storage</li>
+        <li>Generate an SRI hash for a CDN script tag</li>
+        <li>Compare two files' hashes to check they are identical</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Choose a file, select the Algorithm and Hex or Base64 output, and press Compute hash, watching chunk progress for large files. Copy the digest, paste an expected hash under Compare to verify it, and tick Show SRI output when you need an integrity value.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How do I verify a download with this tool?</h3>
+    <p>Select the downloaded file, choose the algorithm the publisher used, usually SHA-256, and compute the hash. Paste the published checksum into the expected-hash box and press Compare; a match means the bytes are identical, while a mismatch means re-download and investigate.</p>
+    <h3>Why is the file read in chunks?</h3>
+    <p>WebCrypto has no streaming digest, so the tool hashes with a vendored library while reading four megabytes at a time, keeping memory flat even for files up to 1 GB. Progress is shown as chunks are read, and nothing is uploaded at any point.</p>
+    <h3>What is the SRI output for?</h3>
+    <p>Subresource Integrity lets a browser refuse a CDN script or stylesheet whose bytes do not match the hash in your HTML. Tick Show SRI output after computing a SHA-256, SHA-384, or SHA-512 hash, then copy the integrity value into the tag.</p>
+    <h3>Is SHA-1 safe for checking files?</h3>
+    <p>For accidental-corruption checks against a trusted checksum it still works, but SHA-1 collisions are practical, so an attacker can craft a malicious file with the same hash. The tool labels SHA-1 integrity-only for that reason; prefer SHA-256 for anything security-relevant.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/x509-decoder/">X.509 Certificate Decoder</a> — Decode PEM/DER certificates and show subject, issuer, validity, and extensions — decode only.</li>

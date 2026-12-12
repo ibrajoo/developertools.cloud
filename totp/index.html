@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/totp/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does TOTP generate a code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The secret keys an HMAC over a counter equal to the current Unix time divided by the period, usually thirty seconds, following RFC 6238 over RFC 4226. Both sides compute independently and compare, so no code ever needs to be transmitted or stored."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which algorithm and digits should I use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "SHA-1 with six digits and a thirty-second period is the near-universal default authenticator apps expect, despite SHA-1's age, because HMAC-SHA-1 remains sound here. Choose SHA-256, SHA-512, or eight digits only when your server and authenticator both support them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does verification accept neighboring codes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Clocks drift, so the verify box accepts the previous and next time steps as well as the current one, labeling them as adjacent-step matches. Production systems usually allow one step of skew, trading a slightly wider window for fewer frustrated users."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use my real authenticator secret here?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Never. The tool states test secrets only, and codes are not stored, but a real secret pasted anywhere outside your authenticator is a copy an attacker could use forever. Generate a fresh test secret here and enroll that in your staging environment instead."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,39 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the TOTP Generator</h2>
-    <p>Generate time-based one-time passwords (RFC 6238) with QR setup — test secrets only. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Enter or generate a Base32 secret, set issuer and account labels, choose SHA-1, SHA-256, or SHA-512, six or eight digits, and a thirty- or sixty-second period, and the tool shows the current RFC 6238 code with a countdown, an otpauth setup URL, and a QR code an authenticator app can scan. A verify box accepts the current step's code and the adjacent steps to allow for clock skew.</p>
+    <p>It is made for developing and testing two-factor login flows: checking your server's TOTP implementation, demoing enrollment, or confirming a QR payload parses. The boundary is absolute, though: test secrets only, never a real 2FA secret, because anyone who sees the secret can generate your codes, and this tool cannot log you in anywhere on your behalf at all.</p>
+    <h3>Example</h3>
+    <p>Codes depend on the current time step, so the example shows the inputs and URL shape rather than a code that would already be stale.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Secret (Base32): JBSWY3DPEHPK3PXP (well-known test value)
+Issuer: Developer Tools
+Account: demo
+Algorithm: SHA-1, Digits: 6, Period: 30 seconds</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Current code: [six digits, changing every 30 seconds]
+Setup URL shape: otpauth://totp/Developer%20Tools:demo?secret=JBSWY3DPEHPK3PXP&amp;issuer=Developer%20Tools
+QR code: scannable image of the setup URL</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Test a server-side TOTP implementation during development and staging checks</li>
+        <li>Demo authenticator enrollment with a throwaway secret for your team</li>
+        <li>Check an otpauth QR payload scans correctly in authenticator apps</li>
+        <li>Verify codes with adjacent-step clock-skew tolerance for drifting device clocks</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste a Base32 test secret or press Generate new secret, set Issuer, Account, Algorithm, Digits, and Period, then read the live code. Show QR code reveals the scannable setup image and otpauth URL, and the Verify box checks a code against the current window.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How does TOTP generate a code?</h3>
+    <p>The secret keys an HMAC over a counter equal to the current Unix time divided by the period, usually thirty seconds, following RFC 6238 over RFC 4226. Both sides compute independently and compare, so no code ever needs to be transmitted or stored.</p>
+    <h3>Which algorithm and digits should I use?</h3>
+    <p>SHA-1 with six digits and a thirty-second period is the near-universal default authenticator apps expect, despite SHA-1's age, because HMAC-SHA-1 remains sound here. Choose SHA-256, SHA-512, or eight digits only when your server and authenticator both support them.</p>
+    <h3>Why does verification accept neighboring codes?</h3>
+    <p>Clocks drift, so the verify box accepts the previous and next time steps as well as the current one, labeling them as adjacent-step matches. Production systems usually allow one step of skew, trading a slightly wider window for fewer frustrated users.</p>
+    <h3>Can I use my real authenticator secret here?</h3>
+    <p>Never. The tool states test secrets only, and codes are not stored, but a real secret pasted anywhere outside your authenticator is a copy an attacker could use forever. Generate a fresh test secret here and enroll that in your staging environment instead.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/rsa-keygen/">RSA Key Pair Generator</a> — Generate RSA-OAEP key pairs, export PEM/JWK, and encrypt and decrypt — all local.</li>

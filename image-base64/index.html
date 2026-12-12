@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/image-base64/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is my image uploaded to a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The file is read with the FileReader API inside your browser tab and never leaves your device, which makes the tool suitable for unreleased artwork or client logos. Closing the tab discards the preview and the generated string."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much larger is Base64 than the original file?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Roughly 33 percent larger, because every three bytes become four text characters, plus the data URL prefix. That overhead is trivial for a small icon but wasteful for photographs, where a normal image file also benefits from browser caching."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which image formats and sizes are accepted?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Any file whose type starts with image/ is accepted, including PNG, JPEG, GIF, WebP, SVG, BMP, and ICO, up to a 10 MB limit. Very large inputs produce unwieldy strings, so resize or compress the image first when possible."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where can I paste the data URL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use it as an img src, a CSS background url, or a JSON string value. Keep the full prefix, such as data:image/png;base64,, because browsers need the media type to know how to decode the text that follows it."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Image to Base64</h2>
-    <p>Convert an image file to a Base64 data URL, locally in your browser. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Choose an image file and this converter reads it locally with the browser FileReader API, shows a preview with the file name, size, and type, and produces a complete Base64 data URL ready to paste into HTML, CSS, or JSON. PNG, JPEG, GIF, WebP, SVG, BMP, and ICO files up to 10 MB are accepted, and the text can be copied or saved as a .txt file.</p>
+    <p>Embedding suits small icons, logos, and placeholder graphics where saving an HTTP request matters more than file size. Base64 inflates data by roughly a third and blocks normal image caching, so large photos are better served as ordinary files. Nothing is uploaded: conversion happens entirely on your device. For anything larger, a hosted file with proper compression and caching will load faster for visitors.</p>
+    <h3>Example</h3>
+    <p>A tiny transparent pixel produces a short data URL; real logos and icons generate much longer strings that you paste as an image source.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Input file: logo.png (a 1 x 1 transparent PNG, 70 bytes)</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Embed a small logo directly inside an HTML email template</li>
+        <li>Inline an icon in CSS to avoid an extra request</li>
+        <li>Store a tiny avatar placeholder inside a JSON config</li>
+        <li>Test data URL rendering without hosting the image anywhere</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Click the file picker, choose an image under 10 MB, and press Convert to Base64. Confirm the preview looks right, then copy the data URL or download it as a text file named after your image.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Is my image uploaded to a server?</h3>
+    <p>No. The file is read with the FileReader API inside your browser tab and never leaves your device, which makes the tool suitable for unreleased artwork or client logos. Closing the tab discards the preview and the generated string.</p>
+    <h3>How much larger is Base64 than the original file?</h3>
+    <p>Roughly 33 percent larger, because every three bytes become four text characters, plus the data URL prefix. That overhead is trivial for a small icon but wasteful for photographs, where a normal image file also benefits from browser caching.</p>
+    <h3>Which image formats and sizes are accepted?</h3>
+    <p>Any file whose type starts with image/ is accepted, including PNG, JPEG, GIF, WebP, SVG, BMP, and ICO, up to a 10 MB limit. Very large inputs produce unwieldy strings, so resize or compress the image first when possible.</p>
+    <h3>Where can I paste the data URL?</h3>
+    <p>Use it as an img src, a CSS background url, or a JSON string value. Keep the full prefix, such as data:image/png;base64,, because browsers need the media type to know how to decode the text that follows it.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/base64-image/">Base64 to Image</a> — Decode a Base64 string or data URL back into an image and download it.</li>

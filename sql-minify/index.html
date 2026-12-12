@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/sql-minify/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Will minifying change my string literals?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Quoted strings and quoted identifiers are copied exactly, including their internal spaces and any double hyphens. Only whitespace and comments outside quotes are collapsed or removed, and unterminated quotes are reported as errors."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the output still have line breaks?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "If Remove comments is unticked, line comments are kept, and everything after a line comment must stay on the next line to remain valid SQL. Tick the option for a true single-line result."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it check that my SQL is valid?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is a lightweight whitespace and comment minifier, not a SQL parser or formatter. It will happily minify a query with a typo, so run the result against your database to verify it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does uppercase keywords affect?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only recognized keywords such as SELECT, JOIN, GROUP, and ORDER are uppercased. Table names, column names, and string contents keep their original casing, which matters on case-sensitive setups. Minification rarely changes query performance; its value is compactness and easier embedding in other formats."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,37 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the SQL Minifier</h2>
-    <p>Minify SQL to a single line — lightweight built-in minifier (not sql-formatter). This free online tool is part of the SQL &amp; Databases collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Shrink a SQL query onto a single line by collapsing runs of whitespace and, optionally, removing line and block comments. String literals and quoted identifiers are never altered, so spaces and comment-like text inside quotes survive intact. An option uppercases common keywords such as SELECT, FROM, and WHERE for a consistent style. The summary reports the original and minified character counts, so you can see exactly how much space was saved.</p>
+    <p>It helps when embedding a query in code, a config value, a log line, or a URL parameter where newlines are awkward. This is a lightweight built-in minifier, not sql-formatter: it does not parse, validate, or reformat your SQL, and keeping line comments means the output still contains line breaks by necessity. Keeping a readable, commented original in version control remains wise, since minified SQL is harder to review.</p>
+    <h3>Example</h3>
+    <p>The comment is removed, indentation collapses to single spaces, and the statement becomes one line ready to embed elsewhere.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>SELECT  id,  name
+FROM    users
+-- active only
+WHERE   active = 1   AND   age &gt; 18;</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>SELECT id, name FROM users WHERE active = 1 AND age &gt; 18;</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Embed a long query inside code or a configuration value</li>
+        <li>Fit SQL into a single log line or support ticket</li>
+        <li>Strip explanatory comments before sharing a query with external partners</li>
+        <li>Normalize keyword casing across copied SQL snippets from different sources</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste your SQL, choose whether to remove comments and uppercase keywords, then click Minify SQL. Check the character savings summary, copy the single-line result, and test it against your database before relying on it in production code.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Will minifying change my string literals?</h3>
+    <p>No. Quoted strings and quoted identifiers are copied exactly, including their internal spaces and any double hyphens. Only whitespace and comments outside quotes are collapsed or removed, and unterminated quotes are reported as errors.</p>
+    <h3>Why does the output still have line breaks?</h3>
+    <p>If Remove comments is unticked, line comments are kept, and everything after a line comment must stay on the next line to remain valid SQL. Tick the option for a true single-line result.</p>
+    <h3>Does it check that my SQL is valid?</h3>
+    <p>No. It is a lightweight whitespace and comment minifier, not a SQL parser or formatter. It will happily minify a query with a typo, so run the result against your database to verify it.</p>
+    <h3>What does uppercase keywords affect?</h3>
+    <p>Only recognized keywords such as SELECT, JOIN, GROUP, and ORDER are uppercased. Table names, column names, and string contents keep their original casing, which matters on case-sensitive setups. Minification rarely changes query performance; its value is compactness and easier embedding in other formats.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/sql-format/">SQL Formatter</a> — Lightweight built-in SQL formatter — uppercases keywords (not sql-formatter).</li>

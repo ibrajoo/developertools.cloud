@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/border-radius/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does the shorthand order work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Values run clockwise from top-left: top-left, top-right, bottom-right, bottom-left. When opposite corners match, the output shortens to two values, and when all four match it collapses to a single value such as border-radius: 16px. The preview label shows the exact shorthand that will be copied."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I use pixels or percent for radius?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pixels give a fixed corner size regardless of the element, which suits cards and buttons. Percent scales with the box, so 50 percent makes an ellipse or circle and keeps pill shapes proportional when the element resizes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does Link all corners do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "While ticked, dragging any slider sets all four corners to the same value, which is the fastest route to uniform rounding. Untick it to adjust corners independently for asymmetric designs such as speech bubbles."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I create elliptical corners with different axes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not directly. This generator emits one radius per corner. For elliptical corners, edit the copied CSS to the slash form, for example border-radius: 40px / 20px, which sets horizontal and vertical radii separately."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Border-Radius Generator</h2>
-    <p>Build CSS border-radius values visually with a live preview and copy the CSS. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Shape a box's corners with four sliders for top-left, top-right, bottom-right, and bottom-left radius, in pixels or percent. Leave Link all corners ticked to move every corner together for uniform rounding, or untick it to design asymmetric shapes such as a card with one sharp corner. The preview and its label update live, and the output uses the shortest valid shorthand.</p>
+    <p>It is ideal for buttons, avatars, cards, and chat bubbles where the exact corner feel is easier to judge visually than numerically. Percent values can produce ellipses and full pill or circle shapes on suitable boxes. Elliptical slash syntax with separate horizontal and vertical radii is not generated, so add that manually if a design needs it.</p>
+    <h3>Example</h3>
+    <p>Generously rounded top corners with nearly square bottom corners suit a card that sits flush against a footer or tab bar beneath it.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Link all corners: off, Top-left: 24px, Top-right: 24px, Bottom-right: 4px, Bottom-left: 4px, Unit: px</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>border-radius: 24px 24px 4px 4px;</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Round a button until it reads as a pill shape</li>
+        <li>Give a card one sharp corner for a distinctive look</li>
+        <li>Make an avatar circular with fifty percent radius</li>
+        <li>Match chat-bubble corners to a messaging interface design</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Leave Link all corners ticked for uniform rounding or untick it for asymmetric corners, choose px or percent, and drag the four sliders. Click Copy CSS once the preview shape matches your design.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How does the shorthand order work?</h3>
+    <p>Values run clockwise from top-left: top-left, top-right, bottom-right, bottom-left. When opposite corners match, the output shortens to two values, and when all four match it collapses to a single value such as border-radius: 16px. The preview label shows the exact shorthand that will be copied.</p>
+    <h3>Should I use pixels or percent for radius?</h3>
+    <p>Pixels give a fixed corner size regardless of the element, which suits cards and buttons. Percent scales with the box, so 50 percent makes an ellipse or circle and keeps pill shapes proportional when the element resizes.</p>
+    <h3>What does Link all corners do?</h3>
+    <p>While ticked, dragging any slider sets all four corners to the same value, which is the fastest route to uniform rounding. Untick it to adjust corners independently for asymmetric designs such as speech bubbles.</p>
+    <h3>Can I create elliptical corners with different axes?</h3>
+    <p>Not directly. This generator emits one radius per corner. For elliptical corners, edit the copied CSS to the slash form, for example border-radius: 40px / 20px, which sets horizontal and vertical radii separately.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/meta-gen/">Meta Tag Generator</a> — Generate SEO and social meta tags for a web page.</li>

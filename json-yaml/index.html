@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/json-yaml/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Will strings like yes, no, or 123 stay strings in YAML?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The converter quotes values that YAML parsers might otherwise read as booleans or numbers, so a string stays a string after conversion. This matters because YAML 1.1 treats words like yes and on as booleans, which silently changes config meaning if quoting is skipped."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the conversion preserve key order?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, keys appear in the same order they had in the JSON document, including inside nested objects. YAML mappings are technically unordered, but keeping the original order makes the converted file easier to review and diff against the source you started from."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I download the YAML instead of copying it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. After converting, use the Download .yaml button to save the output as output.yaml, or Copy output if you want to paste it into an existing file. Both give you exactly the text shown in the output area, with no extra wrapping or headers added."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens with deeply nested JSON or empty values?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nested objects and arrays indent level by level, and empty objects or arrays are written as {} and [] so they are not lost. Null values become null in YAML. Very large documents still convert locally, but reviewing the result is easier in an editor with YAML highlighting."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,40 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the JSON to YAML</h2>
-    <p>Convert JSON to YAML. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Convert a JSON document into YAML with two-space indentation: object keys become mapping entries, arrays become dash lists, and nested objects indent under their parent key. The conversion uses the js-yaml library in your browser, and the result can be copied or downloaded directly as an output.yaml file ready to drop straight into a project folder.</p>
+    <p>It is handy when an API example or exported config needs to become a Docker Compose, Kubernetes, or CI configuration file. JSON has no comments, anchors, or multiline string styles, so nothing of that kind appears in the output; strings that YAML would misread, such as yes or a leading number, are quoted automatically to stay strings.</p>
+    <h3>Example</h3>
+    <p>Arrays become indented dash lists and the nested limits object indents under its key, keeping every value identical.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>{"name":"api","ports":[80,443],"debug":true,"limits":{"timeout":30}}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>name: api
+ports:
+  - 80
+  - 443
+debug: true
+limits:
+  timeout: 30</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Turn an exported JSON config into a YAML service file</li>
+        <li>Convert API examples into Kubernetes or Compose configuration</li>
+        <li>Move settings from a JSON file into a CI pipeline definition</li>
+        <li>Download the result as a ready-to-use output.yaml file</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste valid JSON into the Input box and click Convert to YAML. Review the indented result in the output area, then either Copy output to paste it elsewhere or Download .yaml to save it as a file.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Will strings like yes, no, or 123 stay strings in YAML?</h3>
+    <p>Yes. The converter quotes values that YAML parsers might otherwise read as booleans or numbers, so a string stays a string after conversion. This matters because YAML 1.1 treats words like yes and on as booleans, which silently changes config meaning if quoting is skipped.</p>
+    <h3>Does the conversion preserve key order?</h3>
+    <p>Yes, keys appear in the same order they had in the JSON document, including inside nested objects. YAML mappings are technically unordered, but keeping the original order makes the converted file easier to review and diff against the source you started from.</p>
+    <h3>Can I download the YAML instead of copying it?</h3>
+    <p>Yes. After converting, use the Download .yaml button to save the output as output.yaml, or Copy output if you want to paste it into an existing file. Both give you exactly the text shown in the output area, with no extra wrapping or headers added.</p>
+    <h3>What happens with deeply nested JSON or empty values?</h3>
+    <p>Nested objects and arrays indent level by level, and empty objects or arrays are written as {} and [] so they are not lost. Null values become null in YAML. Very large documents still convert locally, but reviewing the result is easier in an editor with YAML highlighting.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/yaml-json/">YAML to JSON</a> — Convert YAML to JSON.</li>

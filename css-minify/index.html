@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/css-minify/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does CSS minification change how styles apply?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Removing comments and optional whitespace does not change rule meaning, and browsers parse the single-line result identically. The exceptions are whitespace-sensitive strings, such as content: \"a  b\" in pseudo-elements, where collapsed spaces alter displayed text, so glance over those rules afterwards."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will it merge rules or shorten color values?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. This lightweight minifier does not combine duplicate selectors, convert #ffffff to #fff, or drop zero units. Tools like clean-css or Lightning CSS do that optimisation with more analysis. Here you get safe whitespace and comment removal only, which keeps behaviour predictable."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much smaller does CSS typically get?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Indented, commented stylesheets often shrink by 15 to 35 percent. The status line shows your exact before and after character counts. Remember gzip or Brotli compression on the server usually saves far more than minification alone, so enable both."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I keep the unminified original?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Minified CSS is painful to edit, so keep the readable source in your project and treat the minified version as a build artifact. If you paste minified CSS into a theme or CMS field, save the original somewhere you can find it later."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,39 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the CSS Minifier</h2>
-    <p>Lightweight built-in CSS minifier — single-line minification. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Minify CSS by removing block comments, collapsing whitespace, tightening spaces around braces, colons, semicolons, and combinators, and dropping the final semicolon before each closing brace. The result is a single line, and the status line reports the character counts before and after so you can judge whether the saving is worth it for your stylesheet.</p>
+    <p>It suits a small hand-written stylesheet, a critical-CSS block, or a snippet pasted into a theme editor. This is a lightweight built-in minifier: it does not merge duplicate rules, shorten colors, remove unused selectors, or rewrite values. Whitespace inside strings, such as content text, is collapsed too, so always check pseudo-element content carefully after minifying your stylesheet.</p>
+    <h3>Example</h3>
+    <p>The comment and indentation vanish and the last semicolon is dropped, while the meaningful space in margin: 0 auto survives.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>/* card */
+.card {
+  color: #0e7a5f;
+  margin: 0 auto;
+  padding: 16px;
+}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>.card{color:#0e7a5f;margin:0 auto;padding:16px}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Shrink a small stylesheet before inlining it in a page head</li>
+        <li>Fit custom CSS into a theme editor with size limits</li>
+        <li>Strip comments from CSS you share with a client</li>
+        <li>Check the whitespace overhead inside a hand-written stylesheet</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste CSS into the Input box and click Minify CSS. Compare the character counts in the status line, copy the single-line output, and spot-check any content strings or data URLs before using it on a live page.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Does CSS minification change how styles apply?</h3>
+    <p>Removing comments and optional whitespace does not change rule meaning, and browsers parse the single-line result identically. The exceptions are whitespace-sensitive strings, such as content: "a  b" in pseudo-elements, where collapsed spaces alter displayed text, so glance over those rules afterwards.</p>
+    <h3>Will it merge rules or shorten color values?</h3>
+    <p>No. This lightweight minifier does not combine duplicate selectors, convert #ffffff to #fff, or drop zero units. Tools like clean-css or Lightning CSS do that optimisation with more analysis. Here you get safe whitespace and comment removal only, which keeps behaviour predictable.</p>
+    <h3>How much smaller does CSS typically get?</h3>
+    <p>Indented, commented stylesheets often shrink by 15 to 35 percent. The status line shows your exact before and after character counts. Remember gzip or Brotli compression on the server usually saves far more than minification alone, so enable both.</p>
+    <h3>Should I keep the unminified original?</h3>
+    <p>Yes. Minified CSS is painful to edit, so keep the readable source in your project and treat the minified version as a build artifact. If you paste minified CSS into a theme or CMS field, save the original somewhere you can find it later.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/html-minify/">HTML Minifier</a> — Lightweight built-in HTML minifier — strips comments.</li>

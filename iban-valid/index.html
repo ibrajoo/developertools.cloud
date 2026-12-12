@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/iban-valid/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does the mod-97 check actually prove?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The first four characters move to the end, letters become numbers, and the result must leave remainder one when divided by 97. Passing means the check digits are consistent, catching most typos, not that the account exists."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did a correct-looking IBAN fail on length?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each country fixes its IBAN length, from 15 characters for Norway to 31 for Malta. A missing or extra digit fails even if the checksum might pass, so compare against the expected length shown."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can this confirm the account holder's name?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Name and account ownership checks require the receiving bank or a verification service. This tool only confirms structure, country, length, and checksum, so verify payee details through a trusted channel for large payments."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are spaces and lowercase letters allowed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Spaces and hyphens are stripped and letters are uppercased before checking, then the IBAN is redisplayed in groups of four. Other characters, such as slashes or dots, cause an error. Asking the payee to confirm details through a second channel protects against invoice fraud attempts."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,38 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the IBAN Validator</h2>
-    <p>Validate an IBAN with the mod-97 checksum and country length rules. This free online tool is part of the Validation collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Validate an IBAN's structure and checksum: letters and digits only, a recognized country code, the exact length that country requires, and check digits that satisfy the mod-97 rule. Spaces and hyphens are ignored, lowercase is accepted, and the result shows the country, expected and actual lengths, and the standard grouped formatting. The registry covers dozens of countries, including Egypt, Saudi Arabia, and the United Arab Emirates, with their exact lengths.</p>
+    <p>It catches copy errors before you send an international payment or save payout details in an app. This is a format and checksum check only: it does not prove the account exists, is open, or belongs to the person named, and per-country bank-code structure inside the number is not verified. For recurring payouts, validating once at entry prevents failed transfers and manual correction work later on.</p>
+    <h3>Example</h3>
+    <p>This published example IBAN has the correct British length and its rearranged digits leave a mod-97 remainder of exactly one.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>GB29 NWBK 6016 1331 9268 19</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Valid IBAN
+Country: United Kingdom (GB)
+Expected length: 22
+Actual length: 22
+Formatted IBAN: GB29 NWBK 6016 1331 9268 19</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Check payout details before sending an international bank transfer</li>
+        <li>Catch transcription errors in supplier bank information before payment</li>
+        <li>Validate IBAN fields while building a payments form interface</li>
+        <li>Confirm a country's required IBAN length quickly and accurately</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the IBAN with or without spaces, then click Validate. Check the country, length, and mod-97 results in the checklist, and copy the grouped formatting for your payment form or records once it passes.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What does the mod-97 check actually prove?</h3>
+    <p>The first four characters move to the end, letters become numbers, and the result must leave remainder one when divided by 97. Passing means the check digits are consistent, catching most typos, not that the account exists.</p>
+    <h3>Why did a correct-looking IBAN fail on length?</h3>
+    <p>Each country fixes its IBAN length, from 15 characters for Norway to 31 for Malta. A missing or extra digit fails even if the checksum might pass, so compare against the expected length shown.</p>
+    <h3>Can this confirm the account holder's name?</h3>
+    <p>No. Name and account ownership checks require the receiving bank or a verification service. This tool only confirms structure, country, length, and checksum, so verify payee details through a trusted channel for large payments.</p>
+    <h3>Are spaces and lowercase letters allowed?</h3>
+    <p>Yes. Spaces and hyphens are stripped and letters are uppercased before checking, then the IBAN is redisplayed in groups of four. Other characters, such as slashes or dots, cause an error. Asking the payee to confirm details through a second channel protects against invoice fraud attempts.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/phone-valid/">Phone Validator</a> — Validate a phone number&#x27;s format (E.164) and normalize it — no carrier or existence check.</li>

@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/json-format/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does my JSON fail validation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Common causes are trailing commas, single-quoted strings, unquoted keys, and comments, none of which strict JSON allows. The error position points near the first problem the parser hit, so fix that spot first, then run Format & validate again because later errors may still be hiding behind it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does formatting change my data or key order?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The tool parses the document and prints the same values back with new whitespace, preserving the order keys were parsed in. Numbers, strings, booleans, nulls, arrays, and nested objects keep their meaning; only indentation and line breaks change, so the formatted copy safely replaces the original."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it validate JSON against a schema?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, this tool only confirms the text is syntactically valid JSON and formats it. It does not know which fields your API requires, their types, or allowed values. For that you need a JSON Schema validator; use this page first to rule out plain syntax errors."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which indent should I choose, 2 spaces, 4, or tab?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Match whatever your codebase already uses, since JSON parsers ignore the difference. Two spaces is the most common convention in JavaScript projects and keeps deeply nested payloads narrow, while tabs let each reader set their own width. Pick one and stay consistent across files."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,44 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the JSON Formatter &amp; Validator</h2>
-    <p>Format and validate JSON with error position (line/column). This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste compact or messy JSON and this formatter parses it, then reprints it with consistent indentation so nested objects and arrays are easy to scan. Choose 2 spaces, 4 spaces, or a tab, then copy the result. If parsing fails, the error message includes the line and column when the browser reports a position, which helps you find a missing comma or bracket quickly.</p>
+    <p>It suits API responses, config files, and log payloads you need to read or share in a bug report. Validation here means strict JSON syntax only: it does not check your data against a schema, rename keys, sort properties, or repair trailing commas and single quotes. Those still need fixing by hand before the document will parse.</p>
+    <h3>Example</h3>
+    <p>With the default 2-space indent, nested arrays and objects expand onto separate lines while every value stays unchanged.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>{"service":"api","retries":3,"tags":["auth","billing"],"limits":{"timeout":30}}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>{
+  "service": "api",
+  "retries": 3,
+  "tags": [
+    "auth",
+    "billing"
+  ],
+  "limits": {
+    "timeout": 30
+  }
+}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Read a minified API response without squinting at one long line</li>
+        <li>Find the line and column of a JSON syntax error</li>
+        <li>Re-indent a config file to match your project style</li>
+        <li>Check a webhook payload before pasting it into documentation</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste your JSON into the Input box, pick 2, 4, or Tab from the Indent menu, and click Format &amp; validate. Read the status line for Valid JSON or an error position, then use Copy output to take the formatted text.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Why does my JSON fail validation?</h3>
+    <p>Common causes are trailing commas, single-quoted strings, unquoted keys, and comments, none of which strict JSON allows. The error position points near the first problem the parser hit, so fix that spot first, then run Format &amp; validate again because later errors may still be hiding behind it.</p>
+    <h3>Does formatting change my data or key order?</h3>
+    <p>No. The tool parses the document and prints the same values back with new whitespace, preserving the order keys were parsed in. Numbers, strings, booleans, nulls, arrays, and nested objects keep their meaning; only indentation and line breaks change, so the formatted copy safely replaces the original.</p>
+    <h3>Can it validate JSON against a schema?</h3>
+    <p>No, this tool only confirms the text is syntactically valid JSON and formats it. It does not know which fields your API requires, their types, or allowed values. For that you need a JSON Schema validator; use this page first to rule out plain syntax errors.</p>
+    <h3>Which indent should I choose, 2 spaces, 4, or tab?</h3>
+    <p>Match whatever your codebase already uses, since JSON parsers ignore the difference. Two spaces is the most common convention in JavaScript projects and keeps deeply nested payloads narrow, while tabs let each reader set their own width. Pick one and stay consistent across files.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/json-minify/">JSON Minifier</a> — Minify JSON to a single line, removing whitespace.</li>

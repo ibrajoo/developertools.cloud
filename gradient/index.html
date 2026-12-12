@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/gradient/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How many colour stops can I add?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Between two and five. The Add color stop button inserts a new stop midway through the largest gap with a contrasting default colour, and each stop can be removed until only two remain, which is the minimum a gradient needs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the angle mean for a linear gradient?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Zero degrees points upward, 90 degrees points right, and 180 degrees points downward, following CSS convention. The default 90 degrees therefore blends left to right. Drag the slider and watch the preview to pick a direction visually."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When should I choose radial instead of linear?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Radial gradients spread from a centre point as a circle or ellipse, which suits glows, spotlights, and vignettes. Linear gradients suit directional washes across banners and buttons. The shape option appears only when radial is selected."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are stop positions kept in the order I set them?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The output sorts stops by position percentage, so dragging one stop past another reorders the declaration automatically. Positions run from 0 to 100 percent along the gradient line, and equal positions create a hard colour edge."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Gradient Generator</h2>
-    <p>Build linear and radial CSS gradients visually and copy the CSS. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Create a CSS gradient by picking linear or radial type, setting the angle for linear gradients or circle versus ellipse for radial ones, and arranging two to five colour stops, each with its own colour picker and position slider. The preview fills instantly and the background declaration updates with stops sorted by position, ready to copy into a stylesheet or component.</p>
+    <p>It is made for hero sections, buttons, and cards where judging colour transitions by eye beats guessing hex stops in code. Only the background shorthand is generated: repeating gradients, conic gradients, stop hints, and layered backgrounds with images are not supported, and colours are emitted as hex values from the pickers. Preview against real text before committing to a combination.</p>
+    <h3>Example</h3>
+    <p>Three stops blend deep green through a warm amber midpoint to a lighter green, running diagonally from the top-left toward the bottom-right.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Type: linear, Angle: 135 degrees, Stops: #0e7a5f at 0%, #f2c14e at 55%, #3ec79f at 100%</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>background: linear-gradient(135deg, #0e7a5f 0%, #f2c14e 55%, #3ec79f 100%);</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Design a hero-section background without opening a graphics editor</li>
+        <li>Tune button gradient stops until the transition looks smooth</li>
+        <li>Build a radial glow behind a product screenshot card</li>
+        <li>Match brand colours in a banner by eye, then copy CSS</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Choose linear or radial, set the angle or shape, then adjust each stop's colour and position slider, adding stops up to five. When the preview looks right, click Copy CSS to grab the background declaration.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How many colour stops can I add?</h3>
+    <p>Between two and five. The Add color stop button inserts a new stop midway through the largest gap with a contrasting default colour, and each stop can be removed until only two remain, which is the minimum a gradient needs.</p>
+    <h3>What does the angle mean for a linear gradient?</h3>
+    <p>Zero degrees points upward, 90 degrees points right, and 180 degrees points downward, following CSS convention. The default 90 degrees therefore blends left to right. Drag the slider and watch the preview to pick a direction visually.</p>
+    <h3>When should I choose radial instead of linear?</h3>
+    <p>Radial gradients spread from a centre point as a circle or ellipse, which suits glows, spotlights, and vignettes. Linear gradients suit directional washes across banners and buttons. The shape option appears only when radial is selected.</p>
+    <h3>Are stop positions kept in the order I set them?</h3>
+    <p>The output sorts stops by position percentage, so dragging one stop past another reorders the declaration automatically. Positions run from 0 to 100 percent along the gradient line, and equal positions create a hard colour edge.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/box-shadow/">Box-Shadow Generator</a> — Build a CSS box-shadow visually with a live preview and copy the CSS.</li>

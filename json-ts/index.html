@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/json-ts/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What happens with an array of objects?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Item shapes are merged into one interface. Fields present in every object stay required, while fields missing from some objects get an optional marker when that option is on, reflecting what the sample actually shows."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is a field typed as null or unknown?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A field whose sample value is null is typed null, and an empty array gives unknown items because there is nothing to infer from. Paste a richer sample with real values to get more useful types."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I remove export or add readonly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Tick or untick Add export to interfaces and Add readonly to properties before generating. You can also rename the root interface from Root to something meaningful like User or ApiResponse."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the generated TypeScript guaranteed correct?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is inferred from one sample by a lightweight built-in tool, not produced or checked by the TypeScript compiler. Review unions, optionals, and date-like strings yourself, then compile the result in your project. A larger, more varied sample almost always produces interfaces that need less manual correction afterwards."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,47 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the JSON to TypeScript</h2>
-    <p>Generate TypeScript interfaces from JSON — lightweight built-in type inference (not the TypeScript compiler). This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>This generator reads a JSON sample and infers TypeScript interfaces from its shape. Nested objects become their own interfaces, arrays contribute merged item types, null stays null, and fields missing from some objects in an array can be marked optional. You can name the root interface and toggle export and readonly modifiers. Union types appear when a field holds different kinds of values across the objects in your sample.</p>
+    <p>It gives frontend and API developers a fast starting point instead of hand-typing interfaces for a response they can already see. Inference is only as good as the sample: one example cannot reveal every optional field or union. It is lightweight built-in inference, not the TypeScript compiler, and the output is not type-checked. Download the interfaces as a .ts file, then refine names and unions to match your codebase conventions.</p>
+    <h3>Example</h3>
+    <p>The nested address object becomes its own Address interface, the tags array becomes string array, and null is preserved for manager.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>{"id": 1, "name": "Ada", "email": "ada@example.com", "active": true, "tags": ["admin", "dev"], "address": {"city": "Cairo", "zip": "11511"}, "manager": null}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>export interface Root {
+  id: number;
+  name: string;
+  email: string;
+  active: boolean;
+  tags: string[];
+  address: Address;
+  manager: null;
+}
+
+export interface Address {
+  city: string;
+  zip: string;
+}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Draft interfaces for a JSON API response in seconds</li>
+        <li>Type a configuration object without writing boilerplate manually</li>
+        <li>Explore the shape of an unfamiliar JSON payload quickly</li>
+        <li>Create starter types for tests, mocks, and fixtures</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste a representative JSON sample, name the root interface, and set the optional-field, export, and readonly checkboxes. Click Generate TypeScript, review the interfaces, then copy them or download the result as a .ts file for your project.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What happens with an array of objects?</h3>
+    <p>Item shapes are merged into one interface. Fields present in every object stay required, while fields missing from some objects get an optional marker when that option is on, reflecting what the sample actually shows.</p>
+    <h3>Why is a field typed as null or unknown?</h3>
+    <p>A field whose sample value is null is typed null, and an empty array gives unknown items because there is nothing to infer from. Paste a richer sample with real values to get more useful types.</p>
+    <h3>Can I remove export or add readonly?</h3>
+    <p>Yes. Tick or untick Add export to interfaces and Add readonly to properties before generating. You can also rename the root interface from Root to something meaningful like User or ApiResponse.</p>
+    <h3>Is the generated TypeScript guaranteed correct?</h3>
+    <p>No. It is inferred from one sample by a lightweight built-in tool, not produced or checked by the TypeScript compiler. Review unions, optionals, and date-like strings yourself, then compile the result in your project. A larger, more varied sample almost always produces interfaces that need less manual correction afterwards.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/json-toml/">JSON to TOML</a> — Convert JSON to TOML (v1.0) — tables, arrays, and dates.</li>

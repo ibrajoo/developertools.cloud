@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/md-lint/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which rules does this linter check?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A focused subset: MD001 heading increments, MD009 trailing whitespace, MD010 hard tabs, MD012 multiple blank lines, MD013 line length, MD022 heading spacing, MD031 code-fence spacing, MD032 list spacing, MD041 first-line heading, and MD047 final newline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this the full markdownlint tool?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is a lightweight built-in checker inspired by markdownlint's rule codes, covering the most common problems only. For the complete rule set, configuration files, and editor integration, install markdownlint itself in your project or CI pipeline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it fix the problems automatically?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, it only reports them with line numbers. That keeps you in control of wording and structure, but it means working through the list manually. Re-run the linter after edits until it reports no issues."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is a long URL not flagged for line length?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Lines that are a single bare URL, an angle-bracketed URL, or one link whose URL alone exceeds the limit are exempt, because they cannot be wrapped sensibly. Ordinary long prose lines are still reported at your chosen limit."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,40 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Markdown Linter</h2>
-    <p>Check Markdown for common style problems. This free online tool is part of the Documents collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste Markdown and this linter reports style problems by line number with rule codes modelled on markdownlint: skipped heading levels, trailing whitespace, hard tabs, repeated blank lines, headings and lists and code fences that need surrounding blank lines, over-long lines, a missing top-level first heading, and a file that does not end with exactly one newline.</p>
+    <p>You can set the maximum line length to 80, 100, or 120 characters and toggle the first-heading requirement; long bare URLs are exempt from the length rule. Honest limit: it is a lightweight built-in checker covering a subset of rules, not the full markdownlint, and it never modifies your text, so fixes are yours to apply.</p>
+    <h3>Example</h3>
+    <p>Three distinct problems are pinpointed by line: trailing spaces, a jump from H1 straight to H3, and the missing final newline.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code># Title
+
+Some text with trailing spaces   
+
+### Skipped heading</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Line 3: [MD009] Trailing whitespace (exactly two trailing spaces are a valid line break).
+Line 5: [MD001] Heading level jumps from H1 to H3.
+Line 5: [MD047] File should end with a single newline.</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Clean up a README before publishing it on GitHub</li>
+        <li>Catch heading-level skips in long documentation pages before publishing</li>
+        <li>Enforce a line-length limit across a docs repository</li>
+        <li>Find invisible trailing whitespace before a pull request</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the Markdown, choose a maximum line length of 80, 100, or 120, decide whether the first line must be a top-level heading, and click Lint Markdown. Work through the reported line numbers.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Which rules does this linter check?</h3>
+    <p>A focused subset: MD001 heading increments, MD009 trailing whitespace, MD010 hard tabs, MD012 multiple blank lines, MD013 line length, MD022 heading spacing, MD031 code-fence spacing, MD032 list spacing, MD041 first-line heading, and MD047 final newline.</p>
+    <h3>Is this the full markdownlint tool?</h3>
+    <p>No. It is a lightweight built-in checker inspired by markdownlint's rule codes, covering the most common problems only. For the complete rule set, configuration files, and editor integration, install markdownlint itself in your project or CI pipeline.</p>
+    <h3>Does it fix the problems automatically?</h3>
+    <p>No, it only reports them with line numbers. That keeps you in control of wording and structure, but it means working through the list manually. Re-run the linter after edits until it reports no issues.</p>
+    <h3>Why is a long URL not flagged for line length?</h3>
+    <p>Lines that are a single bare URL, an angle-bracketed URL, or one link whose URL alone exceeds the limit are exempt, because they cannot be wrapped sensibly. Ordinary long prose lines are still reported at your chosen limit.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/markdown/">Markdown Editor &amp; Preview</a> — Markdown editor with live preview and HTML export.</li>

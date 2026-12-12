@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/sql-format/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does the dialect selector change the formatting?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In this built-in formatter, no: Standard SQL, PostgreSQL, MySQL, SQLite, and SQL Server all receive the same clause layout and keyword uppercasing. The menu reflects common dialects, but full dialect-aware formatting needs the sql-formatter library or your database client."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will formatting change my query's meaning?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Keyword casing and whitespace do not affect SQL semantics, and string literals and comments are set aside during formatting so their contents stay intact. The one-line minify option collapses all whitespace, so check literals containing repeated spaces before using its output."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it validate that my SQL is correct?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It rearranges text it recognises and leaves the rest alone, so a query with a typo or missing clause still formats without complaint. Run the query against a development database, or use EXPLAIN, to check correctness and performance."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does it handle subqueries and CTEs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only basically. Recognised clause keywords still break onto new lines, but nested SELECT statements are not indented as a tree, so deeply nested queries can look flat. For complex analytics SQL, a full formatter in your editor will produce a clearer result."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,42 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the SQL Formatter</h2>
-    <p>Lightweight built-in SQL formatter — uppercases keywords (not sql-formatter). This free online tool is part of the SQL &amp; Databases collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Format a SQL query by uppercasing recognised keywords and laying out the main clauses: SELECT columns one per line, then FROM, WHERE, JOIN, GROUP BY, ORDER BY, and LIMIT each on their own line, with AND and OR indented. String literals and comments are protected during formatting, so their contents are never uppercased or split apart. A Minify button collapses the query to one line.</p>
+    <p>It makes a pasted one-line query from logs readable in seconds. Honestly, this is a lightweight built-in formatter, not the sql-formatter library: the dialect menu does not change the layout rules, complex subqueries and CTEs get only basic treatment, and nothing is validated. For production code, use your database tooling or sql-formatter in your editor.</p>
+    <h3>Example</h3>
+    <p>Keywords are uppercased, each selected column gets its own line, and the string literal 'Cairo' is left untouched.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>select id, name, email from users where age &gt; 18 and city = 'Cairo' order by name limit 10</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>SELECT
+  id,
+  name,
+  email
+FROM users
+WHERE age &gt; 18
+  AND city = 'Cairo'
+ORDER BY name
+LIMIT 10</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Make a one-line query from application logs readable</li>
+        <li>Tidy a query before pasting it into a pull request</li>
+        <li>Uppercase SQL keywords consistently across all hand-written queries</li>
+        <li>Collapse a query to one line for a config value</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste a query into the SQL box and click Format to uppercase keywords and break clauses onto lines, or Minify to one line for embedding. Copy output when it reads well, and remember the dialect menu does not alter the layout.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Does the dialect selector change the formatting?</h3>
+    <p>In this built-in formatter, no: Standard SQL, PostgreSQL, MySQL, SQLite, and SQL Server all receive the same clause layout and keyword uppercasing. The menu reflects common dialects, but full dialect-aware formatting needs the sql-formatter library or your database client.</p>
+    <h3>Will formatting change my query's meaning?</h3>
+    <p>Keyword casing and whitespace do not affect SQL semantics, and string literals and comments are set aside during formatting so their contents stay intact. The one-line minify option collapses all whitespace, so check literals containing repeated spaces before using its output.</p>
+    <h3>Does it validate that my SQL is correct?</h3>
+    <p>No. It rearranges text it recognises and leaves the rest alone, so a query with a typo or missing clause still formats without complaint. Run the query against a development database, or use EXPLAIN, to check correctness and performance.</p>
+    <h3>How does it handle subqueries and CTEs?</h3>
+    <p>Only basically. Recognised clause keywords still break onto new lines, but nested SELECT statements are not indented as a tree, so deeply nested queries can look flat. For complex analytics SQL, a full formatter in your editor will produce a clearer result.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/sql-mock/">SQL Mock Data Generator</a> — Generate INSERT statements with realistic mock rows from a table schema.</li>

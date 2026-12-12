@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/jsonpath/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which JSONPath syntax is supported here?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Queries must start with $, followed by dot keys, bracket indexes like [0], quoted keys, the [*] wildcard, and single-field comparison filters. Recursive descent, slices, unions, and script expressions from larger JSONPath dialects will raise an unsupported-syntax error instead of guessing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I filter by a string value?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Quote the value inside the filter, for example $.users[?(@.role=='admin')] with single or double quotes. Equality uses loose comparison, so be careful with values that look numeric; matching the exact stored type gives the most predictable results."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my query return an empty array?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An empty array means the path was valid but nothing matched: a key may be misspelled, an index may be out of range, or no item passed the filter. Remove the last segment and run again to see where the data diverges."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the result keep the original objects?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Filters return the complete matching objects, wildcards return each element or property value, and a plain path returns the value itself wrapped in an array. Copy the output to compare it directly with what your code receives."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,40 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the JSONPath Tester</h2>
-    <p>Query JSON with JSONPath, e.g. $.items[?(@.price&gt;10)]. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Enter JSON data and a JSONPath query, and this tester returns every matching value as a JSON array with a match count. It supports dot notation for nested keys, numeric indexes, the [*] wildcard across arrays and objects, and comparison filters such as $.items[?(@.price&gt;10)] using greater-than, less-than, equality, and inequality operators against numbers, strings, or booleans.</p>
+    <p>It is handy for prototyping extractions from API responses before hard-coding them, or checking why a filter returns nothing. This is a deliberate subset of full JSONPath: recursive descent with .., script expressions, slices, and multi-field filters are not supported, and a query with no matches returns an empty array rather than an error. Test incrementally first.</p>
+    <h3>Example</h3>
+    <p>Only the bike costs more than ten, so the filter returns a one-element array containing that complete item object from the store list.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Data: {"store":{"items":[{"name":"Book","price":8},{"name":"Bike","price":120},{"name":"Pen","price":3}]}}
+Query: $.store.items[?(@.price&gt;10)]</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>[
+  {
+    "name": "Bike",
+    "price": 120
+  }
+]</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Prototype a filter against a real API response payload</li>
+        <li>Pull every price from a nested product list with wildcards</li>
+        <li>Check which records pass a threshold before writing code</li>
+        <li>Debug an empty result by simplifying the query stepwise</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Replace the sample JSON with your data, type a query starting with $ in the JSONPath field, and click Run query. The status line reports how many values matched before you copy them.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Which JSONPath syntax is supported here?</h3>
+    <p>Queries must start with $, followed by dot keys, bracket indexes like [0], quoted keys, the [*] wildcard, and single-field comparison filters. Recursive descent, slices, unions, and script expressions from larger JSONPath dialects will raise an unsupported-syntax error instead of guessing.</p>
+    <h3>How do I filter by a string value?</h3>
+    <p>Quote the value inside the filter, for example $.users[?(@.role=='admin')] with single or double quotes. Equality uses loose comparison, so be careful with values that look numeric; matching the exact stored type gives the most predictable results.</p>
+    <h3>Why did my query return an empty array?</h3>
+    <p>An empty array means the path was valid but nothing matched: a key may be misspelled, an index may be out of range, or no item passed the filter. Remove the last segment and run again to see where the data diverges.</p>
+    <h3>Does the result keep the original objects?</h3>
+    <p>Yes. Filters return the complete matching objects, wildcards return each element or property value, and a plain path returns the value itself wrapped in an array. Copy the output to compare it directly with what your code receives.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/json-xml/">JSON to XML</a> — Convert JSON to XML with attributes, arrays, and declaration options.</li>

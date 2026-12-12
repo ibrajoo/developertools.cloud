@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/qr/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which error correction level should I pick?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "M, the default, suits most links and print. Choose Q or H if the code may be scratched, partially covered, or printed small, accepting a denser pattern. Choose L when your text is long and capacity matters more than damage resistance."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did generation fail for my text?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The content is too long for a QR code at the selected correction level. Shorten the text, use a URL shortener for long links, or drop to level L for maximum capacity. Very long payloads also scan poorly, so shorter is better in practice."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What size PNG do I get, and can I print it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The download is a 520 by 520 pixel PNG with a white background, plenty for documents, slides, and small print. Keep the white quiet zone around the code when placing it, and test-scan a printed proof at the final size before a large run."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the QR code expire or track scans?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The code simply encodes your text or URL directly, with no redirect service in between, so it works as long as the destination does and nobody counts scans. If you need analytics, encode a link from your own redirect or campaign tool."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,35 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the QR Code Generator</h2>
-    <p>Generate a QR code for text or a URL and download it as PNG. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Turn any text or URL into a QR code rendered on the page, with a choice of error-correction level: L, M, Q, or H, defaulting to M. Higher levels survive more damage or obstruction but produce denser codes with more modules, and the status line reports the module grid size. The finished code downloads as a 520 by 520 pixel PNG.</p>
+    <p>Use it for links on posters, menus, packaging, Wi-Fi details typed as plain text, or sharing a URL across devices without typing. Longer text needs a denser code and eventually exceeds capacity, in which case the tool suggests dropping to level L. There are no colour, logo, or frame options; the output is a clean black-on-white code.</p>
+    <h3>Example</h3>
+    <p>A short URL fits a modest 29 by 29 module grid at medium correction, which scans reliably at small print sizes.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>https://developertools.cloud</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>QR code generated: 29×29 modules at error correction M
+Download: qr.png (520×520 pixels)</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Put a scannable link on a poster, flyer, or business card</li>
+        <li>Share a URL from desktop to phone without typing it</li>
+        <li>Add a menu or booking link to table tents and packaging</li>
+        <li>Encode plain text such as a serial number for inventory</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type or paste text or a URL, choose an error-correction level (M unless you expect damage or need capacity), and click Generate QR. Check the module count, then Download PNG and test-scan the image with your phone.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Which error correction level should I pick?</h3>
+    <p>M, the default, suits most links and print. Choose Q or H if the code may be scratched, partially covered, or printed small, accepting a denser pattern. Choose L when your text is long and capacity matters more than damage resistance.</p>
+    <h3>Why did generation fail for my text?</h3>
+    <p>The content is too long for a QR code at the selected correction level. Shorten the text, use a URL shortener for long links, or drop to level L for maximum capacity. Very long payloads also scan poorly, so shorter is better in practice.</p>
+    <h3>What size PNG do I get, and can I print it?</h3>
+    <p>The download is a 520 by 520 pixel PNG with a white background, plenty for documents, slides, and small print. Keep the white quiet zone around the code when placing it, and test-scan a printed proof at the final size before a large run.</p>
+    <h3>Does the QR code expire or track scans?</h3>
+    <p>No. The code simply encodes your text or URL directly, with no redirect service in between, so it works as long as the destination does and nobody counts scans. If you need analytics, encode a link from your own redirect or campaign tool.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/fake-data/">Fake / Mock Data Generator</a> — Generate fake data: people, companies, and products as JSON or CSV.</li>

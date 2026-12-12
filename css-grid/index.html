@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/css-grid/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does 1fr mean in grid-template-columns?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "One fr is one share of the free space left after gaps are subtracted. Three 1fr columns split the container into equal thirds, while 2fr beside 1fr gives the first column twice the width of the second."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is the custom column sizing expressed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Choosing Custom makes the first column 2fr and repeats 1fr for the rest, so four columns become 2fr repeat(3, 1fr). With a single column it emits just 2fr. Edit the copied CSS if you need other ratios."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do justify-items and align-items control?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They align each item inside its grid cell: justify-items works horizontally and align-items vertically. Stretch, the default, makes items fill the cell; start, center, and end shrink them to their content and position them accordingly."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I create named areas or spanning items here?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. This generator produces track definitions, gaps, and item alignment only. Add grid-template-areas, grid-column spans, or placement rules manually after pasting, using the generated tracks as the foundation for the layout."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,42 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the CSS Grid Generator</h2>
-    <p>Build a CSS grid layout visually and copy the generated CSS. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Design a grid layout with sliders for columns, rows, and column and row gaps, then choose whether columns are equal 1fr tracks or the first column is twice as wide, and set justify-items and align-items for cell content. Numbered cells fill the preview so track sizing and spacing are visible, and the matching .container CSS is generated continuously for copying.</p>
+    <p>It suits dashboard shells, gallery walls, and form layouts where equal tracks and consistent gaps do most of the work. The generator covers container tracks only: named areas, explicit item placement, spanning, auto-fit with minmax, and fixed pixel tracks are outside its scope, so treat the output as a starting skeleton to extend by hand.</p>
+    <h3>Example</h3>
+    <p>The custom sizing makes the first column twice as wide as each of the other two, a common pattern for a sidebar beside content columns.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Columns: 3, Rows: 2, Column gap: 12px, Row gap: 12px, Column sizes: Custom (first column 2fr), justify-items: stretch, align-items: stretch</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>.container {
+  display: grid;
+  grid-template-columns: 2fr repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  column-gap: 12px;
+  row-gap: 12px;
+  justify-items: stretch;
+  align-items: stretch;
+}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Sketch a dashboard shell with a wider sidebar column</li>
+        <li>Plan a photo gallery grid with even gaps throughout</li>
+        <li>Compare stretch versus center alignment inside grid cells</li>
+        <li>Learn fr units by watching tracks resize in preview</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Drag the column, row, and gap sliders, choose equal or custom column sizes, and set justify-items and align-items while watching the numbered preview. Click Copy CSS when the tracks look right, or Reset to start over.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What does 1fr mean in grid-template-columns?</h3>
+    <p>One fr is one share of the free space left after gaps are subtracted. Three 1fr columns split the container into equal thirds, while 2fr beside 1fr gives the first column twice the width of the second.</p>
+    <h3>How is the custom column sizing expressed?</h3>
+    <p>Choosing Custom makes the first column 2fr and repeats 1fr for the rest, so four columns become 2fr repeat(3, 1fr). With a single column it emits just 2fr. Edit the copied CSS if you need other ratios.</p>
+    <h3>What do justify-items and align-items control?</h3>
+    <p>They align each item inside its grid cell: justify-items works horizontally and align-items vertically. Stretch, the default, makes items fill the cell; start, center, and end shrink them to their content and position them accordingly.</p>
+    <h3>Can I create named areas or spanning items here?</h3>
+    <p>No. This generator produces track definitions, gaps, and item alignment only. Add grid-template-areas, grid-column spans, or placement rules manually after pasting, using the generated tracks as the foundation for the layout.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/gradient/">Gradient Generator</a> — Build linear and radial CSS gradients visually and copy the CSS.</li>

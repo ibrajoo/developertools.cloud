@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/md-table/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I build a table from scratch?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Choose the number of columns (up to ten) and rows (up to fifty), click Create grid, type into the cells, then click Generate table. The first grid row becomes the header, so put column names there."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which delimiters can I convert from?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Comma for CSV, tab for data copied from spreadsheets, and semicolon for European-style exports. Quoted CSV fields containing commas are parsed correctly, and every row must have the same number of columns as the first."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can alignment differ per column?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, one alignment applies to the whole table: left, centre, or right, expressed in the separator row. If you need mixed alignment, edit the separator row by hand after copying, for example changing one --- to ---:."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to pipe characters inside my data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They are escaped as \\| so cell text cannot split into extra columns, and line breaks inside cells become br elements. The rendered table therefore keeps its shape even with awkward real-world values."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,41 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Markdown Table Generator</h2>
-    <p>Build a Markdown table from rows and columns, or convert CSV/TSV. This free online tool is part of the Documents collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Build a Markdown table two ways: set a column and row count, create an editable grid, and type cell values directly, or paste existing CSV, TSV, or semicolon-delimited data and convert it in one click. A single alignment choice, left, centre, or right, applies to every column, and pipe characters inside cells are escaped automatically so they cannot break the table.</p>
+    <p>It saves the fiddly manual work of aligning pipes and separator rows in READMEs and documentation. The first row always becomes the header, grids are capped at ten columns and fifty rows, and converted data must have a consistent column count per row or the conversion stops with an error naming the offending row. Keep headers short so rendered tables stay readable on narrow screens.</p>
+    <h3>Example</h3>
+    <p>The first CSV row becomes the header, a left-aligned separator row is inserted beneath it, and each record becomes one pipe-delimited table row.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>CSV input:
+Name,Age,City
+Ada,36,London
+Grace,28,Paris
+Alignment: Left</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>| Name | Age | City |
+| --- | --- | --- |
+| Ada | 36 | London |
+| Grace | 28 | Paris |</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Turn spreadsheet data into a README comparison table quickly</li>
+        <li>Build a feature matrix in documentation without manual pipe alignment</li>
+        <li>Convert TSV copied from Excel into Markdown for a wiki</li>
+        <li>Create a pricing table with right-aligned numeric columns</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Either create a grid, fill the cells, and click Generate table, or paste delimited data, choose its delimiter, and click Convert to table. Set alignment first, then copy the Markdown output.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How do I build a table from scratch?</h3>
+    <p>Choose the number of columns (up to ten) and rows (up to fifty), click Create grid, type into the cells, then click Generate table. The first grid row becomes the header, so put column names there.</p>
+    <h3>Which delimiters can I convert from?</h3>
+    <p>Comma for CSV, tab for data copied from spreadsheets, and semicolon for European-style exports. Quoted CSV fields containing commas are parsed correctly, and every row must have the same number of columns as the first.</p>
+    <h3>Can alignment differ per column?</h3>
+    <p>No, one alignment applies to the whole table: left, centre, or right, expressed in the separator row. If you need mixed alignment, edit the separator row by hand after copying, for example changing one --- to ---:.</p>
+    <h3>What happens to pipe characters inside my data?</h3>
+    <p>They are escaped as \| so cell text cannot split into extra columns, and line breaks inside cells become br elements. The rendered table therefore keeps its shape even with awkward real-world values.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/readme-gen/">README Generator</a> — Generate a README.md from your project details.</li>

@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/md-html/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does the preview update as I type?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Every keystroke re-renders the preview and regenerates the HTML behind the Copy HTML and Download HTML buttons, so what you see is what you export. There is no separate convert step to remember."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are heading anchors added to the HTML?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Headings get lowercase, hyphenated id attributes in GitHub style, and repeated headings receive numeric suffixes so anchors stay unique. That makes the exported HTML ready for tables of contents and deep links."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is raw HTML inside my Markdown kept or stripped?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is passed through by the marked renderer into the copied and downloaded HTML. The preview itself is sanitized before display, so do not treat a clean preview as proof the exported markup is safe to publish."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which Markdown features are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Standard marked behaviour covers headings, emphasis, links, images, lists, code blocks, blockquotes, horizontal rules, and tables with alignment. Extensions such as footnotes or math are not enabled, so those constructs will appear as plain text."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,44 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Markdown to HTML</h2>
-    <p>Convert Markdown to HTML with live preview. This free online tool is part of the Documents collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Type or paste Markdown and watch it render in a live preview beside the editor, then copy or download the generated HTML. Headings receive GitHub-style id anchors, and the usual Markdown features work: emphasis, links, lists, inline code, blockquotes, and tables with column alignment. Rendering uses the marked library, with a built-in fallback renderer if it fails to load.</p>
+    <p>It suits drafting blog posts, documentation snippets, and README sections when the destination needs HTML rather than Markdown. One caution: raw HTML written inside your Markdown passes through into the copied output, even though the on-screen preview is sanitized for safe display, so review embedded markup before publishing the result anywhere public. Check links and images after export as a final step.</p>
+    <h3>Example</h3>
+    <p>The heading gains a hello anchor id, emphasis becomes strong and em elements, and the list converts to standard ul and li markup.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code># Hello
+
+This is **bold** and *italic* text.
+
+- Item one
+- Item two</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>&lt;h1 id="hello"&gt;Hello&lt;/h1&gt;
+&lt;p&gt;This is &lt;strong&gt;bold&lt;/strong&gt; and &lt;em&gt;italic&lt;/em&gt; text.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Item one&lt;/li&gt;
+&lt;li&gt;Item two&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Draft a blog section and export clean HTML for a CMS</li>
+        <li>Preview README formatting before committing it to GitHub</li>
+        <li>Convert release notes into HTML for an email newsletter</li>
+        <li>Check how a Markdown table renders before publishing documentation</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type or paste Markdown in the left editor and watch the live preview on the right. Click Copy HTML for the markup, or Download HTML to save it as output.html.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Does the preview update as I type?</h3>
+    <p>Yes. Every keystroke re-renders the preview and regenerates the HTML behind the Copy HTML and Download HTML buttons, so what you see is what you export. There is no separate convert step to remember.</p>
+    <h3>Are heading anchors added to the HTML?</h3>
+    <p>Yes. Headings get lowercase, hyphenated id attributes in GitHub style, and repeated headings receive numeric suffixes so anchors stay unique. That makes the exported HTML ready for tables of contents and deep links.</p>
+    <h3>Is raw HTML inside my Markdown kept or stripped?</h3>
+    <p>It is passed through by the marked renderer into the copied and downloaded HTML. The preview itself is sanitized before display, so do not treat a clean preview as proof the exported markup is safe to publish.</p>
+    <h3>Which Markdown features are supported?</h3>
+    <p>Standard marked behaviour covers headings, emphasis, links, images, lists, code blocks, blockquotes, horizontal rules, and tables with alignment. Extensions such as footnotes or math are not enabled, so those constructs will appear as plain text.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/md-table/">Markdown Table Generator</a> — Build a Markdown table from rows and columns, or convert CSV/TSV.</li>

@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/uuid/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between UUID v4, v1, and v7?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "V4 is random and reveals nothing. V1 encodes a timestamp, so IDs sort by time but leak when they were made. V7 also embeds a millisecond timestamp in a layout designed to sort lexicographically, which keeps database index inserts sequential while the rest stays random."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many UUIDs can I generate at once?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Between 1 and 500 per click. Set the count, choose a version, and generate; Copy all copies the batch one per line. For larger fixture sets, generate several batches or script it locally, since collisions across batches are astronomically unlikely with v4 and v7."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can two generated UUIDs collide?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Practically no for v4 and v7, which carry 122 and 74 random bits respectively; you would need billions of IDs before collision odds matter. Uniqueness still belongs in a database constraint, because a generator cannot promise what other systems have already issued."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are UUIDs safe to use as secret tokens?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. They are designed to be unique, not unguessable, and v1 and v7 deliberately expose timing information. For password reset links or API keys, use a dedicated random token generator with enough entropy and store only a hash of it."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,37 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the UUID Generator</h2>
-    <p>Generate UUIDs in v4, v1, and v7. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Generate up to 500 UUIDs at once in three versions: v4 fully random, v1 time-based, and v7 time-ordered, which sorts roughly by creation time and is friendlier to database indexes. An uppercase option reformats the whole batch, and Copy all puts one UUID per line on your clipboard. Five v4 values are generated as soon as the page opens.</p>
+    <p>Use v4 for ordinary identifiers, session IDs, and test fixtures where order does not matter, and v7 for primary keys you will insert at scale. Version 1 embeds a timestamp, so it reveals when it was created; here the remaining bits are random rather than a real MAC address. UUIDs are identifiers, not secrets, so do not use them as passwords.</p>
+    <h3>Example</h3>
+    <p>Each run produces different random values; note the 4 starting the third group and 8, 9, a, or b starting the fourth.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Version: v4 — random
+Count: 3</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>3f6b2a90-8c1d-4e57-a2b9-71d0c4e58f13
+9a04d7c2-51be-4f83-9d6a-02b7e5a41c68
+c81e5f04-2d97-4a6b-b350-6f19d8e27a94</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Create primary keys or correlation IDs during development</li>
+        <li>Seed a test database with a batch of unique identifiers</li>
+        <li>Generate v7 IDs that sort by creation time in indexes</li>
+        <li>Produce uppercase UUIDs to match a legacy system format</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Choose v4, v1, or v7 from the Version menu, set a count between 1 and 500, and tick Uppercase if needed. Click Generate, then Copy all to copy the list, one UUID per line, ready for fixtures or seeds.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What is the difference between UUID v4, v1, and v7?</h3>
+    <p>V4 is random and reveals nothing. V1 encodes a timestamp, so IDs sort by time but leak when they were made. V7 also embeds a millisecond timestamp in a layout designed to sort lexicographically, which keeps database index inserts sequential while the rest stays random.</p>
+    <h3>How many UUIDs can I generate at once?</h3>
+    <p>Between 1 and 500 per click. Set the count, choose a version, and generate; Copy all copies the batch one per line. For larger fixture sets, generate several batches or script it locally, since collisions across batches are astronomically unlikely with v4 and v7.</p>
+    <h3>Can two generated UUIDs collide?</h3>
+    <p>Practically no for v4 and v7, which carry 122 and 74 random bits respectively; you would need billions of IDs before collision odds matter. Uniqueness still belongs in a database constraint, because a generator cannot promise what other systems have already issued.</p>
+    <h3>Are UUIDs safe to use as secret tokens?</h3>
+    <p>No. They are designed to be unique, not unguessable, and v1 and v7 deliberately expose timing information. For password reset links or API keys, use a dedicated random token generator with enough entropy and store only a hash of it.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/password/">Password Generator</a> — Generate secure random passwords with crypto.getRandomValues.</li>

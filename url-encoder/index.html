@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/url-encoder/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Component, full URL, or form mode: which one?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use component mode for a single value inside a query string, full-URL mode when encoding a whole address whose slashes and colon must survive, and form mode when mimicking an HTML form submission with plus signs for spaces."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my space become a plus sign?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Form mode follows the application/x-www-form-urlencoded convention, where spaces are written as plus signs. In component and full-URL modes the same space becomes %20. Decoding in form mode converts plus signs back to spaces."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the malformed percent error mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A percent sign must be followed by two hexadecimal digits. Sequences like %zz or a trailing % are invalid, so decoding stops with an error rather than producing corrupted text. Check for double encoding or truncated copies."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is URL encoding a way to hide data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Percent-encoding is a transport format, not encryption or obfuscation. Anyone can decode it instantly, so keep secrets out of URLs entirely and use proper authentication for protected values. Double encoding is a common bug: percent signs becoming %25 usually means encoding happened twice."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the URL Encoder / Decoder</h2>
-    <p>Percent-encode and decode URLs, components, and form data. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Percent-encode or decode text using the same rules as JavaScript. Component mode encodes everything that could break a query value, full-URL mode preserves the slashes, colons, and other structural characters of a complete address, and form mode follows application/x-www-form-urlencoded rules where spaces become plus signs instead of %20. Non-English characters are encoded as their UTF-8 bytes, matching how browsers transmit international text in addresses.</p>
+    <p>It is the quick fix for search terms, redirect targets, and API parameters containing spaces, ampersands, or non-English text. Decoding a malformed percent sequence reports an error instead of guessing. Encoding is not encryption: anyone can decode the result, so never treat an encoded value as hidden or protected. When a link breaks only for some search terms, encoding the value properly is usually the fix.</p>
+    <h3>Example</h3>
+    <p>In component mode the spaces, ampersand, and question mark are percent-encoded so the text can sit safely inside a query value.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>hello world &amp; friends?</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>hello%20world%20%26%20friends%3F</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Encode a search term before placing it inside a URL</li>
+        <li>Fix redirect targets containing ampersands, spaces, and question marks</li>
+        <li>Decode a percent encoded parameter while debugging an integration</li>
+        <li>Prepare form data exactly as a browser would send it</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the text or URL, pick component, full-URL, or form mode, then click Encode or Decode. Copy the output, or use Swap to move the result back into the input for a second pass such as fixing double encoding.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Component, full URL, or form mode: which one?</h3>
+    <p>Use component mode for a single value inside a query string, full-URL mode when encoding a whole address whose slashes and colon must survive, and form mode when mimicking an HTML form submission with plus signs for spaces.</p>
+    <h3>Why did my space become a plus sign?</h3>
+    <p>Form mode follows the application/x-www-form-urlencoded convention, where spaces are written as plus signs. In component and full-URL modes the same space becomes %20. Decoding in form mode converts plus signs back to spaces.</p>
+    <h3>What does the malformed percent error mean?</h3>
+    <p>A percent sign must be followed by two hexadecimal digits. Sequences like %zz or a trailing % are invalid, so decoding stops with an error rather than producing corrupted text. Check for double encoding or truncated copies.</p>
+    <h3>Is URL encoding a way to hide data?</h3>
+    <p>No. Percent-encoding is a transport format, not encryption or obfuscation. Anyone can decode it instantly, so keep secrets out of URLs entirely and use proper authentication for protected values. Double encoding is a common bug: percent signs becoming %25 usually means encoding happened twice.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/url-parser/">URL Parser</a> — Break a URL into scheme, host, port, path, query, and fragment.</li>

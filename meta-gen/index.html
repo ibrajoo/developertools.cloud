@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/meta-gen/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which tags are generated automatically?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Title, description, and robots always appear, followed by Open Graph title, description, and type. Canonical, author, image, and theme-colour tags appear only when you provide them, and Twitter tags are skipped entirely if the card type is none."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What title and description lengths should I aim for?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The generator warns past 60 characters for titles and 160 for descriptions, the points where search results commonly truncate. Shorter is not automatically better; write a clear, specific summary and let the warning catch excess."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between summary and summary_large_image?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Summary shows a small square thumbnail beside the text when the link is shared, while summary_large_image uses a wide banner image above it. Choose the large card when you supply a good Open Graph image of suitable dimensions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why must canonical and image URLs use https?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Social platforms and search engines expect absolute, secure URLs for canonical and preview images, and relative paths often fail in scrapers. The generator validates both fields so a broken preview is caught before publishing."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,47 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Meta Tag Generator</h2>
-    <p>Generate SEO and social meta tags for a web page. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Enter a page title and description, plus optional canonical URL, robots directive, Open Graph type and image, Twitter card style and handle, theme colour, author, and language, and this generator emits a complete block of meta tags for your page head. Open Graph and Twitter tags mirror the title and description automatically, so social previews stay consistent with search snippets.</p>
+    <p>It is a fast, correct starting point for landing pages and blog posts, with warnings when the title exceeds 60 characters or the description 160, where search engines may truncate them. Canonical and image URLs must be valid https addresses. It generates tags only; structured data, favicons, and verification tags still need adding separately. Paste the block inside the head element.</p>
+    <h3>Example</h3>
+    <p>One title and description fan out into search, Open Graph, and Twitter tags, with the canonical URL reused as the Open Graph URL.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Page title: Slugify Tool - Clean URL Slugs
+Description: Turn any title into a clean, readable URL slug instantly.
+Canonical URL: https://example.com/slugify
+Twitter card: summary</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>&lt;title&gt;Slugify Tool - Clean URL Slugs&lt;/title&gt;
+&lt;meta name="description" content="Turn any title into a clean, readable URL slug instantly."&gt;
+&lt;meta name="robots" content="index, follow"&gt;
+&lt;link rel="canonical" href="https://example.com/slugify"&gt;
+&lt;meta property="og:title" content="Slugify Tool - Clean URL Slugs"&gt;
+&lt;meta property="og:description" content="Turn any title into a clean, readable URL slug instantly."&gt;
+&lt;meta property="og:type" content="website"&gt;
+&lt;meta property="og:url" content="https://example.com/slugify"&gt;
+&lt;meta name="twitter:card" content="summary"&gt;
+&lt;meta name="twitter:title" content="Slugify Tool - Clean URL Slugs"&gt;
+&lt;meta name="twitter:description" content="Turn any title into a clean, readable URL slug instantly."&gt;</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Add correct social preview tags to a new landing page</li>
+        <li>Fix missing Open Graph tags so shared links look right</li>
+        <li>Generate noindex tags for a staging or thank-you page</li>
+        <li>Standardise meta tags across a small static website</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Fill in the title and description, add the canonical URL and social options you need, choose a robots directive and Twitter card type, then click Generate meta tags and copy the block into your page head.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Which tags are generated automatically?</h3>
+    <p>Title, description, and robots always appear, followed by Open Graph title, description, and type. Canonical, author, image, and theme-colour tags appear only when you provide them, and Twitter tags are skipped entirely if the card type is none.</p>
+    <h3>What title and description lengths should I aim for?</h3>
+    <p>The generator warns past 60 characters for titles and 160 for descriptions, the points where search results commonly truncate. Shorter is not automatically better; write a clear, specific summary and let the warning catch excess.</p>
+    <h3>What is the difference between summary and summary_large_image?</h3>
+    <p>Summary shows a small square thumbnail beside the text when the link is shared, while summary_large_image uses a wide banner image above it. Choose the large card when you supply a good Open Graph image of suitable dimensions.</p>
+    <h3>Why must canonical and image URLs use https?</h3>
+    <p>Social platforms and search engines expect absolute, secure URLs for canonical and preview images, and relative paths often fail in scrapers. The generator validates both fields so a broken preview is caught before publishing.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/lorem-ipsum/">Lorem Ipsum</a> — Generate placeholder text by paragraphs, sentences, or words.</li>

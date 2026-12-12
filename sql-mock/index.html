@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/sql-mock/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does the seed affect the generated rows?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The seed drives a deterministic random generator, so the same table definition, row count, and seed always produce identical INSERT statements. That is ideal for shared fixtures. Clear the seed field and each run uses fresh randomness instead."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which column types can I generate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Six types are available: name, email, int, date, uuid, and boolean. Dates fall between 2020 and the end of 2026, UUIDs are version 4 style, and an integer column literally named id increments from one instead of using random values."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are email addresses generated?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When the table has a name column, the email is built from that row's generated name, lowercased with dots, on a rotating example domain. Without a name column you get user-number addresses instead. Either way, no real personal data is involved."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What changes between SQL dialects?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "MySQL output uses backtick-quoted identifiers and 1 or 0 for booleans, while Standard SQL, PostgreSQL, and SQLite use double quotes and true or false. The INSERT structure itself is the same, so switching dialect is safe to try."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,37 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the SQL Mock Data Generator</h2>
-    <p>Generate INSERT statements with realistic mock rows from a table schema. This free online tool is part of the SQL &amp; Databases collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Define a table name and columns, pick a type for each column from name, email, int, date, uuid, or boolean, and this generator writes ready-to-run INSERT statements for up to 1,000 rows. Standard SQL, PostgreSQL, MySQL, and SQLite dialects are supported, with identifier quoting and boolean literals adjusted per dialect, and the result can be copied or downloaded as a .sql file.</p>
+    <p>It fills development databases, demos, and load tests with plausible rows: emails are derived from the generated person's name when a name column exists, and an id column counts upward from one. A seed makes output reproducible across runs, while clearing it randomises each generation. Names come from a fixed built-in list, so expect repeats in large batches.</p>
+    <h3>Example</h3>
+    <p>The shape is exact, but the specific names and dates come from the seeded generator, so treat this as a format sample.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Table: users, dialect: PostgreSQL, rows: 2, seed: 42
+Columns: id (int), name (name), email (email), created_at (date)</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>-- Mock data for users (2 rows, seed 42)
+INSERT INTO "users" ("id", "name", "email", "created_at") VALUES (1, 'James Smith', 'james.smith@example.com', '2023-05-14');
+INSERT INTO "users" ("id", "name", "email", "created_at") VALUES (2, 'Mary Johnson', 'mary.johnson@mail.com', '2021-11-02');</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Seed a development database with realistic-looking user rows quickly</li>
+        <li>Fill a demo environment before a client presentation tomorrow</li>
+        <li>Generate a thousand rows to sanity-check a slow query</li>
+        <li>Create reproducible fixtures by fixing the seed value</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Set the table name and dialect, add or remove columns and choose each type, then set the row count and optional seed. Click Generate SQL, and copy or download the INSERT statements for your database.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How does the seed affect the generated rows?</h3>
+    <p>The seed drives a deterministic random generator, so the same table definition, row count, and seed always produce identical INSERT statements. That is ideal for shared fixtures. Clear the seed field and each run uses fresh randomness instead.</p>
+    <h3>Which column types can I generate?</h3>
+    <p>Six types are available: name, email, int, date, uuid, and boolean. Dates fall between 2020 and the end of 2026, UUIDs are version 4 style, and an integer column literally named id increments from one instead of using random values.</p>
+    <h3>How are email addresses generated?</h3>
+    <p>When the table has a name column, the email is built from that row's generated name, lowercased with dots, on a rotating example domain. Without a name column you get user-number addresses instead. Either way, no real personal data is involved.</p>
+    <h3>What changes between SQL dialects?</h3>
+    <p>MySQL output uses backtick-quoted identifiers and 1 or 0 for booleans, while Standard SQL, PostgreSQL, and SQLite use double quotes and true or false. The INSERT structure itself is the same, so switching dialect is safe to try.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/json-sql/">JSON to SQL</a> — Convert JSON objects to SQL INSERT statements with an optional CREATE TABLE.</li>

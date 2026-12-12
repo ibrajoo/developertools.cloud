@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/base-convert/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I convert hexadecimal to binary?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Type the value into the Hexadecimal field, with or without the 0x prefix, and read the Binary field. Each hex digit maps to four bits, so 1ed becomes 111101101; the tool shows the unpadded form rather than grouping bits into bytes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the converter reject my decimal fraction?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It handles whole numbers only, by design, and says so when a decimal point appears. Convert the integer part here, or use a dedicated fractional-base tool if you need repeating binary expansions, which this converter does not attempt to represent."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the largest number it can convert?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The limit is 9,007,199,254,740,991, which is 2 to the power 53 minus 1, the largest integer JavaScript stores exactly. Beyond that, digits could silently round, so the tool refuses instead of showing a conversion that looks precise but is not."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it convert negative numbers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Put a minus sign in front of the value in any field and the other bases show the signed magnitude, for example decimal -255 becomes hex -ff. It does not produce two's-complement bit patterns, so for fixed-width signed values you must apply that encoding yourself."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,37 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Number Base Converter</h2>
-    <p>Convert integers between binary, octal, decimal, and hexadecimal. This free online tool is part of the Time, Color &amp; Units collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Four linked fields convert whole numbers between binary, octal, decimal, and hexadecimal: type in any one field and the other three update instantly. Prefixes such as 0b, 0o, and 0x are accepted in the matching field, negative integers work, and invalid digits produce a specific error explaining which digits that base allows. Copy all puts the four representations on the clipboard together.</p>
+    <p>It suits quick checks while reading memory addresses, file permissions, color values, bit masks, or protocol dumps, where the same number appears in different bases. Fractions are not supported, and values are capped at 9,007,199,254,740,991, the largest integer JavaScript represents exactly, so very large identifiers need a big-integer tool instead for everyday quick sanity checks.</p>
+    <h3>Example</h3>
+    <p>Decimal 493 is the familiar Unix permission value 755 in octal, which is why chmod examples so often use that number.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Decimal: 493</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Binary: 111101101
+Octal: 755
+Decimal: 493
+Hexadecimal: 1ed</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Convert a hex memory address or color value to decimal</li>
+        <li>Check the binary form of a bit mask or flag value</li>
+        <li>Translate octal file permissions into decimal for scripts</li>
+        <li>Verify register values copied from a protocol capture</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Click any of the Binary, Octal, Decimal, or Hexadecimal fields and type a whole number; the remaining fields fill in as you type. Prefixes 0b, 0o, and 0x are accepted where they belong, and Copy all copies the four labeled values together.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How do I convert hexadecimal to binary?</h3>
+    <p>Type the value into the Hexadecimal field, with or without the 0x prefix, and read the Binary field. Each hex digit maps to four bits, so 1ed becomes 111101101; the tool shows the unpadded form rather than grouping bits into bytes.</p>
+    <h3>Why does the converter reject my decimal fraction?</h3>
+    <p>It handles whole numbers only, by design, and says so when a decimal point appears. Convert the integer part here, or use a dedicated fractional-base tool if you need repeating binary expansions, which this converter does not attempt to represent.</p>
+    <h3>What is the largest number it can convert?</h3>
+    <p>The limit is 9,007,199,254,740,991, which is 2 to the power 53 minus 1, the largest integer JavaScript stores exactly. Beyond that, digits could silently round, so the tool refuses instead of showing a conversion that looks precise but is not.</p>
+    <h3>Can it convert negative numbers?</h3>
+    <p>Yes. Put a minus sign in front of the value in any field and the other bases show the signed magnitude, for example decimal -255 becomes hex -ff. It does not produce two's-complement bit patterns, so for fixed-width signed values you must apply that encoding yourself.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/data-size/">Data Size Converter</a> — Convert data sizes between bits, bytes, KB/MB/GB and KiB/MiB/GiB.</li>

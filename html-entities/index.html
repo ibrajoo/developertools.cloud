@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/html-entities/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between named and numeric entities?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Named entities such as &copy; are readable but only exist for a defined set of characters, while numeric references such as &#169; or &#xA9; can represent any Unicode code point. This encoder falls back to decimal numeric whenever a character has no common named entity."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does decoding reject &amp without a semicolon?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Decoding requires the trailing semicolon, so a bare &amp is reported as a malformed entity with its position rather than guessed at. That strictness catches truncated or double-encoded content early, instead of silently turning ambiguous text into the wrong character."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which characters get encoded in numeric mode?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The essentials such as ampersand, angle brackets, and quotes always become entities, and control or non-ASCII characters become decimal or hexadecimal references depending on the style chosen. Plain ASCII letters, digits, and punctuation stay as they are, keeping the output readable."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does encoding make user input safe to insert as HTML?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Encoding the special characters prevents them being parsed as markup, which is the right step for displaying text. It does not sanitize a whole document, validate URLs, or stop script injection through other contexts, so still use your framework's escaping and a sanitizer where needed."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the HTML Entity Encoder / Decoder</h2>
-    <p>Encode text to named or numeric HTML entities and decode entities back to text. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Encode plain text into HTML entities or decode entities back into readable text, choosing named entities, decimal numeric references, or hexadecimal numeric references for encoding. Named mode uses the common entity table and falls back to decimal for characters without a name, while decoding is strict: a missing semicolon, an unknown name, or an invalid code point produces an error with its position.</p>
+    <p>Reach for it when embedding user text, code samples, or symbols such as copyright and currency signs into markup, or when cleaning entities out of scraped content. It converts characters, not documents: it will not sanitize HTML, strip tags, or make untrusted markup safe, so escaping for display and sanitizing remain separate jobs in every output context.</p>
+    <h3>Example</h3>
+    <p>Named encoding replaces the ampersands, quotes, angle bracket, dash, and copyright sign while leaving ordinary letters and digits untouched.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Tom &amp; Jerry — "5 &gt; 3" &amp; 'quotes' © 2026</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Tom &amp;amp; Jerry &amp;mdash; &amp;quot;5 &amp;gt; 3&amp;quot; &amp;amp; &amp;apos;quotes&amp;apos; &amp;copy; 2026</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Escape a code sample so browsers display it as text</li>
+        <li>Decode entities copied from scraped or exported HTML</li>
+        <li>Convert symbols to numeric references for a legacy system</li>
+        <li>Prepare text containing quotes for an HTML attribute value</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste text into the input pane, choose Named, Decimal numeric, or Hexadecimal numeric under Encode as, then press Encode or Decode. Copy output or Download .txt saves the result, and any malformed entity is reported with its character position.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What is the difference between named and numeric entities?</h3>
+    <p>Named entities such as &amp;copy; are readable but only exist for a defined set of characters, while numeric references such as &amp;#169; or &amp;#xA9; can represent any Unicode code point. This encoder falls back to decimal numeric whenever a character has no common named entity.</p>
+    <h3>Why does decoding reject &amp;amp without a semicolon?</h3>
+    <p>Decoding requires the trailing semicolon, so a bare &amp;amp is reported as a malformed entity with its position rather than guessed at. That strictness catches truncated or double-encoded content early, instead of silently turning ambiguous text into the wrong character.</p>
+    <h3>Which characters get encoded in numeric mode?</h3>
+    <p>The essentials such as ampersand, angle brackets, and quotes always become entities, and control or non-ASCII characters become decimal or hexadecimal references depending on the style chosen. Plain ASCII letters, digits, and punctuation stay as they are, keeping the output readable.</p>
+    <h3>Does encoding make user input safe to insert as HTML?</h3>
+    <p>Encoding the special characters prevents them being parsed as markup, which is the right step for displaying text. It does not sanitize a whole document, validate URLs, or stop script injection through other contexts, so still use your framework's escaping and a sanitizer where needed.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/bcrypt/">Bcrypt Generator &amp; Verifier</a> — Hash and verify passwords with bcrypt and Argon2id — salted, cost-configurable, all local.</li>

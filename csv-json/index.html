@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/csv-json/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why are numbers quoted in the JSON output?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "CSV is plain text with no type system, so the converter keeps every cell as a string rather than guessing. Convert fields such as age or price with Number or parseFloat in your code, and validate them before trusting the values."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I convert CSV that has no header row?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Untick First row is headers before converting. The output becomes an array of arrays, with each inner array holding one row of strings in column order. That suits positional data, although named objects are usually easier to maintain."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can fields contain commas or line breaks?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, provided they are wrapped in double quotes following normal CSV rules, with inner quotes doubled. The parser tracks quoted sections, so an address like \"Cairo, Egypt\" stays in one cell instead of splitting into two columns."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if a row has fewer columns than the header?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Missing trailing cells are filled with empty strings so every object has the same keys. Extra cells beyond the header count are ignored, so check ragged exports from spreadsheets before relying on the converted records."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,47 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the CSV to JSON</h2>
-    <p>Convert CSV to JSON. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste comma-separated rows and this converter produces a JSON array you can drop into code, tests, or an API request. With the header option enabled, the first row supplies the object keys for every record below it; switch it off and you get a plain array of arrays instead. Quoted fields containing commas, escaped quotes, and line breaks are parsed properly.</p>
+    <p>It fits quick jobs such as turning a spreadsheet export into fixtures or reshaping a small price list for a script. Every value stays a string, including numbers and booleans, so cast types in your own code afterwards. Rows shorter than the header are padded with empty strings rather than dropped. Check the first converted record carefully before using the rest.</p>
+    <h3>Example</h3>
+    <p>The header row becomes the object keys, and ages remain quoted strings because CSV carries no type information for the converter to recover.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>name,age,city
+Ali,30,Cairo
+Sara,25,Giza</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>[
+  {
+    "name": "Ali",
+    "age": "30",
+    "city": "Cairo"
+  },
+  {
+    "name": "Sara",
+    "age": "25",
+    "city": "Giza"
+  }
+]</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Convert a spreadsheet export into JSON test fixtures quickly</li>
+        <li>Turn a price list into data for a JavaScript script</li>
+        <li>Reshape contact rows before importing them into an API</li>
+        <li>Get an array of arrays by disabling the header option</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the CSV text, leave First row is headers ticked when your data has column names, and click Convert to JSON. Copy the formatted array, then cast numeric strings to numbers in your code if needed.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Why are numbers quoted in the JSON output?</h3>
+    <p>CSV is plain text with no type system, so the converter keeps every cell as a string rather than guessing. Convert fields such as age or price with Number or parseFloat in your code, and validate them before trusting the values.</p>
+    <h3>How do I convert CSV that has no header row?</h3>
+    <p>Untick First row is headers before converting. The output becomes an array of arrays, with each inner array holding one row of strings in column order. That suits positional data, although named objects are usually easier to maintain.</p>
+    <h3>Can fields contain commas or line breaks?</h3>
+    <p>Yes, provided they are wrapped in double quotes following normal CSV rules, with inner quotes doubled. The parser tracks quoted sections, so an address like "Cairo, Egypt" stays in one cell instead of splitting into two columns.</p>
+    <h3>What if a row has fewer columns than the header?</h3>
+    <p>Missing trailing cells are filled with empty strings so every object has the same keys. Extra cells beyond the header count are ignored, so check ragged exports from spreadsheets before relying on the converted records.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/jsonpath/">JSONPath Tester</a> — Query JSON with JSONPath, e.g. $.items[?(@.price&gt;10)].</li>

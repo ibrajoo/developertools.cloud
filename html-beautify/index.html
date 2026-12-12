@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/html-beautify/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is this formatter the same as Prettier?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is a lightweight built-in formatter that indents block elements and preserves verbatim elements. It does not apply Prettier's line-width rules, attribute formatting, or embedded-language formatting, so use Prettier in your project for canonical style."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will it change the content of script or pre elements?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The contents of pre, script, style, and textarea are kept exactly as pasted, because whitespace there can be meaningful. Only the surrounding markup is re-indented, which keeps code samples and inline scripts intact."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens with unbalanced or mismatched tags?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Formatting stops with an error describing the problem, such as a closing tag that does not match the open tag, or an unclosed element. Fix the nesting and run it again; the tool will not guess at repairs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it also minify HTML back to one line?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The Minify to one line button collapses whitespace between tags and inside text runs. It is a simple whitespace minifier, not an optimiser: comments, attributes, and optional tags are left exactly as they are."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,41 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the HTML Beautifier</h2>
-    <p>Format messy HTML into clean, indented code — lightweight built-in formatter, not Prettier. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste cramped or minified HTML and this formatter re-indents it into readable, nested markup with your choice of two spaces, four spaces, or tabs. Block elements each get their own line, short inline content stays on one line, and the contents of pre, script, style, and textarea elements are preserved verbatim so code samples and scripts are never mangled by re-indentation.</p>
+    <p>It helps when inspecting markup copied from a page source, an email template, or a CMS field. Be clear about the limit: this is a lightweight built-in formatter, not Prettier. It does not sort attributes, wrap long lines, or validate your HTML, and unbalanced tags produce an error naming the mismatch instead of output. Fix reported nesting errors before formatting again.</p>
+    <h3>Example</h3>
+    <p>Block elements nest with two-space indentation while the bold inline element stays inside its paragraph line, keeping the structure easy to scan.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>&lt;div class="card"&gt;&lt;h1&gt;Title&lt;/h1&gt;&lt;p&gt;Some &lt;strong&gt;bold&lt;/strong&gt; text.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;One&lt;/li&gt;&lt;li&gt;Two&lt;/li&gt;&lt;/ul&gt;&lt;/div&gt;</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>&lt;div class="card"&gt;
+  &lt;h1&gt;Title&lt;/h1&gt;
+  &lt;p&gt;Some &lt;strong&gt;bold&lt;/strong&gt; text.&lt;/p&gt;
+  &lt;ul&gt;
+    &lt;li&gt;One&lt;/li&gt;
+    &lt;li&gt;Two&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/div&gt;</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Make minified page source readable before debugging a layout</li>
+        <li>Re-indent an email template pasted from a marketing tool</li>
+        <li>Clean up HTML copied out of a CMS rich-text field</li>
+        <li>Check nesting structure of a component snippet quickly</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the markup, choose 2 spaces, 4 spaces, or Tab from the Indent menu, and click Format HTML. Use Minify to one line for the reverse, then copy whichever output you need.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Is this formatter the same as Prettier?</h3>
+    <p>No. It is a lightweight built-in formatter that indents block elements and preserves verbatim elements. It does not apply Prettier's line-width rules, attribute formatting, or embedded-language formatting, so use Prettier in your project for canonical style.</p>
+    <h3>Will it change the content of script or pre elements?</h3>
+    <p>No. The contents of pre, script, style, and textarea are kept exactly as pasted, because whitespace there can be meaningful. Only the surrounding markup is re-indented, which keeps code samples and inline scripts intact.</p>
+    <h3>What happens with unbalanced or mismatched tags?</h3>
+    <p>Formatting stops with an error describing the problem, such as a closing tag that does not match the open tag, or an unclosed element. Fix the nesting and run it again; the tool will not guess at repairs.</p>
+    <h3>Can it also minify HTML back to one line?</h3>
+    <p>Yes. The Minify to one line button collapses whitespace between tags and inside text runs. It is a simple whitespace minifier, not an optimiser: comments, attributes, and optional tags are left exactly as they are.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/css-beautify/">CSS Beautifier</a> — Format CSS into clean, indented rules — lightweight built-in formatter, not Prettier.</li>

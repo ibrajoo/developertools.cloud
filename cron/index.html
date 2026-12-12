@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/cron/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What do the five cron fields mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In order: minute (0-59), hour (0-23), day of month (1-31), month (1-12), and day of week (0-7, where 0 and 7 are Sunday). An asterisk means every value, a slash adds a step like */15, and commas and hyphens build lists and ranges."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are seconds or @daily shortcuts supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. This explainer accepts the classic five fields only, so expressions with a leading seconds field or nicknames like @daily and @reboot are rejected. Rewrite @daily as 0 0 * * * and drop the seconds field if your scheduler uses six."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which timezone are the next run times shown in?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your device's local timezone, as the results label states. That is convenient for checking intent, but servers often run on UTC, so convert mentally or set the server timezone explicitly if the job must fire at a local business hour."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does day-of-month plus day-of-week behave oddly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Standard cron runs when either restricted day field matches, which surprises many people. This tool requires both to match when computing next runs, so for expressions restricting both fields, verify against your actual scheduler's documented behaviour before relying on the preview."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,35 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Cron Expression Explainer</h2>
-    <p>Explain a cron expression in plain language and compute next run times. This free online tool is part of the Time, Color &amp; Units collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Enter a standard five-field cron expression, minute, hour, day of month, month, and day of week, and get a plain-language explanation plus the next five run times in your device's local time. Ranges, lists, and steps such as 1-5, 1,15, and */15 are supported, as are JAN-DEC and SUN-SAT names, and each field is validated against its allowed range with a specific error message.</p>
+    <p>Preset buttons cover every minute, daily at midnight, every 15 minutes, and Mondays at 9 AM, which makes learning the syntax quick. This is classic five-field cron only: no seconds field and no @daily shortcuts. Note that when both day-of-month and day-of-week are restricted, this tool requires both to match, whereas many cron implementations run when either matches.</p>
+    <h3>Example</h3>
+    <p>The fixed minute and hour become a clock time, while 1-5 in the weekday field reads as Monday through Friday.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>30 2 * * 1-5</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Runs at 02:30 — every day, every month, weekdays Monday through Friday.
+Next five runs are listed in your device time.</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Confirm a backup job really runs at the intended time</li>
+        <li>Translate a teammate's cron expression into plain language</li>
+        <li>Check the next five runs before deploying a schedule change</li>
+        <li>Learn cron syntax by tweaking the preset examples</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type a five-field expression or click a preset such as Every 15 minutes, then Explain &amp; compute next runs. Read the plain-language summary, check the next five run times in device time, and fix any field the validator flags.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What do the five cron fields mean?</h3>
+    <p>In order: minute (0-59), hour (0-23), day of month (1-31), month (1-12), and day of week (0-7, where 0 and 7 are Sunday). An asterisk means every value, a slash adds a step like */15, and commas and hyphens build lists and ranges.</p>
+    <h3>Are seconds or @daily shortcuts supported?</h3>
+    <p>No. This explainer accepts the classic five fields only, so expressions with a leading seconds field or nicknames like @daily and @reboot are rejected. Rewrite @daily as 0 0 * * * and drop the seconds field if your scheduler uses six.</p>
+    <h3>Which timezone are the next run times shown in?</h3>
+    <p>Your device's local timezone, as the results label states. That is convenient for checking intent, but servers often run on UTC, so convert mentally or set the server timezone explicitly if the job must fire at a local business hour.</p>
+    <h3>Why does day-of-month plus day-of-week behave oddly?</h3>
+    <p>Standard cron runs when either restricted day field matches, which surprises many people. This tool requires both to match when computing next runs, so for expressions restricting both fields, verify against your actual scheduler's documented behaviour before relying on the preview.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/timestamp/">Timestamp Converter</a> — Convert Unix timestamps to dates and back.</li>

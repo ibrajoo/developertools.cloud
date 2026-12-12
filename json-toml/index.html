@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/json-toml/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why was my null value rejected?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "TOML simply has no null. Remove the key, or replace null with an empty string, zero, false, or an empty array, whichever your application treats as unset, then convert again. The error names the offending key."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What about arrays with mixed types?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "TOML arrays must contain one type, so an array mixing strings and numbers is rejected. Split it into separate arrays or convert every item to a string first if the receiving config allows that."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do dates work in the conversion?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With the date option ticked, ISO-8601 strings such as 2026-01-02T03:04:05Z become unquoted TOML datetimes. Untick it and the same values stay ordinary quoted strings, which some config parsers may prefer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Must the JSON be an object?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, the top level must be an object because a TOML document is a table of key and value pairs. Wrap a top-level array under a named key before converting. Checking the converted file with your target application parser is the final proof it works."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,41 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the JSON to TOML</h2>
-    <p>Convert JSON to TOML (v1.0) — tables, arrays, and dates. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Convert a JSON object into a TOML document with proper tables, arrays, strings, numbers, and booleans. Nested objects become bracketed tables, and ISO-8601 date strings can be emitted as real TOML dates instead of quoted strings. Keys are written bare when possible, or quoted throughout if you prefer that style. Arrays of objects become arrays of tables, matching how TOML represents lists of servers or products.</p>
+    <p>It fits moving configuration from JSON tooling into TOML-based projects such as Rust, Python, or static-site setups. TOML has no null value and its arrays must hold a single type, so inputs using null or mixing numbers and strings in one array are rejected with an explanation instead of being silently changed. Keeping a JSON original beside the TOML version also makes future migrations in either direction much easier.</p>
+    <h3>Example</h3>
+    <p>Scalar values come first, the ISO date string becomes an unquoted TOML datetime, and the nested owner object becomes a table.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>{"title": "Example", "ports": [8000, 8001], "debug": true, "created": "2026-01-02T03:04:05Z", "owner": {"name": "Ada", "age": 36}}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>title = "Example"
+ports = [ 8000, 8001 ]
+debug = true
+created = 2026-01-02T03:04:05Z
+
+[owner]
+name = "Ada"
+age = 36</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Move JSON application settings into a TOML configuration file safely</li>
+        <li>Prepare configuration for Rust, Python, or Hugo based projects</li>
+        <li>See exactly how nested JSON objects map to TOML tables</li>
+        <li>Turn API exported settings into editable TOML configuration text</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste a JSON object, decide whether ISO-8601 strings become TOML dates and whether keys stay bare, then click Convert to TOML. Copy the output or download it as a .toml file, and fix any null or mixed-array errors it reports.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Why was my null value rejected?</h3>
+    <p>TOML simply has no null. Remove the key, or replace null with an empty string, zero, false, or an empty array, whichever your application treats as unset, then convert again. The error names the offending key.</p>
+    <h3>What about arrays with mixed types?</h3>
+    <p>TOML arrays must contain one type, so an array mixing strings and numbers is rejected. Split it into separate arrays or convert every item to a string first if the receiving config allows that.</p>
+    <h3>How do dates work in the conversion?</h3>
+    <p>With the date option ticked, ISO-8601 strings such as 2026-01-02T03:04:05Z become unquoted TOML datetimes. Untick it and the same values stay ordinary quoted strings, which some config parsers may prefer.</p>
+    <h3>Must the JSON be an object?</h3>
+    <p>Yes, the top level must be an object because a TOML document is a table of key and value pairs. Wrap a top-level array under a named key before converting. Checking the converted file with your target application parser is the final proof it works.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/toml-json/">TOML to JSON</a> — Convert TOML (v1.0) to JSON — tables, arrays, and dates.</li>

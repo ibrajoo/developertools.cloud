@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/case-converter/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can it convert existing camelCase or snake_case?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Camel humps, underscores, hyphens, and other punctuation are all treated as word boundaries, so userProfile, user_profile, and user-profile all produce the same ten results. Paste any style and pick the one you need."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to numbers and acronyms?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Digits stay attached to their word, so version2 remains one word. Acronyms such as API are treated as ordinary words and become Api in PascalCase, so adjust names like ApiKey manually if your style guide differs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did accented characters disappear?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only ASCII letters and digits are word characters here; everything else is a separator. Text with accented or non-Latin letters will lose those characters, so transliterate first if the result must preserve them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a length limit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, up to 100,000 characters per conversion, which covers long lists of names. Copy all returns every case labeled on its own line, handy for pasting into documentation or a naming discussion. Agreeing one naming convention per layer prevents the same field appearing under three different spellings."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,43 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Case Converter</h2>
-    <p>Convert text between camelCase, PascalCase, snake_case, kebab-case, and more. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Type or paste text and get ten case styles at once: lowercase, UPPERCASE, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, and dot.case. Each result has its own copy button, and Copy all grabs the full labeled list. Word boundaries are detected from spaces, punctuation, and existing camel humps. Because all ten styles appear together, you can compare naming options side by side before committing to one.</p>
+    <p>It speeds up naming variables, database columns, CSS classes, file names, and environment variables without retyping. Only A to Z, a to z, and digits count as word characters, so accented letters and symbols act as separators and are dropped. Acronyms are lowercased as ordinary words, which you may need to fix manually. That consistency matters when the same concept appears as a variable, a column, and a URL segment.</p>
+    <h3>Example</h3>
+    <p>Three plain words become a variable name, a database column, a CSS class, and an environment variable style in one pass.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>user profile settings</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>lowercase: user profile settings
+UPPERCASE: USER PROFILE SETTINGS
+Title Case: User Profile Settings
+Sentence case: User profile settings
+camelCase: userProfileSettings
+PascalCase: UserProfileSettings
+snake_case: user_profile_settings
+kebab-case: user-profile-settings
+CONSTANT_CASE: USER_PROFILE_SETTINGS
+dot.case: user.profile.settings</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Name JavaScript variables and React components consistently across a project</li>
+        <li>Convert human labels into database columns and API field names</li>
+        <li>Create CSS class names and URL segments from page titles</li>
+        <li>Generate environment variable names from plain English phrases quickly</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste a phrase or an existing identifier in any style, then click Convert to see all ten cases in a table. Use the Copy button beside the style you need, or Copy all to grab the complete labeled list.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Can it convert existing camelCase or snake_case?</h3>
+    <p>Yes. Camel humps, underscores, hyphens, and other punctuation are all treated as word boundaries, so userProfile, user_profile, and user-profile all produce the same ten results. Paste any style and pick the one you need.</p>
+    <h3>What happens to numbers and acronyms?</h3>
+    <p>Digits stay attached to their word, so version2 remains one word. Acronyms such as API are treated as ordinary words and become Api in PascalCase, so adjust names like ApiKey manually if your style guide differs.</p>
+    <h3>Why did accented characters disappear?</h3>
+    <p>Only ASCII letters and digits are word characters here; everything else is a separator. Text with accented or non-Latin letters will lose those characters, so transliterate first if the result must preserve them.</p>
+    <h3>Is there a length limit?</h3>
+    <p>Yes, up to 100,000 characters per conversion, which covers long lists of names. Copy all returns every case labeled on its own line, handy for pasting into documentation or a naming discussion. Agreeing one naming convention per layer prevents the same field appearing under three different spellings.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/slug-generator/">Slug Generator</a> — Turn any title into a clean URL-friendly slug.</li>

@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/barcode-generator/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which barcode format should I choose?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Code 128 handles general text and internal labels, EAN-13 and UPC-A are the retail product standards, and Code 39 suits simple uppercase labels. Match the format your scanner, store, or inventory system expects."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need to calculate the check digit myself?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Enter twelve digits for EAN-13 or eleven for UPC-A and the check digit is computed and displayed. If you enter the full code with a wrong final digit, the tool tells you the correct one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "PNG or SVG: which download is better?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "SVG scales cleanly for print and packaging work, while PNG drops easily into documents, labels, and web pages. Either way, keep strong contrast between bars and background so scanners can read it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I invent an EAN for my product?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can generate the graphic, but selling in stores requires a registered GS1 company prefix and product number. An invented code may collide with another product and be rejected by retailers. Print a test label and scan it at the distance and lighting your workflow actually uses."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,36 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Barcode Generator</h2>
-    <p>Generate scannable Code 128, EAN-13, UPC-A, and Code 39 barcodes. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Create scannable barcodes in four formats: Code 128 for general text, EAN-13 and UPC-A for retail products, and Code 39 for labels and inventory. Adjust bar width, height, and colors, show or hide the value text, and download the result as a PNG for documents or an SVG for print. Bar width and height controls let you fit shelf labels, packaging, or documents without distorting the code.</p>
+    <p>For EAN-13 and UPC-A you can enter the digits without the final check digit and it is computed for you; entering a wrong check digit is flagged with the correct one. Always test with a real scanner before printing, and remember retail codes also need a registered GS1 number to be valid in stores. Leave a quiet margin around printed barcodes, because scanners need blank space to find the edges reliably.</p>
+    <h3>Example</h3>
+    <p>Twelve digits are enough for EAN-13 because the thirteenth check digit is calculated automatically and shown with the full code.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Format: EAN-13
+Value: 590123412345</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Check digit: 7 — full code: 5901234123457
+Download: PNG or SVG barcode image</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Label inventory, shelves, and storage boxes clearly for scanning</li>
+        <li>Mock up retail packaging with EAN or UPC product codes</li>
+        <li>Create asset tags using Code 128 or Code 39 formats</li>
+        <li>Generate barcodes for documents, tickets, forms, and wristbands</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Enter the value, pick Code 128, EAN-13, UPC-A, or Code 39, and set bar width, height, and colors. Click Generate barcode, note the computed check digit for retail formats, then download the PNG or SVG.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Which barcode format should I choose?</h3>
+    <p>Code 128 handles general text and internal labels, EAN-13 and UPC-A are the retail product standards, and Code 39 suits simple uppercase labels. Match the format your scanner, store, or inventory system expects.</p>
+    <h3>Do I need to calculate the check digit myself?</h3>
+    <p>No. Enter twelve digits for EAN-13 or eleven for UPC-A and the check digit is computed and displayed. If you enter the full code with a wrong final digit, the tool tells you the correct one.</p>
+    <h3>PNG or SVG: which download is better?</h3>
+    <p>SVG scales cleanly for print and packaging work, while PNG drops easily into documents, labels, and web pages. Either way, keep strong contrast between bars and background so scanners can read it.</p>
+    <h3>Can I invent an EAN for my product?</h3>
+    <p>You can generate the graphic, but selling in stores requires a registered GS1 company prefix and product number. An invented code may collide with another product and be rejected by retailers. Print a test label and scan it at the distance and lighting your workflow actually uses.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/random-number/">Random Number</a> — Generate secure random integers or decimals in any range.</li>

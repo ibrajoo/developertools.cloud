@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/data-size/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between GB and GiB?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A gigabyte is 1,000,000,000 bytes, the decimal unit storage makers use, while a gibibyte is 1,073,741,824 bytes, the binary unit operating systems usually display. That gap is why a 1 TB drive appears as roughly 0.91 TiB once formatted and mounted."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many megabytes is 1 gibibyte?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "One GiB is 1,073,741,824 bytes, which divided by 1,000,000 gives about 1,073.74 MB. Going the other way, 1,000 MB is only about 0.93 GiB, so always check which unit a quota, invoice, or download page is actually using."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why are network speeds in bits but files in bytes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Networking gear traditionally rates throughput in bits per second, while storage counts bytes, and one byte is eight bits. An 800 megabit connection therefore moves at most about 100 megabytes per second before overhead, which this converter makes easy to sanity-check."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it handle terabits and pebibytes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The unit list runs from bits and bytes up to petabytes and pebibytes, including kibibit, mebibit, and gibibit in between. Values beyond the safe-integer range are accepted as approximate, and very large or tiny results are shown in exponential notation rather than rounded away."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,36 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Data Size Converter</h2>
-    <p>Convert data sizes between bits, bytes, KB/MB/GB and KiB/MiB/GiB. This free online tool is part of the Time, Color &amp; Units collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Enter a value, choose From and To units, and the converter translates between bits, bytes, decimal KB, MB, GB, TB, and PB, binary KiB, MiB, GiB, TiB, and PiB, plus kibibit, mebibit, and gibibit for network-style figures. The result updates as you type, Swap reverses the direction, and Copy result grabs the converted figure with its unit.</p>
+    <p>Use it when a drive advertised in decimal gigabytes shows fewer gibibytes in an operating system, or when estimating download sizes, backup capacity, and bandwidth in bits versus bytes. Negative sizes are rejected, and extremely large or small results switch to exponential notation, so read the exponent carefully before quoting a figure in tickets or invoices.</p>
+    <h3>Example</h3>
+    <p>One and a half decimal gigabytes is noticeably less than one and a half gibibytes, because a GiB holds about seven percent more bytes.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Value: 1.5
+From: Gigabyte (GB, 10^9)
+To: Gibibyte (GiB)</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Result: 1.39698386 GiB</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Explain why a 1 TB drive shows about 0.91 TiB</li>
+        <li>Convert a file size from MiB to MB for a listing</li>
+        <li>Turn megabits per second figures into megabytes per second</li>
+        <li>Estimate backup capacity across decimal and binary units</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type a Value, then pick the From and To units from the dropdowns; the Result updates immediately. Press Swap to reverse the conversion direction without retyping, and use Copy result when you need the figure for a ticket, invoice, or capacity plan.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What is the difference between GB and GiB?</h3>
+    <p>A gigabyte is 1,000,000,000 bytes, the decimal unit storage makers use, while a gibibyte is 1,073,741,824 bytes, the binary unit operating systems usually display. That gap is why a 1 TB drive appears as roughly 0.91 TiB once formatted and mounted.</p>
+    <h3>How many megabytes is 1 gibibyte?</h3>
+    <p>One GiB is 1,073,741,824 bytes, which divided by 1,000,000 gives about 1,073.74 MB. Going the other way, 1,000 MB is only about 0.93 GiB, so always check which unit a quota, invoice, or download page is actually using.</p>
+    <h3>Why are network speeds in bits but files in bytes?</h3>
+    <p>Networking gear traditionally rates throughput in bits per second, while storage counts bytes, and one byte is eight bits. An 800 megabit connection therefore moves at most about 100 megabytes per second before overhead, which this converter makes easy to sanity-check.</p>
+    <h3>Does it handle terabits and pebibytes?</h3>
+    <p>The unit list runs from bits and bytes up to petabytes and pebibytes, including kibibit, mebibit, and gibibit in between. Values beyond the safe-integer range are accepted as approximate, and very large or tiny results are shown in exponential notation rather than rounded away.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/timezone-convert/">Timezone Converter</a> — Convert a date and time between timezones with correct daylight-saving handling.</li>

@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/box-shadow/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What do blur and spread each do to a shadow?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Blur softens the shadow's edge over the given radius, while spread grows or shrinks the shadow shape before blurring. A negative spread pulls the shadow inward, which is useful for tight, realistic elevation under small elements."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is opacity represented in the output?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The colour picker value is converted to rgba with an alpha channel from the opacity slider, so 25 percent black becomes rgba(0, 0, 0, 0.25). That keeps the shadow translucent over any background colour beneath it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the inset option change?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Inset moves the shadow inside the element's border box instead of outside it, producing a carved or pressed effect. It is commonly used for input fields, wells, and active button states rather than raised cards."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I combine several shadows on one element?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, in your own CSS: box-shadow accepts a comma-separated list, and later shadows paint beneath earlier ones. Generate each layer here, copy the values, and join them to build richer, more realistic elevation."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Box-Shadow Generator</h2>
-    <p>Build a CSS box-shadow visually with a live preview and copy the CSS. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Dial in a CSS box-shadow with sliders for horizontal and vertical offset, blur radius, and spread radius, plus a colour picker, an opacity slider, and an inset toggle for inner shadows. A white preview box shows the effect against a neutral backdrop while the exact box-shadow declaration updates, with the colour converted to rgba so opacity is baked into the value.</p>
+    <p>It removes the guesswork from card elevation, dropdown menus, and pressed-button effects, where small blur and opacity changes matter. One shadow layer is generated at a time; for layered, multi-part shadows, copy several generated values and join them with commas in your stylesheet. Offsets and spread range from -50 to 50 pixels, blur up to 100.</p>
+    <h3>Example</h3>
+    <p>These are the default settings: a soft shadow dropped eight pixels below the box at quarter opacity, the classic subtle card elevation.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Horizontal offset: 0px, Vertical offset: 8px, Blur radius: 16px, Spread radius: 0px, Shadow color: #000000, Opacity: 25%, Inset: off</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.25);</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Tune card elevation until it lifts without looking heavy</li>
+        <li>Create an inset shadow for a pressed or recessed panel</li>
+        <li>Match a design system's shadow values by eye quickly</li>
+        <li>Test coloured shadows for a playful landing-page button</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Drag the offset, blur, and spread sliders, pick a shadow colour, and set opacity while watching the preview box. Tick Inset for an inner shadow, then click Copy CSS to take the declaration.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What do blur and spread each do to a shadow?</h3>
+    <p>Blur softens the shadow's edge over the given radius, while spread grows or shrinks the shadow shape before blurring. A negative spread pulls the shadow inward, which is useful for tight, realistic elevation under small elements.</p>
+    <h3>How is opacity represented in the output?</h3>
+    <p>The colour picker value is converted to rgba with an alpha channel from the opacity slider, so 25 percent black becomes rgba(0, 0, 0, 0.25). That keeps the shadow translucent over any background colour beneath it.</p>
+    <h3>What does the inset option change?</h3>
+    <p>Inset moves the shadow inside the element's border box instead of outside it, producing a carved or pressed effect. It is commonly used for input fields, wells, and active button states rather than raised cards.</p>
+    <h3>Can I combine several shadows on one element?</h3>
+    <p>Yes, in your own CSS: box-shadow accepts a comma-separated list, and later shadows paint beneath earlier ones. Generate each layer here, copy the values, and join them to build richer, more realistic elevation.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/border-radius/">Border-Radius Generator</a> — Build CSS border-radius values visually with a live preview and copy the CSS.</li>

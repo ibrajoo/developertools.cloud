@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/base64/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Base64 encryption? Can I hide a password with it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Base64 is a reversible encoding with no key, so anyone who sees the string can decode it instantly. Use it to transport binary data through text channels, never to protect secrets. Passwords belong in a proper hash, and sensitive data needs real encryption."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is URL-safe Base64 and when do I need it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Standard Base64 uses + and /, which have special meanings in URLs and filenames. The URL-safe variant replaces them with - and _ and usually drops the = padding. Tick the URL-safe checkbox when the output will travel in a link, a JWT, or a filename."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it handle Unicode text and emoji correctly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Text is encoded as UTF-8 bytes before Base64 conversion, and decoding reverses that step, so characters outside plain ASCII round-trip correctly. Naive btoa-only tools break on such input; this one does not, which matters for names, messages, and JSON containing non-English text."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my text or file uploaded when I encode it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Encoding, decoding, and file conversion all run in your browser using local APIs, and the file picker reads the file on your device. Nothing is sent to a server, though you should still avoid pasting live credentials into any web page out of habit."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Base64 Encoder/Decoder</h2>
-    <p>Encode and decode Base64 for text and files, locally. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Encode text to Base64 or decode Base64 back to text, with proper UTF-8 handling so accented characters and emoji survive the round trip. A URL-safe option swaps + and / for - and _ and strips padding, which suits tokens and query strings. You can also pick a file and copy its Base64 form without uploading it anywhere.</p>
+    <p>Developers use this for Authorization headers, data URLs, embedded assets, and inspecting encoded payloads from logs. Remember Base64 is an encoding, not encryption: anyone can decode it, so never treat it as protection for secrets. Decoding here produces text; to turn Base64 back into a binary file, use a dedicated Base64-to-image or file download tool instead.</p>
+    <h3>Example</h3>
+    <p>Encoding this small JSON payload produces standard Base64 with one padding character; decoding it returns the original text.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>{"user_id":42,"role":"admin"}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>eyJ1c2VyX2lkIjo0Miwicm9sZSI6ImFkbWluIn0=</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Build a Basic Auth header value from a username and password pair</li>
+        <li>Inspect an encoded payload copied from application logs</li>
+        <li>Encode a small file for embedding in JSON or CSS</li>
+        <li>Produce URL-safe Base64 for a token or query parameter</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type or paste text, tick URL-safe format if the output goes in a link, then click Encode or Decode and copy the result. For a file, use the file picker below and copy its Base64 with the button that appears.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Is Base64 encryption? Can I hide a password with it?</h3>
+    <p>No. Base64 is a reversible encoding with no key, so anyone who sees the string can decode it instantly. Use it to transport binary data through text channels, never to protect secrets. Passwords belong in a proper hash, and sensitive data needs real encryption.</p>
+    <h3>What is URL-safe Base64 and when do I need it?</h3>
+    <p>Standard Base64 uses + and /, which have special meanings in URLs and filenames. The URL-safe variant replaces them with - and _ and usually drops the = padding. Tick the URL-safe checkbox when the output will travel in a link, a JWT, or a filename.</p>
+    <h3>Does it handle Unicode text and emoji correctly?</h3>
+    <p>Yes. Text is encoded as UTF-8 bytes before Base64 conversion, and decoding reverses that step, so characters outside plain ASCII round-trip correctly. Naive btoa-only tools break on such input; this one does not, which matters for names, messages, and JSON containing non-English text.</p>
+    <h3>Is my text or file uploaded when I encode it?</h3>
+    <p>No. Encoding, decoding, and file conversion all run in your browser using local APIs, and the file picker reads the file on your device. Nothing is sent to a server, though you should still avoid pasting live credentials into any web page out of habit.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/hash/">Hash Generator (MD5 / SHA)</a> — Generate MD5 and SHA-1/256/384/512 hashes — MD5 for integrity checks only, not security.</li>

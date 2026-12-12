@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/base64-image/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do I need the data URL prefix, or is raw Base64 enough?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Either works. A data:image/...;base64, prefix is stripped automatically, and for raw Base64 the format is detected from the file signature. The optional image-type dropdown exists for completeness, but detection from the bytes decides the download extension."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the tool say my input is not a valid image?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The string may be truncated, contain characters outside the Base64 alphabet, have a length that is not a multiple of four, or decode to something that is not a recognised image. Copy the complete value again, including any trailing equals signs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the pasted image sent anywhere for decoding?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Decoding, format detection, and preview all happen locally in your browser, and the download is generated from a local blob. That matters when the string came from a private database or an unreleased design file."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What file name and format will the download use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The file is saved as image plus the detected extension, such as image.png or image.jpg, using the real format found in the bytes. Rename it afterwards; the contents are byte-for-byte the decoded original, with no recompression applied."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,38 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Base64 to Image</h2>
-    <p>Decode a Base64 string or data URL back into an image and download it. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste a Base64 string or a full data URL and this decoder rebuilds the image in your browser, showing a preview plus the detected format, byte size, and pixel dimensions. It recognises PNG, JPEG, GIF, WebP, SVG, BMP, and ICO signatures from the decoded bytes themselves, so raw Base64 without a prefix still works, and the recovered file can be downloaded with the correct extension.</p>
+    <p>It is useful for checking images buried in API responses, database fields, logs, or CSS files before deciding whether they are the asset you expected. Input is capped at 15 million characters, whitespace is ignored, and only Base64 data URLs are accepted. Decoding is local, so sensitive images stay on your device. Keep the original string until the download is safely saved.</p>
+    <h3>Example</h3>
+    <p>This sample is a single transparent pixel, so the preview looks blank while the format, size, and dimensions confirm the decode worked.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Valid image
+Format: PNG
+Size: 70 bytes
+Dimensions: 1 x 1
+Download: image.png</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Verify an image stored as Base64 in a database column</li>
+        <li>Recover a logo embedded inside a CSS data URL</li>
+        <li>Check dimensions of an avatar returned by an API</li>
+        <li>Confirm a copied Base64 string was not truncated anywhere</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the Base64 string or data URL, leave the type on Auto-detect, and click Decode &amp; show image. Check the format and dimensions, then use Download image to save the recovered file.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Do I need the data URL prefix, or is raw Base64 enough?</h3>
+    <p>Either works. A data:image/...;base64, prefix is stripped automatically, and for raw Base64 the format is detected from the file signature. The optional image-type dropdown exists for completeness, but detection from the bytes decides the download extension.</p>
+    <h3>Why does the tool say my input is not a valid image?</h3>
+    <p>The string may be truncated, contain characters outside the Base64 alphabet, have a length that is not a multiple of four, or decode to something that is not a recognised image. Copy the complete value again, including any trailing equals signs.</p>
+    <h3>Is the pasted image sent anywhere for decoding?</h3>
+    <p>No. Decoding, format detection, and preview all happen locally in your browser, and the download is generated from a local blob. That matters when the string came from a private database or an unreleased design file.</p>
+    <h3>What file name and format will the download use?</h3>
+    <p>The file is saved as image plus the detected extension, such as image.png or image.jpg, using the real format found in the bytes. Rename it afterwards; the contents are byte-for-byte the decoded original, with no recompression applied.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/url-encoder/">URL Encoder / Decoder</a> — Percent-encode and decode URLs, components, and form data.</li>

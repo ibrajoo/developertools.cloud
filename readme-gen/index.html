@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/readme-gen/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which licences can I choose from?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "MIT, Apache-2.0, BSD-3-Clause, ISC, CC0-1.0, or None. The licence section wording adapts to the choice, with CC0 described as a public-domain release. Choosing None removes the section and disables the badge option entirely."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When does the licence badge appear?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only when the badge toggle is on, a licence is selected, and the repository URL is a github.com owner/repository address. The badge links back to that repository. Other hosts still get the full README, just without the badge line."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How should I enter features, installation, and usage?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Features go one per line and become bullets. Installation and usage are treated as code blocks and fenced automatically unless you paste your own fences. Untick their include toggles to omit those sections even when text is present."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is required before generating?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only the project name and short description are mandatory. A repository URL, if given, must be a valid https address. Everything else is optional, and empty sections are simply left out of the generated file."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,55 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the README Generator</h2>
-    <p>Generate a README.md from your project details. This free online tool is part of the Documents collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Fill in a project name, one-line description, licence, repository URL, features, installation and usage text, and author, and this generator assembles a structured README.md with matching sections. Features entered one per line become a bullet list, installation and usage blocks are wrapped in code fences, and toggles control the licence badge, installation, usage, and contributing sections independently.</p>
+    <p>It gives new repositories a consistent, presentable front page in a minute, especially when you publish several small tools. The badge is a shields.io licence badge and only appears for GitHub repository URLs with a licence selected. It is a template, not a writer: screenshots, tables, and detailed documentation still need your own additions afterwards.</p>
+    <h3>Example</h3>
+    <p>With no repository URL the badge is skipped, features become bullets, and the install command is fenced as a code block under its own heading.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Project name: slugify-tool
+Description: Turns titles into clean URL slugs.
+License: MIT
+Features: Handles accents / No dependencies
+Installation: npm install slugify-tool</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code># slugify-tool
+
+Turns titles into clean URL slugs.
+
+## Features
+
+- Handles accents
+- No dependencies
+
+## Installation
+
+```
+npm install slugify-tool
+```
+
+## License
+
+This project is licensed under the MIT License.</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Give a new GitHub repository a presentable README in minutes</li>
+        <li>Standardise README structure across several small open-source tools</li>
+        <li>Draft project documentation before writing the detailed sections</li>
+        <li>Generate a licence section that matches your chosen licence</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Enter the project name and description, pick a licence, add features one per line plus installation and usage text, and set the section toggles. Click Generate README, then copy it or download README.md.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Which licences can I choose from?</h3>
+    <p>MIT, Apache-2.0, BSD-3-Clause, ISC, CC0-1.0, or None. The licence section wording adapts to the choice, with CC0 described as a public-domain release. Choosing None removes the section and disables the badge option entirely.</p>
+    <h3>When does the licence badge appear?</h3>
+    <p>Only when the badge toggle is on, a licence is selected, and the repository URL is a github.com owner/repository address. The badge links back to that repository. Other hosts still get the full README, just without the badge line.</p>
+    <h3>How should I enter features, installation, and usage?</h3>
+    <p>Features go one per line and become bullets. Installation and usage are treated as code blocks and fenced automatically unless you paste your own fences. Untick their include toggles to omit those sections even when text is present.</p>
+    <h3>What is required before generating?</h3>
+    <p>Only the project name and short description are mandatory. A repository URL, if given, must be a valid https address. Everything else is optional, and empty sections are simply left out of the generated file.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/toc/">Table of Contents</a> — Generate a Markdown table of contents from headings.</li>

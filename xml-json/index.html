@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/xml-json/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How are XML attributes represented in the JSON?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Attributes become keys with an @_ prefix, so id on a book element appears as @_id beside its child elements. Untick Keep attributes if you only want element content, but remember that identifiers stored as attributes would then disappear."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did repeated elements become an array?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "JSON has no repeated keys in one object, so siblings sharing a name are grouped into an array in document order. A name that appears once stays a single value or object, which is worth checking before writing code against the result."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I keep every value as a string?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Untick Parse numbers and booleans and values such as 44.95 and true remain strings. That is safer for postal codes, version numbers, and identifiers where leading zeros or exact formatting carry meaning."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the #text key?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When an element contains both text and attributes or child elements, the text is stored under #text so nothing is dropped. Pure text elements simply become the text value itself when number and boolean parsing does not apply. Disabling number parsing keeps every value textual when that matters most."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,62 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the XML to JSON</h2>
-    <p>Convert XML to JSON with attributes and text nodes preserved. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>This tool parses XML and returns equivalent JSON, preserving structure that is often lost in quick conversions. Attributes become keys prefixed with @_, mixed text content is kept under #text, and repeated sibling elements are collected into arrays. Indentation can be two spaces, four spaces, or a tab, and each preservation feature can be switched off. Element order and nesting are preserved, so the JSON mirrors the document structure you started with faithfully.</p>
+    <p>It suits developers moving feed, config, or legacy API data into JavaScript-friendly JSON. By default, values that look like numbers or booleans are parsed into real JSON numbers and booleans; disable that option when codes, prices, or identifiers must stay exact strings. Comments and processing instructions are not the focus of the output. Download the output as a .json file when another tool or script needs to consume it directly.</p>
+    <h3>Example</h3>
+    <p>Repeated book elements become one array, id attributes become @_id keys, and prices and stock flags are parsed as numbers and booleans.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>&lt;catalog&gt;
+  &lt;book id="bk101"&gt;
+    &lt;title&gt;XML Guide&lt;/title&gt;
+    &lt;price&gt;44.95&lt;/price&gt;
+    &lt;inStock&gt;true&lt;/inStock&gt;
+  &lt;/book&gt;
+  &lt;book id="bk102"&gt;
+    &lt;title&gt;JSON Guide&lt;/title&gt;
+    &lt;price&gt;39.95&lt;/price&gt;
+    &lt;inStock&gt;false&lt;/inStock&gt;
+  &lt;/book&gt;
+&lt;/catalog&gt;</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>{
+  "catalog": {
+    "book": [
+      {
+        "@_id": "bk101",
+        "title": "XML Guide",
+        "price": 44.95,
+        "inStock": true
+      },
+      {
+        "@_id": "bk102",
+        "title": "JSON Guide",
+        "price": 39.95,
+        "inStock": false
+      }
+    ]
+  }
+}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Migrate an XML product feed into JSON for a web app</li>
+        <li>Inspect a legacy API response as structured JSON data</li>
+        <li>Convert XML configuration into JSON for modern tooling</li>
+        <li>Debug attribute and text handling in an XML document</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the XML, pick an indent size, and decide whether to keep attributes, keep mixed text as #text, and parse numbers and booleans. Click Convert to JSON, then copy the output or download it as a .json file.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How are XML attributes represented in the JSON?</h3>
+    <p>Attributes become keys with an @_ prefix, so id on a book element appears as @_id beside its child elements. Untick Keep attributes if you only want element content, but remember that identifiers stored as attributes would then disappear.</p>
+    <h3>Why did repeated elements become an array?</h3>
+    <p>JSON has no repeated keys in one object, so siblings sharing a name are grouped into an array in document order. A name that appears once stays a single value or object, which is worth checking before writing code against the result.</p>
+    <h3>Can I keep every value as a string?</h3>
+    <p>Yes. Untick Parse numbers and booleans and values such as 44.95 and true remain strings. That is safer for postal codes, version numbers, and identifiers where leading zeros or exact formatting carry meaning.</p>
+    <h3>What is the #text key?</h3>
+    <p>When an element contains both text and attributes or child elements, the text is stored under #text so nothing is dropped. Pure text elements simply become the text value itself when number and boolean parsing does not apply. Disabling number parsing keeps every value textual when that matters most.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/json-schema-validate/">JSON Schema Validator</a> — Validate JSON data against a JSON Schema (draft-07) with detailed errors.</li>

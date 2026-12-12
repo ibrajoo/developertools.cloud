@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/diff/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does a line I only re-indented show as changed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Lines are compared exactly, character for character, so added spaces or tabs make a line different even when the words match. That strictness is useful for code and config, but if you only care about wording, normalise indentation in both texts before comparing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How large can the texts be?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The tool multiplies the line counts of both sides and refuses comparisons beyond roughly 400,000 cells, which still covers documents of several hundred lines each. For whole repositories or huge logs, use git diff or a dedicated desktop tool instead of a browser page."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it highlight changed words inside a line?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, highlighting is per line: a modified line shows as one deletion and one addition. For long paragraphs where a single word changed, that can be hard to spot, so breaking prose into shorter lines before comparing makes changes easier to see."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What algorithm decides which lines match?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A longest-common-subsequence calculation finds the largest set of lines appearing in order in both texts, treating everything else as additions or deletions. This is the same family of algorithm behind classic diff tools, so insertions do not make every following line look changed."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,48 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Text Diff Checker</h2>
-    <p>Compare two texts line by line and highlight differences. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Compare an original and a new version of a text line by line. Unchanged lines stay plain, removed lines are marked with a minus, and added lines with a plus, while the status line totals additions and deletions or confirms the texts are identical. The comparison uses a longest-common-subsequence algorithm, so moved blocks are recognised sensibly rather than flagging every line.</p>
+    <p>It suits config edits, copied error messages, generated output, and checking what changed between two drafts. Comparison is exact per line, so trailing spaces or changed indentation count as differences, and there is no word-level highlighting or ignore-whitespace option. Very large inputs are refused once the line-count product passes about 400,000 to keep the browser responsive.</p>
+    <h3>Example</h3>
+    <p>Changed lines appear as a deletion paired with an addition, and the genuinely new timeout line shows as a pure addition.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Original:
+port: 8080
+debug: false
+workers: 2
+New:
+port: 8080
+debug: true
+workers: 4
+timeout: 30</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code> port: 8080
+- debug: false
++ debug: true
+- workers: 2
++ workers: 4
++ timeout: 30
+Additions: 3 · Deletions: 2</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>See exactly what changed between two config file versions</li>
+        <li>Compare generated output before and after a code change</li>
+        <li>Spot edits between two drafts of a document or message</li>
+        <li>Verify two copied texts are truly identical, line by line</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the earlier version into Original text and the later one into New text, then click Compare. Read minus lines as removals and plus lines as additions, and check the status line for the addition and deletion totals.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Why does a line I only re-indented show as changed?</h3>
+    <p>Lines are compared exactly, character for character, so added spaces or tabs make a line different even when the words match. That strictness is useful for code and config, but if you only care about wording, normalise indentation in both texts before comparing.</p>
+    <h3>How large can the texts be?</h3>
+    <p>The tool multiplies the line counts of both sides and refuses comparisons beyond roughly 400,000 cells, which still covers documents of several hundred lines each. For whole repositories or huge logs, use git diff or a dedicated desktop tool instead of a browser page.</p>
+    <h3>Does it highlight changed words inside a line?</h3>
+    <p>No, highlighting is per line: a modified line shows as one deletion and one addition. For long paragraphs where a single word changed, that can be hard to spot, so breaking prose into shorter lines before comparing makes changes easier to see.</p>
+    <h3>What algorithm decides which lines match?</h3>
+    <p>A longest-common-subsequence calculation finds the largest set of lines appearing in order in both texts, treating everything else as additions or deletions. This is the same family of algorithm behind classic diff tools, so insertions do not make every following line look changed.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/js-format/">JavaScript Formatter</a> — Lightweight built-in JavaScript formatter — re-indentation (not Prettier).</li>

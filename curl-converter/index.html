@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/curl-converter/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which curl flags are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Common ones: -X, -H, -d and its data variants, --json, --data-urlencode, -u for basic auth, -A, -b for cookies, -F form fields, -G, and -I. Unsupported flags produce warnings naming what was skipped or ignored."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is basic auth converted?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Credentials from -u become an Authorization Basic header with the base64-encoded user and password, in both fetch and Python output. Treat the generated code as containing a secret and move credentials into environment variables."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to file uploads?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Form fields referencing @file cannot be converted and are skipped with a warning, because the file contents are not in the command. Add the upload manually using FormData in fetch or files in requests."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did -k or -L produce a warning?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Browsers cannot disable TLS verification, and fetch follows redirects by default, so those flags have no equivalent to emit. The warning confirms they were seen and intentionally left out rather than overlooked. Testing the generated code against a sandbox endpoint confirms headers and body survived conversion intact."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,40 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the cURL Converter</h2>
-    <p>Convert a curl command to JavaScript fetch and Python requests. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste a curl command and get equivalent JavaScript fetch code or Python requests code. Method, headers, JSON and form data, basic auth, user agent, and cookies are carried across, and anything unsupported is listed as a warning instead of being silently dropped. Switching the output language re-renders from the same parsed command. Line continuations and quoted arguments in the original command are parsed, so pasted multi-line examples work as expected.</p>
+    <p>It is ideal when API documentation gives curl examples but your project uses fetch or requests. Only common flags are supported: file uploads with @file are skipped, -k and -L are noted as ignored, and the URL must be http or https. Review generated code, especially credentials, before committing it anywhere. Generated code is a starting point: add error handling, timeouts, and retries appropriate to your application.</p>
+    <h3>Example</h3>
+    <p>The POST method, JSON content type, and request body carry over into a fetch call with the payload stringified for sending.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>curl -X POST https://api.example.com/users -H "Content-Type: application/json" -d '{"name": "Sara"}'</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>fetch("https://api.example.com/users", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({"name": "Sara"})
+});</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Turn API documentation curl examples into fetch calls</li>
+        <li>Convert a copied browser request into Python requests code</li>
+        <li>Move a tested curl command into application code safely</li>
+        <li>Compare fetch and requests versions of one request</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the full curl command, choose JavaScript fetch or Python requests as the output language, and click Convert. Read any warnings about skipped flags, then copy the generated code and replace embedded credentials before using it.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Which curl flags are supported?</h3>
+    <p>Common ones: -X, -H, -d and its data variants, --json, --data-urlencode, -u for basic auth, -A, -b for cookies, -F form fields, -G, and -I. Unsupported flags produce warnings naming what was skipped or ignored.</p>
+    <h3>How is basic auth converted?</h3>
+    <p>Credentials from -u become an Authorization Basic header with the base64-encoded user and password, in both fetch and Python output. Treat the generated code as containing a secret and move credentials into environment variables.</p>
+    <h3>What happens to file uploads?</h3>
+    <p>Form fields referencing @file cannot be converted and are skipped with a warning, because the file contents are not in the command. Add the upload manually using FormData in fetch or files in requests.</p>
+    <h3>Why did -k or -L produce a warning?</h3>
+    <p>Browsers cannot disable TLS verification, and fetch follows redirects by default, so those flags have no equivalent to emit. The warning confirms they were seen and intentionally left out rather than overlooked. Testing the generated code against a sandbox endpoint confirms headers and body survived conversion intact.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/http-status/">HTTP Status Codes</a> — Searchable reference of every standard HTTP status code and what it means.</li>

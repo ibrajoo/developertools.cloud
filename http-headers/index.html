@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/http-headers/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which security headers does the audit check?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Six: Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, and Permissions-Policy. Each gets a pass, warning, or fail with a reason and a recommended value, covering HTTPS enforcement, resource loading, MIME sniffing, framing, referrer leakage, and browser-feature access."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does it not fetch my URL directly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "By design it only parses text you paste, from curl -i, DevTools, or a response dump, so nothing about your site is requested or revealed. The trade-off is that you must capture the real production response yourself, including any CDN-added headers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What CSP values trigger warnings?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A policy containing unsafe-inline or unsafe-eval is flagged because both weaken script protection considerably, and a bare wildcard in a directive is flagged for allowing any origin. The generator below the audit helps draft a stricter policy, and can load your parsed CSP for editing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How long should HSTS max-age be?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "At least 31536000 seconds, one year, ideally with includeSubDomains, which is what the audit recommends. Start shorter while testing HTTPS everywhere, because browsers remember the policy for the full max-age and a broken certificate setup can lock visitors out."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,42 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the HTTP Headers Parser &amp; Security Audit</h2>
-    <p>Parse raw HTTP headers, explain them, and audit security headers — paste text only, no fetching. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste raw response headers, for example from curl -i or a browser DevTools Network tab, and the parser tabulates each header with a plain-English explanation, then audits six security headers: HSTS, Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, and Permissions-Policy. Weak values such as short HSTS max-age or unsafe-inline in CSP are called out with recommended replacements, and a small CSP generator builds a policy from directive fields.</p>
+    <p>Use it after deploying a site or changing server config, when you want a quick read on missing protections without an external scanner. It never fetches a URL, so it only sees what you paste: redirects, cookies set on other responses, and headers added by a CDN in production can still surprise you. Capture the final response.</p>
+    <h3>Example</h3>
+    <p>Only the nosniff header is present, so the audit lists the five missing protections with the values it recommends adding.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>HTTP/1.1 200 OK
+content-type: text/html; charset=utf-8
+x-content-type-options: nosniff
+cache-control: max-age=3600</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>X-Content-Type-Options: Pass (nosniff)
+Strict-Transport-Security: Fail — missing, add max-age=31536000; includeSubDomains
+Content-Security-Policy: Fail — missing, add a policy limiting resource origins
+X-Frame-Options: Fail — missing, add DENY or SAMEORIGIN
+Referrer-Policy: Fail — missing, add strict-origin-when-cross-origin
+Permissions-Policy: Warn — missing, disable unused browser features</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Audit a site's security headers after a deployment</li>
+        <li>Understand an unfamiliar header in a curl response</li>
+        <li>Draft a Content-Security-Policy from the directive fields provided</li>
+        <li>Check HSTS max-age values well before enabling preload submission</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Copy headers from curl -i or DevTools, paste them in, and press Parse &amp; audit to see the explained table and security checklist. Copy audit saves the findings, and the CSP generator fields below build or load a policy you can copy.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Which security headers does the audit check?</h3>
+    <p>Six: Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, and Permissions-Policy. Each gets a pass, warning, or fail with a reason and a recommended value, covering HTTPS enforcement, resource loading, MIME sniffing, framing, referrer leakage, and browser-feature access.</p>
+    <h3>Why does it not fetch my URL directly?</h3>
+    <p>By design it only parses text you paste, from curl -i, DevTools, or a response dump, so nothing about your site is requested or revealed. The trade-off is that you must capture the real production response yourself, including any CDN-added headers.</p>
+    <h3>What CSP values trigger warnings?</h3>
+    <p>A policy containing unsafe-inline or unsafe-eval is flagged because both weaken script protection considerably, and a bare wildcard in a directive is flagged for allowing any origin. The generator below the audit helps draft a stricter policy, and can load your parsed CSP for editing.</p>
+    <h3>How long should HSTS max-age be?</h3>
+    <p>At least 31536000 seconds, one year, ideally with includeSubDomains, which is what the audit recommends. Start shorter while testing HTTPS everywhere, because browsers remember the policy for the full max-age and a broken certificate setup can lock visitors out.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/regex/">Regex Tester</a> — Test regular expressions with groups and replacement.</li>

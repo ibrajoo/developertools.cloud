@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/flexbox/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between justify-content and align-items?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Justify-content distributes items along the main axis, which runs horizontally for row direction, while align-items positions them on the cross axis. Switch direction to column and the two axes swap, which the preview makes immediately obvious."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the generated CSS include the item colour or count?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The item count and colour exist only to make the preview readable. Copied CSS contains display, direction, justification, alignment, wrapping, and gap for the container; style your real items separately in your own stylesheet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When should I enable flex-wrap?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Enable wrap when items should move onto additional lines instead of shrinking or overflowing, such as tag lists and card grids on narrow screens. Keep nowrap for toolbars where everything must stay on one line regardless of width."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I build column layouts with this generator?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Choose column or column-reverse as the direction and the same justify and align controls apply along the swapped axes. The preview items stretch to the container width in column mode, mirroring typical stacked layouts."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,41 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Flexbox Generator</h2>
-    <p>Build a flexbox layout visually and copy the generated CSS. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Experiment with a flex container visually: choose flex-direction, justify-content, align-items, and flex-wrap from dropdowns, then adjust the gap and the number of preview items with sliders. The numbered boxes rearrange instantly, and the generated CSS for a .container class updates alongside, ready to copy into your stylesheet with exactly the values you selected. No build step is needed.</p>
+    <p>It is a fast way to learn what space-between or align-items baseline actually do, or to settle a navbar or card-row layout without trial-and-error edits. Only container properties are generated; item-level settings such as flex-grow, order, or align-self, and the item colour picker, affect the preview only and are not part of the copied CSS.</p>
+    <h3>Example</h3>
+    <p>Space-between pushes outer items to the edges, wrap lets extras drop down, and the gap keeps sixteen pixels between items.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>flex-direction: row, justify-content: space-between, align-items: center, flex-wrap: wrap, gap: 16px, items: 4</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>.container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Prototype a navbar layout before writing the real CSS</li>
+        <li>Learn justify-content values by watching items move live</li>
+        <li>Settle card-row spacing and wrapping for a dashboard</li>
+        <li>Teach flexbox alignment to a junior developer interactively</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Pick direction, justification, alignment, and wrapping from the dropdowns, then drag the gap and item-count sliders until the preview matches your layout. Click Copy CSS and paste the .container rule into your stylesheet.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What is the difference between justify-content and align-items?</h3>
+    <p>Justify-content distributes items along the main axis, which runs horizontally for row direction, while align-items positions them on the cross axis. Switch direction to column and the two axes swap, which the preview makes immediately obvious.</p>
+    <h3>Does the generated CSS include the item colour or count?</h3>
+    <p>No. The item count and colour exist only to make the preview readable. Copied CSS contains display, direction, justification, alignment, wrapping, and gap for the container; style your real items separately in your own stylesheet.</p>
+    <h3>When should I enable flex-wrap?</h3>
+    <p>Enable wrap when items should move onto additional lines instead of shrinking or overflowing, such as tag lists and card grids on narrow screens. Keep nowrap for toolbars where everything must stay on one line regardless of width.</p>
+    <h3>Can I build column layouts with this generator?</h3>
+    <p>Yes. Choose column or column-reverse as the direction and the same justify and align controls apply along the swapped axes. The preview items stretch to the container width in column mode, mirroring typical stacked layouts.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/css-grid/">CSS Grid Generator</a> — Build a CSS grid layout visually and copy the generated CSS.</li>

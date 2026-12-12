@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/css-beautify/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is this the same as running Prettier on CSS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is a lightweight built-in formatter that handles layout only: indentation, line breaks, and spacing around colons and commas. It does not sort properties, enforce a print width, or apply Prettier's other opinions to your stylesheet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are comments and url values preserved?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Comments are kept in place, and quoted strings and url(...) contents are treated as protected atoms, so data URIs and font paths survive formatting and minification unchanged. Semicolons inside parentheses are not mistaken for declaration ends."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens if my CSS has unbalanced braces?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You get an error instead of output: an unexpected closing brace reports its line, and unclosed opening braces are counted. That makes the tool a quick structural sanity check before you paste CSS into a project."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it minify CSS as well as beautify it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Minify to one line strips unnecessary whitespace and the final semicolon before each closing brace, while protecting strings and url values. It does not shorten colours, merge rules, or remove comments, so expect modest savings."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,42 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the CSS Beautifier</h2>
-    <p>Format CSS into clean, indented rules — lightweight built-in formatter, not Prettier. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste compressed or messy CSS and this formatter lays it out with one selector and declaration per line, nested at-rules indented, and your choice of two spaces, four spaces, or tabs. A toggle controls the blank line between top-level rules, comments are preserved, and strings and url values are protected so their contents are never reformatted by mistake.</p>
+    <p>It is built for reading a stylesheet pulled from a minified bundle or a theme editor. Honest limit: this is a lightweight built-in formatter, not Prettier. It does not sort properties, merge duplicate selectors, resolve variables, or validate that selectors and values are correct, and unbalanced braces produce an error with a line reference. Review the result before replacing production styles.</p>
+    <h3>Example</h3>
+    <p>Each declaration lands on its own indented line with a blank line separating the two rules, making the cascade easy to follow.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>.card{color:#333;margin:0 auto}.card h1{font-size:2rem;color:#111}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>.card {
+  color: #333;
+  margin: 0 auto;
+}
+
+.card h1 {
+  font-size: 2rem;
+  color: #111;
+}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Untangle a minified stylesheet from a production bundle</li>
+        <li>Reformat CSS copied from a browser's style inspector</li>
+        <li>Make a theme override file readable before editing it</li>
+        <li>Inspect media-query nesting in unfamiliar third-party CSS files safely</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the CSS, pick an indent size, decide whether to keep the blank line between rules, and click Format CSS. The Minify to one line button reverses the process when you need compact output.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Is this the same as running Prettier on CSS?</h3>
+    <p>No. It is a lightweight built-in formatter that handles layout only: indentation, line breaks, and spacing around colons and commas. It does not sort properties, enforce a print width, or apply Prettier's other opinions to your stylesheet.</p>
+    <h3>Are comments and url values preserved?</h3>
+    <p>Yes. Comments are kept in place, and quoted strings and url(...) contents are treated as protected atoms, so data URIs and font paths survive formatting and minification unchanged. Semicolons inside parentheses are not mistaken for declaration ends.</p>
+    <h3>What happens if my CSS has unbalanced braces?</h3>
+    <p>You get an error instead of output: an unexpected closing brace reports its line, and unclosed opening braces are counted. That makes the tool a quick structural sanity check before you paste CSS into a project.</p>
+    <h3>Can it minify CSS as well as beautify it?</h3>
+    <p>Yes. Minify to one line strips unnecessary whitespace and the final semicolon before each closing brace, while protecting strings and url values. It does not shorten colours, merge rules, or remove comments, so expect modest savings.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/html-sanitize/">HTML Sanitizer</a> — Remove scripts and unsafe attributes from HTML.</li>

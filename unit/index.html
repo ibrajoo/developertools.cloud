@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/unit/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between a megabyte and a mebibyte?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A megabyte is 1,000,000 bytes in decimal SI terms, while a mebibyte is 1,048,576 bytes in binary terms. Operating systems and storage vendors mix the two, which is why drives look smaller than advertised. This converter lists both so you can see the gap."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How accurate are the conversions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Factors use standard definitions, such as 0.0254 metres per inch and 1609.344 metres per mile, and results round to eight decimal places. A few factors, like pounds and acres, are rounded in the table, so treat the last digits as approximate for precision work."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is temperature handled differently from other units?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Temperature scales have different zero points, not just different step sizes, so conversion needs an offset as well as a multiplier: Fahrenheit to Celsius subtracts 32 before scaling. The tool applies the proper formulas for Celsius, Fahrenheit, and Kelvin automatically."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I convert volume, time, or energy?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The six categories are length, weight, temperature, area, speed, and data. For litres to gallons, hours to seconds, or joules to kilowatt-hours you will need another converter; everything listed here converts live as you type, with a swap button."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,37 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Unit Converter</h2>
-    <p>Convert length, weight, temperature, area, speed, and data units. This free online tool is part of the Time, Color &amp; Units collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Convert between units across six categories: length, weight, temperature, area, speed, and data. Pick a category, type a value, choose From and To units, and the result updates as you type, with a Swap button to reverse direction instantly. Length covers millimetres to miles, data covers bits to terabytes plus binary kibibytes, mebibytes, and gibibytes, and temperature handles Celsius, Fahrenheit, and Kelvin.</p>
+    <p>It answers the everyday developer questions: how many megabytes a gibibyte really is, whether a speed limit or file size makes sense, or what a temperature threshold means in another scale. Results round to eight decimal places, with exponential notation for extreme values. Categories are fixed, so volume, time, and energy conversions are not available here.</p>
+    <h3>Example</h3>
+    <p>Five miles converts using the exact international mile of 1609.344 metres, giving a little over eight kilometres.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Category: Length
+Value: 5
+From: Mile
+To: Kilometer</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>8.04672 Kilometer</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Convert a file size between megabytes and mebibytes correctly</li>
+        <li>Translate a temperature threshold between Celsius and Fahrenheit</li>
+        <li>Check a distance or speed figure from an overseas spec</li>
+        <li>Convert land or floor area between acres and square metres</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Choose a category, enter a value, and set the From and To units; the result updates immediately. Click Swap to reverse the direction, and remember data sizes offer both decimal megabytes and binary mebibytes.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What is the difference between a megabyte and a mebibyte?</h3>
+    <p>A megabyte is 1,000,000 bytes in decimal SI terms, while a mebibyte is 1,048,576 bytes in binary terms. Operating systems and storage vendors mix the two, which is why drives look smaller than advertised. This converter lists both so you can see the gap.</p>
+    <h3>How accurate are the conversions?</h3>
+    <p>Factors use standard definitions, such as 0.0254 metres per inch and 1609.344 metres per mile, and results round to eight decimal places. A few factors, like pounds and acres, are rounded in the table, so treat the last digits as approximate for precision work.</p>
+    <h3>Why is temperature handled differently from other units?</h3>
+    <p>Temperature scales have different zero points, not just different step sizes, so conversion needs an offset as well as a multiplier: Fahrenheit to Celsius subtracts 32 before scaling. The tool applies the proper formulas for Celsius, Fahrenheit, and Kelvin automatically.</p>
+    <h3>Can I convert volume, time, or energy?</h3>
+    <p>No. The six categories are length, weight, temperature, area, speed, and data. For litres to gallons, hours to seconds, or joules to kilowatt-hours you will need another converter; everything listed here converts live as you type, with a swap button.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/date-calc/">Date Calculator</a> — Find the difference between two dates or add/subtract days from a date.</li>

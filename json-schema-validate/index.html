@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/json-schema-validate/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which JSON Schema draft is supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only draft-07. If your schema declares a different draft in $schema, remove that line or set it to the draft-07 URI. Keywords introduced in later drafts may be ignored or rejected, so treat results for newer schemas with caution."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can the validator fetch a remote $ref?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Remote references over http or https are refused and nothing is fetched from the network. Inline the referenced schema or use a local reference such as #/definitions/address pointing inside the same schema document."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I read the error list?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each line shows the path of the failing value, a plain message, and the keyword that failed, such as required, minimum, or format. Fix the data or schema at that path and validate again; up to fifty errors are listed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which string formats are actually checked?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Email, uri, date, time, date-time, ipv4, ipv6, hostname, uuid, and regex formats are checked. A format value outside that list should not be relied on here, even if your production validator enforces it. Keeping schemas in version control beside the API code prevents the contract and implementation drifting apart."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,36 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the JSON Schema Validator</h2>
-    <p>Validate JSON data against a JSON Schema (draft-07) with detailed errors. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste a JSON Schema and a JSON document side by side to check whether the data satisfies the schema. The built-in validator supports draft-07, reports each problem with its path in the document and the failing keyword, and checks common string formats including email, uri, date, date-time, ipv4, ipv6, hostname, uuid, and regex. Errors are collected together rather than stopping at the first problem, which speeds up fixing a payload.</p>
+    <p>It is handy while designing an API contract, debugging a rejected webhook payload, or testing config files before deployment. Only draft-07 is supported, remote $ref URLs are never fetched, and local references such as #/definitions/... are the way to reuse subschemas. It is a lightweight validator, not Ajv, so confirm critical schemas in your own stack too. Because validation is local and lightweight, it works well for quick checks during API design discussions.</p>
+    <h3>Example</h3>
+    <p>The data supplies both required fields with the right types, stays within the age minimum, and adds no extra properties.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Schema: {"type": "object", "properties": {"name": {"type": "string", "minLength": 1}, "age": {"type": "integer", "minimum": 0}}, "required": ["name", "age"], "additionalProperties": false}
+Data: {"name": "Ada", "age": 36}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Valid
+The data matches the schema.</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Test an API request body against its draft-07 contract</li>
+        <li>Find why a webhook payload fails schema validation</li>
+        <li>Check a configuration file before deploying it anywhere</li>
+        <li>Prototype required fields and formats for a new endpoint</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the schema in the first box and the JSON data in the second, or click Load example to see a working pair. Click Validate, then read the verdict or the path-by-path error list and copy the result if needed.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Which JSON Schema draft is supported?</h3>
+    <p>Only draft-07. If your schema declares a different draft in $schema, remove that line or set it to the draft-07 URI. Keywords introduced in later drafts may be ignored or rejected, so treat results for newer schemas with caution.</p>
+    <h3>Can the validator fetch a remote $ref?</h3>
+    <p>No. Remote references over http or https are refused and nothing is fetched from the network. Inline the referenced schema or use a local reference such as #/definitions/address pointing inside the same schema document.</p>
+    <h3>How do I read the error list?</h3>
+    <p>Each line shows the path of the failing value, a plain message, and the keyword that failed, such as required, minimum, or format. Fix the data or schema at that path and validate again; up to fifty errors are listed.</p>
+    <h3>Which string formats are actually checked?</h3>
+    <p>Email, uri, date, time, date-time, ipv4, ipv6, hostname, uuid, and regex formats are checked. A format value outside that list should not be relied on here, even if your production validator enforces it. Keeping schemas in version control beside the API code prevents the contract and implementation drifting apart.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/json-ts/">JSON to TypeScript</a> — Generate TypeScript interfaces from JSON — lightweight built-in type inference (not the TypeScript compiler).</li>

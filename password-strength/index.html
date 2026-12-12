@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/password-strength/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How many bits of entropy is a good password?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In this checker, 60 bits is rated Good, 80 bits Strong, and 128 bits Excellent, while anything under 36 bits is Weak or worse. Treat those bands as guidance rather than a guarantee, because reuse and previous leaks matter as much as raw entropy."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a passphrase better than a complex password?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Often, yes, if the words are random and there are enough of them. This tool estimates about eleven bits per word and suggests five or more words, so a long passphrase can beat a short password while staying easier to type accurately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my password score lower than expected?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Common words, years, repeated characters, sequences such as abc or 123, and keyboard rows such as qwerty all subtract entropy here. Leet substitutions do not rescue a common password either, because the checker normalizes them before matching against its common-password list."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to type a real password here?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The check runs locally in your browser and the password is never sent anywhere or stored, according to the tool note. Even so, many people prefer testing a similar throwaway password rather than a live credential, which still shows how length and patterns affect the score."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,37 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Password Strength Checker</h2>
-    <p>Estimate password strength with entropy, crack time, and concrete fixes — checked locally. This free online tool is part of the Validation collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Type a password and the checker estimates its strength as you go, showing entropy in bits, a verdict from Very weak to Excellent, and estimated crack times for offline attacks at ten billion guesses per second and online attacks at one hundred guesses per second. Eight checks cover length, character classes, common words, sequences, keyboard patterns, and repeats, followed by specific suggestions.</p>
+    <p>Use it when choosing a new account password or testing whether a passphrase idea is long enough, especially before trusting a short password with symbols. The score is only an estimate based on patterns, not a breach lookup: a password rated strong here can still be unsafe if it was leaked before or reused on another site.</p>
+    <h3>Example</h3>
+    <p>A twelve-character mix of cases, digits, and symbols scores well, although length alone would help more than adding another symbol.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Tr7!kQ9#mZ2&amp;</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Good — about 78.7 bits of entropy
+Entropy (bits): 78.7
+Offline crack time (10 billion guesses/second): 1,500,000 years
+Online crack time (100 guesses/second): more than a billion years</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Test a new password before using it on an important account</li>
+        <li>Compare a passphrase against a shorter password with symbols</li>
+        <li>See why sequences and keyboard rows weaken a password</li>
+        <li>Check whether adding length improves entropy more than symbols</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type in the Password field and watch the verdict, meter, checks, and suggestions update on every keystroke; use Show to reveal what you typed. Try lengthening the password or replacing a sequence, then compare the entropy and crack-time figures before deciding.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How many bits of entropy is a good password?</h3>
+    <p>In this checker, 60 bits is rated Good, 80 bits Strong, and 128 bits Excellent, while anything under 36 bits is Weak or worse. Treat those bands as guidance rather than a guarantee, because reuse and previous leaks matter as much as raw entropy.</p>
+    <h3>Is a passphrase better than a complex password?</h3>
+    <p>Often, yes, if the words are random and there are enough of them. This tool estimates about eleven bits per word and suggests five or more words, so a long passphrase can beat a short password while staying easier to type accurately.</p>
+    <h3>Why did my password score lower than expected?</h3>
+    <p>Common words, years, repeated characters, sequences such as abc or 123, and keyboard rows such as qwerty all subtract entropy here. Leet substitutions do not rescue a common password either, because the checker normalizes them before matching against its common-password list.</p>
+    <h3>Is it safe to type a real password here?</h3>
+    <p>The check runs locally in your browser and the password is never sent anywhere or stored, according to the tool note. Even so, many people prefer testing a similar throwaway password rather than a live credential, which still shows how length and patterns affect the score.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/email-valid/">Email Validator</a> — Validate email format rule by rule.</li>

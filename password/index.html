@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/password/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How long should my password be?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sixteen characters with mixed sets is a strong default for ordinary accounts, and 20 or more is better for email, banking, and password-manager master passwords. Length adds entropy faster than exotic symbols, so when a site allows it, slide the length up before anything else."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the generator guarantee every selected set appears?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Each character is drawn randomly from the combined pool of the sets you enabled, so a short password might miss digits or symbols by chance. If a site demands a digit, generate again or lengthen the password, which makes missing a set far less likely."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the entropy estimate mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It multiplies length by the log2 of the pool size to approximate how many guesses brute force would need. Around 80 bits is strong against offline attack for most purposes, and over 110 is excellent. It assumes the password was generated randomly, which is true here."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the generated password sent anywhere?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Randomness comes from crypto.getRandomValues in your browser and the password never leaves the page. Your remaining risk is handling: paste it straight into a password manager, avoid screenshots, and do not reuse the same password across sites."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,35 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Password Generator</h2>
-    <p>Generate secure random passwords with crypto.getRandomValues. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Generate a random password between 6 and 64 characters using crypto.getRandomValues, the browser's cryptographic random source. Toggle lowercase, uppercase, digits, and symbols independently, and optionally exclude look-alike characters such as 0, O, 1, and l for passwords people must type by hand. A meter estimates strength in bits of entropy from length and pool size.</p>
+    <p>The default 16 characters with all sets enabled suits most accounts; go longer for master passwords and encryption keys. Note the generator draws from the combined pool, so a selected character set is not guaranteed to appear in a short password. Generation happens on your device, but store the result in a password manager rather than a notes file.</p>
+    <h3>Example</h3>
+    <p>Every click produces a different 16-character password; the strength meter rates this configuration at roughly 102 bits of entropy.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Length: 16
+Lowercase, uppercase, digits, symbols: on</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>K7!mQ2#vR9$xL4&amp;p</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Create a unique password for a new account or service</li>
+        <li>Generate a temporary credential to hand to a teammate</li>
+        <li>Make a typeable password without confusing look-alike characters</li>
+        <li>Produce a long passphrase-style secret for an encryption key</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Drag the length slider between 6 and 64, tick the character sets you want, and optionally exclude look-alike characters. Click Generate password, check the entropy meter, then Copy and save it directly into your password manager.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How long should my password be?</h3>
+    <p>Sixteen characters with mixed sets is a strong default for ordinary accounts, and 20 or more is better for email, banking, and password-manager master passwords. Length adds entropy faster than exotic symbols, so when a site allows it, slide the length up before anything else.</p>
+    <h3>Does the generator guarantee every selected set appears?</h3>
+    <p>No. Each character is drawn randomly from the combined pool of the sets you enabled, so a short password might miss digits or symbols by chance. If a site demands a digit, generate again or lengthen the password, which makes missing a set far less likely.</p>
+    <h3>What does the entropy estimate mean?</h3>
+    <p>It multiplies length by the log2 of the pool size to approximate how many guesses brute force would need. Around 80 bits is strong against offline attack for most purposes, and over 110 is excellent. It assumes the password was generated randomly, which is true here.</p>
+    <h3>Is the generated password sent anywhere?</h3>
+    <p>No. Randomness comes from crypto.getRandomValues in your browser and the password never leaves the page. Your remaining risk is handling: paste it straight into a password manager, avoid screenshots, and do not reuse the same password across sites.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/qr/">QR Code Generator</a> — Generate a QR code for text or a URL and download it as PNG.</li>

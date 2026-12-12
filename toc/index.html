@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/toc/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How are anchor links generated?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Heading text is lowercased, punctuation is stripped, and spaces become hyphens, matching GitHub's slug rules. Inline formatting such as bold or code markers is removed first, and duplicate headings get -1, -2 suffixes in order of appearance."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do minimum and maximum depth work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only headings between those levels are included; the defaults of 1 and 3 capture titles through subsections. Indentation is relative to the shallowest included level, so starting at depth 2 still produces a flush-left top level."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are headings inside code blocks included?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Lines inside fenced code blocks, whether backtick or tilde fences, are skipped, so example Markdown in your document does not pollute the contents list. Setext headings underlined with equals or dashes are not detected, only hash-style headings."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I get a plain outline without links?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Untick Include links and the output is an indented bullet outline of heading text, with your choice of dash or asterisk bullets. That suits planning documents and slide outlines where anchors are meaningless."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,49 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Table of Contents</h2>
-    <p>Generate a Markdown table of contents from headings. This free online tool is part of the Documents collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste Markdown and this generator extracts its headings into a nested, linked table of contents. You control the minimum and maximum heading depth, choose dash or asterisk bullets, and can switch links off for a plain outline. Headings inside fenced code blocks are ignored, trailing hash marks are trimmed, and indentation follows each heading's level relative to the shallowest included heading.</p>
+    <p>Anchor links use GitHub-style slugs, lowercase with spaces turned into hyphens and punctuation removed, and duplicate headings receive -1, -2 suffixes exactly as GitHub generates them. Other renderers may slugify differently, especially with accented or non-Latin text, so verify links if your documentation is not hosted on GitHub or a compatible platform. Regenerate it whenever headings are renamed or moved.</p>
+    <h3>Example</h3>
+    <p>With depths one to three included, level-two headings indent once and level-three headings twice, each linking to its GitHub-style anchor slug.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code># Project
+
+## Installation
+
+## Usage
+
+### Basic usage
+
+### Advanced usage
+
+## License</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>- [Project](#project)
+  - [Installation](#installation)
+  - [Usage](#usage)
+    - [Basic usage](#basic-usage)
+    - [Advanced usage](#advanced-usage)
+  - [License](#license)</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Add a linked contents list to a long README file</li>
+        <li>Outline a documentation page before restructuring its headings</li>
+        <li>Generate navigation for a wiki page with many sections</li>
+        <li>Check heading hierarchy consistency across a large document</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the Markdown, set minimum and maximum depth, pick a bullet style, and leave Include links ticked for anchors. Click Generate table of contents and copy the list into your document.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How are anchor links generated?</h3>
+    <p>Heading text is lowercased, punctuation is stripped, and spaces become hyphens, matching GitHub's slug rules. Inline formatting such as bold or code markers is removed first, and duplicate headings get -1, -2 suffixes in order of appearance.</p>
+    <h3>How do minimum and maximum depth work?</h3>
+    <p>Only headings between those levels are included; the defaults of 1 and 3 capture titles through subsections. Indentation is relative to the shallowest included level, so starting at depth 2 still produces a flush-left top level.</p>
+    <h3>Are headings inside code blocks included?</h3>
+    <p>No. Lines inside fenced code blocks, whether backtick or tilde fences, are skipped, so example Markdown in your document does not pollute the contents list. Setext headings underlined with equals or dashes are not detected, only hash-style headings.</p>
+    <h3>Can I get a plain outline without links?</h3>
+    <p>Yes. Untick Include links and the output is an indented bullet outline of heading text, with your choice of dash or asterisk bullets. That suits planning documents and slide outlines where anchors are meaningless.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/md-lint/">Markdown Linter</a> — Check Markdown for common style problems.</li>

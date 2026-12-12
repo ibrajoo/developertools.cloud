@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/jwt/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does decoding a JWT prove it is genuine?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The header and payload are only Base64url-encoded, so anyone can create or edit them. Trust comes from verifying the signature with the correct secret or public key in the Verify tab, and also checking expiry and issuer claims before accepting the token."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which algorithms can I sign and verify here?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Signing in the Encode tab is HMAC only: HS256, HS384, and HS512, because asymmetric signing needs a private key. Verification covers those plus RS256/384/512, PS256/384/512, ES256, ES384, and EdDSA using a PEM or JWK public key, subject to browser support."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does verification fail even though the token decodes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The key probably does not match the one that signed the token, the token was altered after signing, or you picked the wrong key mode for its algorithm. HS tokens need the shared secret; RS, PS, ES, and EdDSA tokens need the corresponding public key."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to paste a real token here?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Decoding and verification run locally, but the safe habit is still to avoid pasting live production tokens or secrets into any web page. Use a short-lived test token from a development environment, and rotate any credential you suspect has been exposed anywhere."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,36 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the JWT Decoder</h2>
-    <p>Decode, encode, and verify JWTs — verify HS/RS/PS/ES/EdDSA signatures and show header, payload and expiry. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>This tool has three tabs. Decode splits a JWT into its header and payload JSON and surfaces expiry, issued-at, subject, and algorithm claims. Encode signs a header and payload with an HMAC secret using HS256, HS384, or HS512. Verify checks a signature against an HMAC secret or a public key in PEM or JWK form for RS, PS, ES, and EdDSA tokens.</p>
+    <p>It is built for debugging authentication flows: checking why a token expired, what claims your issuer actually set, or whether a key pair verifies. Decoding is not verification, and the page warns about this prominently, because anyone can forge an unsigned-looking payload. Tokens with alg none are rejected in Verify, and live production tokens should never be pasted into browser tools.</p>
+    <h3>Example</h3>
+    <p>Decoding this well-known sample token shows its claims and expiry, but says nothing about whether the signature is trustworthy.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjE4OTE2MjM5MDJ9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Header: {"alg": "HS256", "typ": "JWT"}
+Payload: {"sub": "1234567890", "name": "John Doe", "iat": 1516239022, "exp": 1891623902}
+Expiry (exp): 2029-12-10 19:05:02 UTC, status Valid</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Check why an API keeps rejecting a token as expired</li>
+        <li>Confirm which claims and algorithm an issuer actually set</li>
+        <li>Verify an RS256 token against a published public key</li>
+        <li>Mint a quick HS256 test token for a local API</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>On the Decode tab, paste a token or click Try an example, then Decode token to see header, payload, and expiry. Use Encode to sign with an HMAC secret, or Verify with a secret or public key to check a signature.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Does decoding a JWT prove it is genuine?</h3>
+    <p>No. The header and payload are only Base64url-encoded, so anyone can create or edit them. Trust comes from verifying the signature with the correct secret or public key in the Verify tab, and also checking expiry and issuer claims before accepting the token.</p>
+    <h3>Which algorithms can I sign and verify here?</h3>
+    <p>Signing in the Encode tab is HMAC only: HS256, HS384, and HS512, because asymmetric signing needs a private key. Verification covers those plus RS256/384/512, PS256/384/512, ES256, ES384, and EdDSA using a PEM or JWK public key, subject to browser support.</p>
+    <h3>Why does verification fail even though the token decodes?</h3>
+    <p>The key probably does not match the one that signed the token, the token was altered after signing, or you picked the wrong key mode for its algorithm. HS tokens need the shared secret; RS, PS, ES, and EdDSA tokens need the corresponding public key.</p>
+    <h3>Is it safe to paste a real token here?</h3>
+    <p>Decoding and verification run locally, but the safe habit is still to avoid pasting live production tokens or secrets into any web page. Use a short-lived test token from a development environment, and rotate any credential you suspect has been exposed anywhere.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/image-base64/">Image to Base64</a> — Convert an image file to a Base64 data URL, locally in your browser.</li>

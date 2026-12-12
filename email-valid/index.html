@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/email-valid/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does a valid result mean the mailbox exists?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. This checks format only, entirely in your browser. Proving a mailbox exists requires DNS lookups and ultimately sending a confirmation message with a link or code. Treat a pass here as well-formed, not deliverable, and verify ownership before trusting an address."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my address with consecutive dots rejected?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The local part, before the @, may not start or end with a dot or contain two dots in a row under the standard rules mail systems enforce. Addresses like sara..dev@example.com are almost always typos, so the checklist flags that specific rule."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are plus tags and subdomains allowed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Plus addressing such as name+alerts@example.com passes, as do dotted local parts and multi-level subdomains, provided the domain ends in a top-level domain of at least two letters. Hyphens and underscores in the local part are also within the allowed character set."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What valid addresses will this reject?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Rare forms such as quoted local parts, IP-address domains like user@[192.168.0.1], and internationalised addresses with non-ASCII characters. Those are legal in the full standard but almost never used in consumer signup flows, and many mail systems reject them anyway."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,41 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Email Validator</h2>
-    <p>Validate email format rule by rule. This free online tool is part of the Validation collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Validate an email address format rule by rule instead of getting a bare yes or no. Seven checks run: not empty, exactly one @, local part between 1 and 64 characters, no leading, trailing, or consecutive dots in the local part, a domain with a dot and a top-level domain of at least two letters, only allowed characters, and total length within 254 characters.</p>
+    <p>The checklist shows exactly which rule failed, which is what you need when debugging a signup form or cleaning an imported list. This is a format check only: it cannot prove the mailbox exists, that the domain accepts mail, or that the address belongs to the person typing it. Quoted local parts, IP-address domains, and internationalised addresses are not accepted here.</p>
+    <h3>Example</h3>
+    <p>Dots and a plus tag in the local part are perfectly valid, so this address passes all seven format checks.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>sara.dev+alerts@example.com</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Valid email format ✓
+✓ Not empty
+✓ Contains exactly one @
+✓ Local part is 1–64 characters
+✓ Local part has no consecutive or leading/trailing dots
+✓ Domain contains a dot and a TLD of 2+ letters
+✓ Only allowed characters
+✓ Total length ≤ 254 characters</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Debug why a signup form rejects a customer's email address</li>
+        <li>Clean obvious typos from an imported mailing list</li>
+        <li>Check plus-addressing and dotted local parts are accepted</li>
+        <li>Teach the practical rules behind email format validation</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type or paste an email address and click Validate. Read the checklist to see which of the seven rules passed or failed, fix the flagged part, and remember a pass confirms format only, not that the mailbox exists.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Does a valid result mean the mailbox exists?</h3>
+    <p>No. This checks format only, entirely in your browser. Proving a mailbox exists requires DNS lookups and ultimately sending a confirmation message with a link or code. Treat a pass here as well-formed, not deliverable, and verify ownership before trusting an address.</p>
+    <h3>Why is my address with consecutive dots rejected?</h3>
+    <p>The local part, before the @, may not start or end with a dot or contain two dots in a row under the standard rules mail systems enforce. Addresses like sara..dev@example.com are almost always typos, so the checklist flags that specific rule.</p>
+    <h3>Are plus tags and subdomains allowed?</h3>
+    <p>Yes. Plus addressing such as name+alerts@example.com passes, as do dotted local parts and multi-level subdomains, provided the domain ends in a top-level domain of at least two letters. Hyphens and underscores in the local part are also within the allowed character set.</p>
+    <h3>What valid addresses will this reject?</h3>
+    <p>Rare forms such as quoted local parts, IP-address domains like user@[192.168.0.1], and internationalised addresses with non-ASCII characters. Those are legal in the full standard but almost never used in consumer signup flows, and many mail systems reject them anyway.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/url-valid/">URL Validator</a> — Validate URL format and break down its components.</li>

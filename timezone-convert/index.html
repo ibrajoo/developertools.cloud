@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/timezone-convert/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why is the offset different in winter and summer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Daylight saving shifts clocks in many regions, so America/New_York is UTC-4 in July but UTC-5 in January, and Europe/London moves between UTC+1 and UTC+0. The tool applies the rule for the exact date you pick instead of assuming one fixed offset."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens with a time that does not exist?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When clocks spring forward, an hour of local times is skipped, and when they fall back, an hour repeats. The converter flags both cases below the result so you can choose a nearby unambiguous time rather than silently booking the wrong moment."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I convert a meeting time to UTC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Set the From timezone to the organizer's zone, enter the date and time, and read the UTC equivalent line in the result. That ISO-style timestamp is the safest form to paste into tickets, calendar invites, and deployment notes for other regions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which timezone names should I use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use IANA names such as America/New_York or Africa/Cairo rather than abbreviations like EST or CST, which are ambiguous and ignore daylight saving. The dropdown lists the zones your browser supports, sorted alphabetically, and defaults sensibly to your local zone."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,39 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Timezone Converter</h2>
-    <p>Convert a date and time between timezones with correct daylight-saving handling. This free online tool is part of the Time, Color &amp; Units collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Pick a date and time, a From timezone, and a To timezone from the full IANA zone list supplied by your browser, and the tool shows the converted time, both UTC offsets, and the UTC equivalent. Daylight-saving rules come from the browser's own timezone data, and times that never occur or occur twice during a clock change are flagged under the result.</p>
+    <p>It is built for scheduling calls, releases, and maintenance windows across regions, where a fixed offset guess breaks twice a year. Because it relies on the browser's Intl timezone database, results match modern systems well, but historical dates far in the past can differ from other databases, so verify archival timestamps separately for long-term record keeping.</p>
+    <h3>Example</h3>
+    <p>In July both cities observe daylight saving, so New York at nine in the morning is two in the afternoon in London.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Date and time: 2026-07-15 09:00
+From timezone: America/New_York
+To timezone: Europe/London</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Converted time: Wed, 15 Jul 2026, 14:00 Europe/London
+From offset: UTC-04:00
+To offset: UTC+01:00
+UTC equivalent: 2026-07-15T13:00:00Z</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Schedule a call between New York and London without offset errors</li>
+        <li>Convert a release time into UTC for a deployment announcement</li>
+        <li>Check what a cron schedule means in another region</li>
+        <li>Plan a maintenance window across three office timezones</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Set the Date and time field, choose From and To timezones, and read the converted time with both offsets and the UTC equivalent. Use current time fills in now, Swap reverses the zones, and Copy converted time puts the result on your clipboard.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Why is the offset different in winter and summer?</h3>
+    <p>Daylight saving shifts clocks in many regions, so America/New_York is UTC-4 in July but UTC-5 in January, and Europe/London moves between UTC+1 and UTC+0. The tool applies the rule for the exact date you pick instead of assuming one fixed offset.</p>
+    <h3>What happens with a time that does not exist?</h3>
+    <p>When clocks spring forward, an hour of local times is skipped, and when they fall back, an hour repeats. The converter flags both cases below the result so you can choose a nearby unambiguous time rather than silently booking the wrong moment.</p>
+    <h3>How do I convert a meeting time to UTC?</h3>
+    <p>Set the From timezone to the organizer's zone, enter the date and time, and read the UTC equivalent line in the result. That ISO-style timestamp is the safest form to paste into tickets, calendar invites, and deployment notes for other regions.</p>
+    <h3>Which timezone names should I use?</h3>
+    <p>Use IANA names such as America/New_York or Africa/Cairo rather than abbreviations like EST or CST, which are ambiguous and ignore daylight saving. The dropdown lists the zones your browser supports, sorted alphabetically, and defaults sensibly to your local zone.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/subnet-calc/">Subnet Calculator</a> — Calculate network, broadcast, and host ranges for an IPv4 subnet — with IPv6 expander and IP-to-binary tools.</li>

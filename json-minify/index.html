@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/json-minify/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does minifying JSON change the data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The document is parsed and reprinted without optional whitespace, so every key, value, and array item survives intact. Strings keep their internal spaces because those are data, not formatting. Any standard JSON parser reads the minified and original versions as exactly the same value."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much smaller will my JSON get?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on how it was formatted. Heavily indented files with short values can shrink by a third or more, while a document dominated by long strings barely changes. The tool shows exact before and after character counts and the percentage saved, so you do not have to guess."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did minification fail with an invalid JSON error?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The minifier parses before it squeezes, so trailing commas, comments, single quotes, or unquoted keys stop it. That is deliberate: it prevents producing a compact but broken file. Fix the syntax first, for example with the JSON Formatter, then minify the valid result."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is minified JSON the same as compressed JSON?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Minification only removes whitespace characters; the text is still plain JSON anyone can read. Compression such as gzip works at the transport or file level and produces binary data. For HTTP APIs, minifying plus gzip together gives the smallest transfer size."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,38 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the JSON Minifier</h2>
-    <p>Minify JSON to a single line, removing whitespace. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>This minifier parses your JSON and prints it back on a single line with all insignificant whitespace removed: no indentation, no line breaks, and no spaces after colons or commas. After minifying it reports the before and after character counts plus the percentage saved, so you can see exactly how much smaller the payload became before copying it.</p>
+    <p>Use it when embedding JSON in an environment variable, a curl command, a database field, or a size-sensitive request body. Because it parses first, invalid JSON is rejected instead of being squeezed blindly. Minification does not shorten keys, drop fields, or compress strings, so savings come only from whitespace and are modest on already-compact input.</p>
+    <h3>Example</h3>
+    <p>The status line reports this example shrinking from 69 to 55 characters, a saving of about 20 percent.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>{
+  "service": "api",
+  "retries": 3,
+  "tags": ["auth", "billing"]
+}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>{"service":"api","retries":3,"tags":["auth","billing"]}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Fit a JSON config into a single environment variable line</li>
+        <li>Shrink a request body before sending it to an API</li>
+        <li>Paste compact JSON into a curl command or shell script</li>
+        <li>Check how much whitespace a pretty-printed file contains</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste pretty-printed JSON into the Input box and click Minify JSON. Check the status line for the character counts and percentage saved, then click Copy output to copy the single-line result wherever you need it.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Does minifying JSON change the data?</h3>
+    <p>No. The document is parsed and reprinted without optional whitespace, so every key, value, and array item survives intact. Strings keep their internal spaces because those are data, not formatting. Any standard JSON parser reads the minified and original versions as exactly the same value.</p>
+    <h3>How much smaller will my JSON get?</h3>
+    <p>It depends on how it was formatted. Heavily indented files with short values can shrink by a third or more, while a document dominated by long strings barely changes. The tool shows exact before and after character counts and the percentage saved, so you do not have to guess.</p>
+    <h3>Why did minification fail with an invalid JSON error?</h3>
+    <p>The minifier parses before it squeezes, so trailing commas, comments, single quotes, or unquoted keys stop it. That is deliberate: it prevents producing a compact but broken file. Fix the syntax first, for example with the JSON Formatter, then minify the valid result.</p>
+    <h3>Is minified JSON the same as compressed JSON?</h3>
+    <p>No. Minification only removes whitespace characters; the text is still plain JSON anyone can read. Compression such as gzip works at the transport or file level and produces binary data. For HTTP APIs, minifying plus gzip together gives the smallest transfer size.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/json-yaml/">JSON to YAML</a> — Convert JSON to YAML.</li>

@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/toml-json/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How are TOML dates represented in JSON?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "JSON has no date type, so datetimes become ISO-8601 strings such as 2026-01-02T03:04:05.000Z. Untick the ISO option to get a plainer year-month-day and time string without the timezone marker instead."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did inf or nan cause an error?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "TOML allows infinity and not-a-number floats, but JSON cannot represent either value. Replace them with a large number, a string, or remove the key before converting, depending on what your application expects."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens with duplicate keys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Duplicate keys are invalid TOML, so the parser rejects the document and reports where. Rename or remove one of the duplicates; the tool will not guess which value you intended to keep."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do arrays of tables convert correctly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Repeated bracketed table headers become an array of objects under that key, preserving order, which is the natural JSON equivalent for lists of servers, products, or similar records. Converting back with a JSON to TOML tool should reproduce an equivalent document for comparison."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,53 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the TOML to JSON</h2>
-    <p>Convert TOML (v1.0) to JSON — tables, arrays, and dates. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Parse a TOML document and get clean, indented JSON back. Tables become nested objects, arrays of tables become arrays of objects, and TOML dates are output as ISO-8601 strings by default. Indentation can be two spaces, four spaces, or a tab, and invalid TOML is rejected with the parser line information. Inline tables, dotted keys, and multiline strings are all resolved into ordinary nested JSON structures for you.</p>
+    <p>It helps when a config file needs to feed JSON-based tooling, when comparing settings across environments, or when checking what a TOML parser actually sees. JSON cannot represent infinity or NaN, so those TOML values are reported as errors. Duplicate keys are invalid TOML and are refused rather than merged. That makes diffing two environments easier, since JSON tools can compare the converted documents key by key.</p>
+    <h3>Example</h3>
+    <p>The owner table becomes a nested object and the TOML datetime becomes an ISO-8601 string with milliseconds in JSON.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>title = "Example"
+ports = [8000, 8001]
+debug = true
+created = 2026-01-02T03:04:05Z
+
+[owner]
+name = "Ada"
+age = 36</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>{
+  "title": "Example",
+  "ports": [
+    8000,
+    8001
+  ],
+  "debug": true,
+  "created": "2026-01-02T03:04:05.000Z",
+  "owner": {
+    "name": "Ada",
+    "age": 36
+  }
+}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Feed TOML configuration into JSON based build tooling directly</li>
+        <li>Compare environment settings as structured JSON data side by side</li>
+        <li>Check how a parser interprets tables, arrays, and dates</li>
+        <li>Migrate project settings away from TOML format without retyping</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the TOML, choose two-space, four-space, or tab indentation, and decide whether dates use full ISO-8601 strings. Click Convert to JSON, then copy the result or download it as a .json file for your other tools.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How are TOML dates represented in JSON?</h3>
+    <p>JSON has no date type, so datetimes become ISO-8601 strings such as 2026-01-02T03:04:05.000Z. Untick the ISO option to get a plainer year-month-day and time string without the timezone marker instead.</p>
+    <h3>Why did inf or nan cause an error?</h3>
+    <p>TOML allows infinity and not-a-number floats, but JSON cannot represent either value. Replace them with a large number, a string, or remove the key before converting, depending on what your application expects.</p>
+    <h3>What happens with duplicate keys?</h3>
+    <p>Duplicate keys are invalid TOML, so the parser rejects the document and reports where. Rename or remove one of the duplicates; the tool will not guess which value you intended to keep.</p>
+    <h3>Do arrays of tables convert correctly?</h3>
+    <p>Yes. Repeated bracketed table headers become an array of objects under that key, preserving order, which is the natural JSON equivalent for lists of servers, products, or similar records. Converting back with a JSON to TOML tool should reproduce an equivalent document for comparison.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/api-response-format/">API Response Formatter</a> — Format a raw HTTP response — status, headers, and pretty-printed JSON body.</li>

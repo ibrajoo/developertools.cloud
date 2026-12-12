@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/slug-generator/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Hyphens or underscores for SEO?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hyphens are the usual choice for public URLs because search engines treat them as word separators. Underscores suit file names, anchors, or systems that require them. The separator dropdown switches between the two instantly."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are accented and special letters handled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Accents are removed so café becomes cafe, and letters like ß, æ, ø, and œ are transliterated to ss, ae, o, and oe. Scripts without Latin equivalents are dropped entirely rather than guessed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does max length do exactly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The slug is cut at your limit, between 10 and 200 characters, and any trailing separator is removed. The cut can land mid-word, so shorten the title first if a clean ending matters."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I keep capital letters in a slug?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, untick Lowercase to preserve the title casing. Most public URLs use lowercase to avoid duplicate-address confusion, but case-sensitive routes or file systems may want the original form. Changing a published slug later needs a redirect, so choose wording you can keep long term."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Slug Generator</h2>
-    <p>Turn any title into a clean URL-friendly slug. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Turn a title into a clean URL slug: accents are stripped, special letters such as ß and æ are transliterated, and every run of non-alphanumeric characters becomes one separator. Choose hyphen or underscore separators, lowercase or preserve case, and cap the length between 10 and 200 characters, with the final character count shown. Repeated spaces and punctuation collapse into single separators, so slugs never contain doubled hyphens or trailing marks.</p>
+    <p>It is for blog posts, product pages, documentation routes, and file names that need predictable, shareable URLs. Characters outside the Latin alphabet, such as Arabic or Chinese, have no transliteration here and are removed, so such titles need a manually written slug. Truncation can cut mid-word at your chosen limit. Stable, readable slugs also help users guess and trust a link before they click on it.</p>
+    <h3>Example</h3>
+    <p>The accent on café is stripped, the ampersand and exclamation mark vanish, and words are joined with single hyphens in lowercase.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>10 Tips for Better Café Menus &amp; Pricing!</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>10-tips-for-better-cafe-menus-pricing</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Create blog post and article URL slugs directly from titles</li>
+        <li>Generate product page paths for an online store catalog</li>
+        <li>Make documentation routes and anchor names predictable for readers</li>
+        <li>Produce clean file names from messy document titles automatically</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type or paste the title, choose hyphen or underscore separators, set a maximum length, and decide on lowercase. Click Generate slug, check the character count under the result, then copy the slug into your CMS or code.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Hyphens or underscores for SEO?</h3>
+    <p>Hyphens are the usual choice for public URLs because search engines treat them as word separators. Underscores suit file names, anchors, or systems that require them. The separator dropdown switches between the two instantly.</p>
+    <h3>How are accented and special letters handled?</h3>
+    <p>Accents are removed so café becomes cafe, and letters like ß, æ, ø, and œ are transliterated to ss, ae, o, and oe. Scripts without Latin equivalents are dropped entirely rather than guessed.</p>
+    <h3>What does max length do exactly?</h3>
+    <p>The slug is cut at your limit, between 10 and 200 characters, and any trailing separator is removed. The cut can land mid-word, so shorten the title first if a clean ending matters.</p>
+    <h3>Can I keep capital letters in a slug?</h3>
+    <p>Yes, untick Lowercase to preserve the title casing. Most public URLs use lowercase to avoid duplicate-address confusion, but case-sensitive routes or file systems may want the original form. Changing a published slug later needs a redirect, so choose wording you can keep long term.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/curl-converter/">cURL Converter</a> — Convert a curl command to JavaScript fetch and Python requests.</li>

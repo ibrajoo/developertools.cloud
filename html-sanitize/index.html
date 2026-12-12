@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/html-sanitize/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does the strict profile keep?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only basic formatting tags: bold, italic, emphasis, strong, paragraphs, lists, line breaks, code, blockquotes, and headings, with href and title as the only attributes. Images, tables, and layout markup are removed even if Allow images is ticked. That makes strict mode predictable for comments and bios."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I remove every tag and keep just the text?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Choose the Text only profile and all elements are stripped, leaving the text content. That suits search indexing, excerpts, and plain-text email versions of rich content without writing your own tag stripper."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is browser-side sanitizing enough for my website?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Anything cleaned only in the visitor's browser can be bypassed by sending requests directly to your server. Sanitize again server-side before storage or rendering; use this tool to preview behaviour and choose a profile."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to javascript: links and onerror attributes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "DOMPurify removes dangerous URL schemes and all event-handler attributes such as onclick and onerror, along with script, iframe, and similar active content. Safe https links and ordinary images remain under the default profile."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the HTML Sanitizer</h2>
-    <p>Remove scripts and unsafe attributes from HTML. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste untrusted HTML and this sanitizer strips scripts, event-handler attributes, and other dangerous markup using DOMPurify, showing both the cleaned HTML and a rendered preview. Three profiles are available: the default DOMPurify allowlist, a strict profile keeping only basic text formatting, and text-only, which removes every tag. Toggles additionally control whether links and images survive. The preview renders only the cleaned result, so you can see exactly what survives before copying it anywhere.</p>
+    <p>It is the right tool for checking what a comment, bio, or CMS field will look like after cleaning, or for defusing markup copied from an untrusted source. Important limit: this runs client-side as a helper and is not a substitute for sanitizing on your server before storing or serving user content to others. Always verify the cleaned output first.</p>
+    <h3>Example</h3>
+    <p>The script element disappears entirely and both event-handler attributes are stripped, while the safe paragraph, link, and image markup remains intact.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>&lt;p&gt;Hello &lt;a href="https://example.com" onclick="steal()"&gt;world&lt;/a&gt;&lt;/p&gt;&lt;script&gt;alert(1)&lt;/script&gt;&lt;img src="x" onerror="alert(2)"&gt;</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>&lt;p&gt;Hello &lt;a href="https://example.com"&gt;world&lt;/a&gt;&lt;/p&gt;&lt;img src="x"&gt;</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Preview how a user comment survives sanitization before shipping</li>
+        <li>Clean HTML copied from an untrusted source before reuse</li>
+        <li>Strip all tags from rich text to get plain text</li>
+        <li>Test whether links and images survive your strict profile</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the HTML, choose Default, Strict, or Text only profile, set the Allow links and Allow images toggles, and click Sanitize HTML. Compare the cleaned markup with the preview before copying it.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What does the strict profile keep?</h3>
+    <p>Only basic formatting tags: bold, italic, emphasis, strong, paragraphs, lists, line breaks, code, blockquotes, and headings, with href and title as the only attributes. Images, tables, and layout markup are removed even if Allow images is ticked. That makes strict mode predictable for comments and bios.</p>
+    <h3>Can I remove every tag and keep just the text?</h3>
+    <p>Yes. Choose the Text only profile and all elements are stripped, leaving the text content. That suits search indexing, excerpts, and plain-text email versions of rich content without writing your own tag stripper.</p>
+    <h3>Is browser-side sanitizing enough for my website?</h3>
+    <p>No. Anything cleaned only in the visitor's browser can be bypassed by sending requests directly to your server. Sanitize again server-side before storage or rendering; use this tool to preview behaviour and choose a profile.</p>
+    <h3>What happens to javascript: links and onerror attributes?</h3>
+    <p>DOMPurify removes dangerous URL schemes and all event-handler attributes such as onclick and onerror, along with script, iframe, and similar active content. Safe https links and ordinary images remain under the default profile.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/graphql-format/">GraphQL Formatter</a> — Format GraphQL queries and schemas — lightweight built-in formatter, not Prettier.</li>

@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/aes-demo/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I use this to protect real secrets?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is an educational demo only, with the key displayed on screen and lost when you leave the page. Use a vetted password manager, library, or platform key service for anything that genuinely needs protection."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the ciphertext change every time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each encryption uses a fresh random IV, and a new session key is generated when the page loads or you request one. Same plaintext plus different IV gives different ciphertext, which is exactly how AES-GCM should behave."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do I need to decrypt later?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "All three pieces: the 64-character hex key, the 24-character hex IV, and the base64 ciphertext. If any one is wrong or altered, decryption fails outright instead of returning garbled text, thanks to the authentication tag."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why no password, ECB, or CBC options?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The demo deliberately uses random keys only, with no password-based derivation, and omits ECB and CBC because GCM is the modern authenticated choice. Password encryption needs proper key derivation and storage design beyond a demo. Real systems also need secure key storage and rotation, which this single-page demo intentionally omits."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,36 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the AES Encryption Demo</h2>
-    <p>Educational AES-GCM encryption demo — encrypt and decrypt in your browser, keys never stored. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>An educational demo of AES-GCM encryption running entirely in your browser. A fresh random 256-bit session key is generated for you, each encryption uses a new random 96-bit IV, and you get the ciphertext in base64 and hex. Paste key, IV, and ciphertext into the decrypt section to recover the original text. Generating a new key or clearing it demonstrates how completely access depends on holding that one secret value.</p>
+    <p>It exists so you can see how authenticated encryption fits together: key, IV, ciphertext, and the built-in authentication tag that makes tampering detectable. It is not production encryption and must not protect real secrets. The key is never stored, is lost when you leave, and anyone who sees it can decrypt. Watching decryption fail after changing one character shows why authenticated encryption is preferred over older modes.</p>
+    <h3>Example</h3>
+    <p>Random keys and IVs mean the ciphertext changes on every run, while decrypting with the matching key and IV always restores the plaintext.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Plaintext: Meet at noon</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>IV (hex, 96-bit, random per encryption): 24 hexadecimal characters, different every time
+Ciphertext (Base64): a short base64 string, different every time
+Decrypting with the session key and that IV returns: Meet at noon</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Learn how AES-GCM keys, IVs, and tags fit together</li>
+        <li>Demonstrate authenticated encryption in a classroom or conference talk</li>
+        <li>Check ciphertext sizes for short messages interactively and safely</li>
+        <li>Understand why IV reuse with one key is dangerous</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Note the session key shown at the top, type your plaintext, and click Encrypt to see the random IV and ciphertext. The decrypt fields fill in automatically, so click Decrypt to watch the original text come back.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Can I use this to protect real secrets?</h3>
+    <p>No. It is an educational demo only, with the key displayed on screen and lost when you leave the page. Use a vetted password manager, library, or platform key service for anything that genuinely needs protection.</p>
+    <h3>Why does the ciphertext change every time?</h3>
+    <p>Each encryption uses a fresh random IV, and a new session key is generated when the page loads or you request one. Same plaintext plus different IV gives different ciphertext, which is exactly how AES-GCM should behave.</p>
+    <h3>What do I need to decrypt later?</h3>
+    <p>All three pieces: the 64-character hex key, the 24-character hex IV, and the base64 ciphertext. If any one is wrong or altered, decryption fails outright instead of returning garbled text, thanks to the authentication tag.</p>
+    <h3>Why no password, ECB, or CBC options?</h3>
+    <p>The demo deliberately uses random keys only, with no password-based derivation, and omits ECB and CBC because GCM is the modern authenticated choice. Password encryption needs proper key derivation and storage design beyond a demo. Real systems also need secure key storage and rotation, which this single-page demo intentionally omits.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/html-entities/">HTML Entity Encoder / Decoder</a> — Encode text to named or numeric HTML entities and decode entities back to text.</li>

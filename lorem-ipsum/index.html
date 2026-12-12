@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/lorem-ipsum/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Paragraphs, sentences, or words: which should I pick?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Paragraphs suit page layouts, sentences fit cards and excerpts, and words are best for headings, labels, and button text. Count goes up to fifty units, and sentences per paragraph can be set from one to twenty."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I get HTML-ready placeholder text?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Tick the wrap option and each paragraph is enclosed in HTML paragraph tags, ready to paste into a template or CMS field. Leave it unticked for plain text in design tools and documents."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the generated text real Latin?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It uses the traditional lorem ipsum vocabulary assembled into random sentences, which is exactly why it works as neutral filler. Do not use it anywhere readers might mistake it for meaningful content."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the text change every time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Words are picked randomly on each generation, using a secure random source. That gives varied sentence lengths for realistic layout testing; copy the result if you need one fixed block. Realistic lengths matter more than realistic words when judging whether a design survives actual content."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Lorem Ipsum</h2>
-    <p>Generate placeholder text by paragraphs, sentences, or words. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Generate placeholder text as paragraphs, sentences, or individual words, up to fifty units at a time. Paragraphs can hold one to twenty sentences each, the classic Lorem ipsum dolor sit amet opening can start the text, and paragraphs can optionally be wrapped in HTML paragraph tags ready to paste into a page template. Sentence lengths vary naturally, which reveals awkward wrapping and orphan lines earlier than repeated identical text would.</p>
+    <p>Designers and developers use it to judge layout, typography, and spacing before real copy exists. The vocabulary is the traditional Latin word list and sentences are assembled randomly, so the text reads as filler rather than meaningful Latin. Generate fresh text each time instead of reusing one block everywhere. Replace placeholder text before launch, since search engines and readers both penalize leftover filler content.</p>
+    <h3>Example</h3>
+    <p>With the classic opening enabled, the first sentence is the familiar placeholder line before randomly assembled Latin words follow. Exact wording varies per generation.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Paragraphs: 1, Sentences per paragraph: 2, Classic opening: on</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Fill a landing page layout before real copy arrives</li>
+        <li>Test typography, line height, and column widths quickly</li>
+        <li>Populate CMS templates and design mockups with filler</li>
+        <li>Check how cards and lists handle longer text blocks</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Choose paragraphs, sentences, or words, set the count and sentences per paragraph, and toggle the classic opening and HTML wrapping. Click Generate, then copy the placeholder text into your layout, template, or design tool.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Paragraphs, sentences, or words: which should I pick?</h3>
+    <p>Paragraphs suit page layouts, sentences fit cards and excerpts, and words are best for headings, labels, and button text. Count goes up to fifty units, and sentences per paragraph can be set from one to twenty.</p>
+    <h3>Can I get HTML-ready placeholder text?</h3>
+    <p>Yes. Tick the wrap option and each paragraph is enclosed in HTML paragraph tags, ready to paste into a template or CMS field. Leave it unticked for plain text in design tools and documents.</p>
+    <h3>Is the generated text real Latin?</h3>
+    <p>No. It uses the traditional lorem ipsum vocabulary assembled into random sentences, which is exactly why it works as neutral filler. Do not use it anywhere readers might mistake it for meaningful content.</p>
+    <h3>Why does the text change every time?</h3>
+    <p>Words are picked randomly on each generation, using a secure random source. That gives varied sentence lengths for realistic layout testing; copy the result if you need one fixed block. Realistic lengths matter more than realistic words when judging whether a design survives actual content.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/barcode-generator/">Barcode Generator</a> — Generate scannable Code 128, EAN-13, UPC-A, and Code 39 barcodes.</li>

@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/api-response-format/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I paste only a JSON body?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. If no status line or headers are found, the input is treated as a bare JSON body and simply pretty-printed. The result notes that no headers were present so you know what was assumed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if the body is not JSON?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is shown as-is with a note explaining why, based on the Content-Type header or a failed JSON parse. HTML error pages and plain text responses stay readable instead of being mangled."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it decode gzip or chunked bodies?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Chunked transfer-encoding frames and gzip-compressed bodies are not decoded, so paste the already-decoded response text from your client or proxy. Headers are still parsed and displayed normally. Paste decoded text instead whenever your client offers that option."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why the Content-Length warning?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When the header promises a different byte count than the pasted body contains, the tool warns you. That usually means the copy was truncated, which matters before trusting an incomplete JSON payload. Saving the raw response before formatting preserves evidence if the formatted view raises new questions."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,49 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the API Response Formatter</h2>
-    <p>Format a raw HTTP response — status, headers, and pretty-printed JSON body. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste a raw HTTP response and see it organized: the status line with its reason, a table of headers, and the body pretty-printed when it is JSON. You can also paste a bare JSON body on its own. Copy buttons grab just the formatted body or the full reconstructed response with headers included. Header names and values are listed in order, which makes caching, content type, and request identifiers easy to spot.</p>
+    <p>It is made for reading curl -i output, proxy captures, and webhook logs without squinting at one-line JSON. Non-JSON bodies are shown as-is with a note, chunked transfer encoding and gzip bodies are not decoded, and a Content-Length mismatch or missing blank line produces a warning rather than silent guesswork. Copying the full reconstructed response is useful when a teammate needs the headers as well as the body.</p>
+    <h3>Example</h3>
+    <p>The status and headers are separated from the body, and the compact JSON is expanded with two-space indentation for easy reading.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+X-Request-Id: abc-123
+
+{"id":1,"name":"Ada","tags":["admin","dev"]}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Status: 200 OK
+Content-Type: application/json; charset=utf-8
+X-Request-Id: abc-123
+
+{
+  "id": 1,
+  "name": "Ada",
+  "tags": [
+    "admin",
+    "dev"
+  ]
+}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Read curl verbose output without squinting at compact JSON bodies</li>
+        <li>Inspect webhook deliveries together with their response headers carefully</li>
+        <li>Debug an API error body alongside its HTTP status code</li>
+        <li>Share a readable response excerpt in a detailed bug report</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the full response including status line, headers, blank line, and body, or just a JSON body, then pick an indent size. Click Format response, review the status and header table, and copy the body or everything.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Can I paste only a JSON body?</h3>
+    <p>Yes. If no status line or headers are found, the input is treated as a bare JSON body and simply pretty-printed. The result notes that no headers were present so you know what was assumed.</p>
+    <h3>What if the body is not JSON?</h3>
+    <p>It is shown as-is with a note explaining why, based on the Content-Type header or a failed JSON parse. HTML error pages and plain text responses stay readable instead of being mangled.</p>
+    <h3>Does it decode gzip or chunked bodies?</h3>
+    <p>No. Chunked transfer-encoding frames and gzip-compressed bodies are not decoded, so paste the already-decoded response text from your client or proxy. Headers are still parsed and displayed normally. Paste decoded text instead whenever your client offers that option.</p>
+    <h3>Why the Content-Length warning?</h3>
+    <p>When the header promises a different byte count than the pasted body contains, the tool warns you. That usually means the copy was truncated, which matters before trusting an incomplete JSON payload. Saving the raw response before formatting preserves evidence if the formatted view raises new questions.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/json-diff/">JSON Diff</a> — Compare two JSON documents and get an RFC 6902 JSON Patch — hand-rolled structural diff.</li>

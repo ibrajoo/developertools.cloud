@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/random-number/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How random are these numbers really?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They use crypto.getRandomValues, the same secure source browsers provide for cryptographic work, not the predictable Math.random. That makes the generator suitable for draws and sampling where fairness matters to participants."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I guarantee no duplicates?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes for whole numbers: tick No duplicates and every value is distinct, provided the range holds at least as many integers as your count. Decimal mode cannot promise uniqueness and ignores that option."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are the minimum and maximum included?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Whole numbers can equal both the minimum and the maximum. Decimals are at least the minimum and strictly below the maximum, then rounded to your chosen decimal places, which is the standard convention."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many numbers can I generate at once?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Up to 1,000 per generation, with decimal places from zero to ten. Sort results orders them ascending, which helps when reading draws or comparing generated test data. For audited draws, generating numbers live in front of participants removes most fairness questions immediately."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,35 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Random Number</h2>
-    <p>Generate secure random integers or decimals in any range. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Generate up to 1,000 random whole numbers or decimals between any minimum and maximum you set. Decimals can carry up to ten places, results can be sorted, and whole numbers can be made unique so no value repeats, which is perfect for draws and sampling. Copy all grabs the full list at once. Negative ranges and decimal bounds work too, so the generator fits simulations as well as simple draws.</p>
+    <p>Numbers come from crypto.getRandomValues, the browser secure random source, rather than Math.random, so results are suitable for raffles, test data, and shuffling picks. Decimal results are at least the minimum and below the maximum. Unique mode applies to integers only, and the range must contain enough distinct values. Recording the settings used for a public draw helps participants verify that the process was fair.</p>
+    <h3>Example</h3>
+    <p>Six unique sorted integers inside the range illustrate the format; randomness means your own draw will almost certainly show different values.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Minimum: 1, Maximum: 49, Count: 6, Type: Whole numbers, No duplicates: on, Sort results: on</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Example result shape: 4, 11, 18, 27, 35, 44
+Your six numbers will differ every time you generate.</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Draw raffle or giveaway winners without any repeated numbers</li>
+        <li>Pick lottery style numbers or classroom volunteers fairly and quickly</li>
+        <li>Generate realistic test data within a chosen numeric range</li>
+        <li>Sample items for quality checks and audits completely randomly</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Set the minimum, maximum, and count, choose whole numbers or decimals with a decimal-place count, and toggle no-duplicates and sorting. Click Generate, check the summary line, then copy all results for your draw, test, or spreadsheet.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How random are these numbers really?</h3>
+    <p>They use crypto.getRandomValues, the same secure source browsers provide for cryptographic work, not the predictable Math.random. That makes the generator suitable for draws and sampling where fairness matters to participants.</p>
+    <h3>Can I guarantee no duplicates?</h3>
+    <p>Yes for whole numbers: tick No duplicates and every value is distinct, provided the range holds at least as many integers as your count. Decimal mode cannot promise uniqueness and ignores that option.</p>
+    <h3>Are the minimum and maximum included?</h3>
+    <p>Whole numbers can equal both the minimum and the maximum. Decimals are at least the minimum and strictly below the maximum, then rounded to your chosen decimal places, which is the standard convention.</p>
+    <h3>How many numbers can I generate at once?</h3>
+    <p>Up to 1,000 per generation, with decimal places from zero to ten. Sort results orders them ascending, which helps when reading draws or comparing generated test data. For audited draws, generating numbers live in front of participants removes most fairness questions immediately.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/ssh-keygen/">SSH Key Generator</a> — Generate Ed25519, RSA, and ECDSA SSH key pairs locally with WebCrypto — public key, PEM private key, and fingerprint.</li>

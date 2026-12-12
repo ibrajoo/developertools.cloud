@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/gitignore/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Where should the generated .gitignore file go?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Save it in the root of your Git repository, next to the files it should cover, and commit it so every contributor shares the same rules. Rules also apply to subdirectories, while a nested .gitignore can add narrower patterns for one folder."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will this remove files I already committed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Ignore rules only stop untracked files from being added; anything already in the repository stays tracked. Remove it from the index with git rm --cached, commit that change, and the pattern will then keep the local copy out of future commits."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I select several templates at once?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Tick every language, framework, operating system, and editor that applies, then generate once. The blocks are joined in template order with a heading comment each, which makes later edits easy to locate and keeps duplicate rules visible."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are these the full official GitHub templates?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They are condensed templates based on the official github/gitignore repository, which is released under CC0-1.0. They cover the common cases but omit some long-tail entries, so compare against upstream if your toolchain produces unusual build artifacts."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,52 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the gitignore Generator</h2>
-    <p>Generate a .gitignore file from official GitHub templates. This free online tool is part of the Generators collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Tick the stacks and editors you use and this generator combines matching ignore rules into one ready-to-save .gitignore file. Fifteen built-in templates cover Node, Python, Java, Go, React, Vue, PHP, Ruby, C/C++, Rust, macOS, Windows, VS Code, JetBrains, and a general set, with Node and General preselected. You can copy the result or download it directly.</p>
+    <p>It is a quick starting point for a new repository, especially mixed projects where a frontend, an API, and editor files all need ignoring. The templates are shortened versions based on GitHub's official collection, not the complete upstream files, so review them and add project-specific paths such as local uploads, certificates, or generated reports before committing.</p>
+    <h3>Example</h3>
+    <p>Choosing Python, VS Code, and macOS stacks those three rule blocks in order, covering caches, editor settings, and Finder metadata in one file.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Selected templates: Python, VS Code, macOS</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code># Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+dist/
+*.egg-info/
+
+# VS Code
+.vscode/*
+!.vscode/extensions.json
+.history/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Start a Python repository without committing virtual environments or caches</li>
+        <li>Combine frontend and editor rules for a React project</li>
+        <li>Keep macOS and Windows metadata out of a shared repository</li>
+        <li>Add a sensible ignore file before the first commit</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Tick each template that matches your stack, operating system, and editor, then click Generate file. Copy the output into a root-level .gitignore or use Download .gitignore, and review the combined rules before committing.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Where should the generated .gitignore file go?</h3>
+    <p>Save it in the root of your Git repository, next to the files it should cover, and commit it so every contributor shares the same rules. Rules also apply to subdirectories, while a nested .gitignore can add narrower patterns for one folder.</p>
+    <h3>Will this remove files I already committed?</h3>
+    <p>No. Ignore rules only stop untracked files from being added; anything already in the repository stays tracked. Remove it from the index with git rm --cached, commit that change, and the pattern will then keep the local copy out of future commits.</p>
+    <h3>Can I select several templates at once?</h3>
+    <p>Yes. Tick every language, framework, operating system, and editor that applies, then generate once. The blocks are joined in template order with a heading comment each, which makes later edits easy to locate and keeps duplicate rules visible.</p>
+    <h3>Are these the full official GitHub templates?</h3>
+    <p>They are condensed templates based on the official github/gitignore repository, which is released under CC0-1.0. They cover the common cases but omit some long-tail entries, so compare against upstream if your toolchain produces unusual build artifacts.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/flexbox/">Flexbox Generator</a> — Build a flexbox layout visually and copy the generated CSS.</li>

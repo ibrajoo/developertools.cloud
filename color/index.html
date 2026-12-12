@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/color/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I type an RGB or HSL value to convert it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not directly. Input accepts HEX, CSS colour names, or the visual picker, and outputs HEX, RGB, and HSL. If you start from RGB, convert each channel to hex first, or nudge the picker until the displayed RGB matches your target values."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it support transparency or alpha?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Colours here are opaque, with no alpha channel in input or output. For translucent overlays, take the RGB values from this tool and write rgba() or hsla() yourself, adding the alpha your design needs between 0 and 1."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why use HSL instead of HEX in CSS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "HSL separates hue from saturation and lightness, so creating a hover state or a tint is one number change instead of a new colour pick. HEX remains compact and universal for exact brand values. Many teams define palette colours in HSL and export HEX for handoff."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are three-digit HEX codes and colour names accepted?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. A shorthand like #0f8 expands by doubling each digit, the leading hash is optional, and any standard CSS colour name works, from red to rebeccapurple. Invalid input shows an error rather than silently keeping the previous colour."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,36 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Color Converter</h2>
-    <p>Convert colors between HEX, CSS color names, RGB, and HSL. This free online tool is part of the Time, Color &amp; Units collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Convert a colour between HEX, RGB, and HSL. Type a HEX value with or without the hash, in three- or six-digit form, or type any of the 148 standard CSS colour names such as rebeccapurple or tomato. A colour picker and a large swatch stay in sync, and buttons copy the RGB value, the HSL value, or a ready-to-paste CSS color declaration.</p>
+    <p>Designers and developers use it to move a brand colour from a design tool into CSS, or to get an HSL version they can lighten and darken by adjusting one number. Input is HEX, names, or the picker only; there is no field for typing RGB or HSL values, and alpha transparency is not supported, so rgba colours need handling elsewhere.</p>
+    <h3>Example</h3>
+    <p>This deep teal-green converts to RGB channel values and an HSL hue of 165 degrees at 27 percent lightness.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>#0e7a5f</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>HEX: #0e7a5f
+RGB: rgb(14, 122, 95)
+HSL: hsl(165, 79%, 27%)</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Turn a brand HEX colour into RGB for a design document</li>
+        <li>Get an HSL version to create lighter and darker shades</li>
+        <li>Look up the HEX value of a CSS colour name</li>
+        <li>Copy a ready-made CSS color declaration for a stylesheet</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type a HEX value or CSS colour name, or drag the colour picker, and watch the swatch plus HEX, RGB, and HSL values update. Use Copy RGB, Copy HSL, or Copy CSS to grab the format your stylesheet needs.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Can I type an RGB or HSL value to convert it?</h3>
+    <p>Not directly. Input accepts HEX, CSS colour names, or the visual picker, and outputs HEX, RGB, and HSL. If you start from RGB, convert each channel to hex first, or nudge the picker until the displayed RGB matches your target values.</p>
+    <h3>Does it support transparency or alpha?</h3>
+    <p>No. Colours here are opaque, with no alpha channel in input or output. For translucent overlays, take the RGB values from this tool and write rgba() or hsla() yourself, adding the alpha your design needs between 0 and 1.</p>
+    <h3>Why use HSL instead of HEX in CSS?</h3>
+    <p>HSL separates hue from saturation and lightness, so creating a hover state or a tint is one number change instead of a new colour pick. HEX remains compact and universal for exact brand values. Many teams define palette colours in HSL and export HEX for handoff.</p>
+    <h3>Are three-digit HEX codes and colour names accepted?</h3>
+    <p>Yes. A shorthand like #0f8 expands by doubling each digit, the leading hash is optional, and any standard CSS colour name works, from red to rebeccapurple. Invalid input shows an error rather than silently keeping the previous colour.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/unit/">Unit Converter</a> — Convert length, weight, temperature, area, speed, and data units.</li>

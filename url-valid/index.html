@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/url-valid/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does this URL validator check whether a website is online?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It parses the text locally and confirms the scheme and host look valid. It never requests the page, so a parked domain, a 404 response, or a dead server can still pass. Use a browser or an HTTP client when reachability matters."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my ftp or mailto link marked invalid?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "This tool deliberately accepts only http and https addresses with a hostname, because it is aimed at web links and API endpoints. A correctly written ftp or mailto URI will fail here even though other software may accept it without complaint."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the origin shown in the results?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The origin combines the scheme, host, and port when a non-default port is present, for example https://shop.example.com:8080. Browsers use that combination for same-origin security decisions, so it is handy when configuring CORS or cookie settings."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are query parameter values decoded for me?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, the parameter table shows values after percent-decoding, so a value sent as hello%20world appears as hello world. The full query row still shows the original encoded string, letting you compare both forms before using the link elsewhere."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,42 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the URL Validator</h2>
-    <p>Validate URL format and break down its components. This free online tool is part of the Validation collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste a web address and this validator checks that it parses as an http or https URL with a non-empty host, then breaks it into protocol, host, port, path, query, fragment, and origin. When a query string is present, each parameter is also listed separately with its decoded value, so tracking tags and filters are easy to inspect.</p>
+    <p>It suits debugging redirect targets, webhook endpoints, and links copied from logs before you ship them. It only checks format in your browser: it does not visit the address, follow redirects, verify DNS, or confirm the page exists. Other schemes such as ftp or mailto are rejected even when they are otherwise well formed. Check credentials carefully too.</p>
+    <h3>Example</h3>
+    <p>The example separates the custom port, path, two query parameters, and fragment so each part of the address can be checked independently.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>https://shop.example.com:8080/products/shoes?color=red&amp;size=42#reviews</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Valid URL
+Protocol: https:
+Host: shop.example.com
+Port: 8080
+Path: /products/shoes
+Query: ?color=red&amp;size=42
+Fragment: #reviews
+Origin: https://shop.example.com:8080
+Query parameters: color = red, size = 42</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Check a redirect URL before adding it to production configuration</li>
+        <li>Inspect query parameters hidden inside a long marketing link</li>
+        <li>Confirm whether a copied endpoint includes a custom port</li>
+        <li>Spot a missing scheme in a link from a spreadsheet</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the full address into the URL field and click Validate &amp; parse. Read the component table first, then check the separate query-parameter table underneath when the link contains a question mark.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Does this URL validator check whether a website is online?</h3>
+    <p>No. It parses the text locally and confirms the scheme and host look valid. It never requests the page, so a parked domain, a 404 response, or a dead server can still pass. Use a browser or an HTTP client when reachability matters.</p>
+    <h3>Why is my ftp or mailto link marked invalid?</h3>
+    <p>This tool deliberately accepts only http and https addresses with a hostname, because it is aimed at web links and API endpoints. A correctly written ftp or mailto URI will fail here even though other software may accept it without complaint.</p>
+    <h3>What is the origin shown in the results?</h3>
+    <p>The origin combines the scheme, host, and port when a non-default port is present, for example https://shop.example.com:8080. Browsers use that combination for same-origin security decisions, so it is handy when configuring CORS or cookie settings.</p>
+    <h3>Are query parameter values decoded for me?</h3>
+    <p>Yes, the parameter table shows values after percent-decoding, so a value sent as hello%20world appears as hello world. The full query row still shows the original encoded string, letting you compare both forms before using the link elsewhere.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/cc-valid/">Credit Card Validator</a> — Check a card number with the Luhn algorithm and detect Visa, Mastercard, Amex, and Discover.</li>

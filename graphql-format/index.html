@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/graphql-format/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is this formatter the same as Prettier for GraphQL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is a lightweight built-in formatter covering queries, mutations, subscriptions, fragments, and simple schema definitions. It does not apply Prettier's full formatting rules, so use Prettier in your project when canonical style matters."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it check my query against a schema?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It checks syntax structure such as balanced braces and expected tokens, but it cannot know whether fields or arguments exist in your API. Run the query against your server or a schema-aware validator for that."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are comments and descriptions preserved?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Hash comments stay attached where they appeared, and triple-quoted descriptions on definitions and fields are kept. The Minify to one line button is the exception: it strips comments to produce the smallest output."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it format schema definitions as well as queries?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Types, interfaces, inputs, enums, unions, scalars, schema blocks, directive definitions, and extend definitions are all formatted, including implements clauses and default values. Very exotic SDL may still need a full GraphQL parser."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,43 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the GraphQL Formatter</h2>
-    <p>Format GraphQL queries and schemas — lightweight built-in formatter, not Prettier. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste a cramped GraphQL query, mutation, subscription, fragment, or schema definition and this formatter expands it into indented, one-field-per-line form with your choice of two spaces, four spaces, or tabs. Arguments, variables with defaults, directives, aliases, inline fragments, and descriptions are handled, long argument lists break across lines, and comments are preserved in place. Selection sets nest cleanly at every depth.</p>
+    <p>It is made for reading queries copied from network logs, documentation, or minified client bundles. Honest limit: this is a lightweight built-in formatter, not Prettier, and it does not validate fields against your schema or resolve fragments. Unbalanced braces or unexpected tokens produce an error naming the line instead of formatted output. Keep a copy of the original document until the formatted version is safely committed to your repository.</p>
+    <h3>Example</h3>
+    <p>The nested selection sets indent level by level, and spacing around the variable type and argument colon is normalised for readability.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>query GetUser($id:ID!){user(id:$id){id name email posts{title}}}</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>query GetUser($id: ID!) {
+  user(id: $id) {
+    id
+    name
+    email
+    posts {
+      title
+    }
+  }
+}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Make a query from browser network logs readable for debugging</li>
+        <li>Reformat schema definitions copied from API documentation for easier reading</li>
+        <li>Clean up a mutation before adding it to a test suite</li>
+        <li>Inspect fragment structure in an unfamiliar GraphQL document</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste the GraphQL document, choose 2 spaces, 4 spaces, or Tab indentation, and click Format GraphQL. Use Minify to one line for a compact version, then copy the result into your code or client.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Is this formatter the same as Prettier for GraphQL?</h3>
+    <p>No. It is a lightweight built-in formatter covering queries, mutations, subscriptions, fragments, and simple schema definitions. It does not apply Prettier's full formatting rules, so use Prettier in your project when canonical style matters.</p>
+    <h3>Does it check my query against a schema?</h3>
+    <p>No. It checks syntax structure such as balanced braces and expected tokens, but it cannot know whether fields or arguments exist in your API. Run the query against your server or a schema-aware validator for that.</p>
+    <h3>Are comments and descriptions preserved?</h3>
+    <p>Yes. Hash comments stay attached where they appeared, and triple-quoted descriptions on definitions and fields are kept. The Minify to one line button is the exception: it strips comments to produce the smallest output.</p>
+    <h3>Can it format schema definitions as well as queries?</h3>
+    <p>Yes. Types, interfaces, inputs, enums, unions, scalars, schema blocks, directive definitions, and extend definitions are all formatted, including implements clauses and default values. Very exotic SDL may still need a full GraphQL parser.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/case-converter/">Case Converter</a> — Convert text between camelCase, PascalCase, snake_case, kebab-case, and more.</li>

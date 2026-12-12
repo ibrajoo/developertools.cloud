@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/aes-encrypt/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What happens if I forget the password?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The data is lost forever. There is no reset, backdoor, or recovery key, because the password is the only thing that can derive the AES key from the salt in the envelope. Store the password in a manager before relying on the ciphertext."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the same text encrypt differently each time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A random sixteen-byte salt and twelve-byte IV are generated per encryption and stored at the front of the envelope. That uniqueness prevents identical plaintexts producing identical ciphertexts and is essential for GCM security, since IV reuse would seriously weaken it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is AES-GCM with PBKDF2 a sound combination?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, when parameters are strong: AES-256-GCM gives confidentiality plus tamper detection, and PBKDF2 at 600,000 iterations follows current OWASP guidance for password-based key derivation. ECB and CBC modes are intentionally not offered, as they lack built-in authentication."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How large a file can I encrypt?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Up to 100 MB, because the whole file is held in memory during encryption in the browser. Encrypted files download with an .enc suffix, and decrypting restores the original name; for larger archives, use a dedicated desktop encryption tool instead."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,38 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the AES Encrypt / Decrypt</h2>
-    <p>Encrypt text and files with AES-256-GCM and a PBKDF2 password — keys never leave your browser. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Encrypt text or a file with a password using AES-256-GCM, where the key is derived with PBKDF2-HMAC-SHA-256 at 600,000 iterations and a random sixteen-byte salt and twelve-byte IV. The output is a Base64 v1 envelope packing salt, IV, ciphertext, and the GCM authentication tag, and decrypting with the same password returns the original bytes exactly, or fails cleanly if anything was altered.</p>
+    <p>It suits sending a note or small file through an untrusted channel when both sides share a password separately. The limits are unforgiving: passwords must be at least eight characters, files are capped at 100 MB because they are held in memory, and a lost password means lost data, with no recovery of any kind.</p>
+    <h3>Example</h3>
+    <p>Fresh random salt and IV make every envelope unique, so the example shows the format and round-trip rather than a fixed ciphertext.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Tab: Text
+Encryption password: [at least 8 characters, shared separately]
+Plaintext: Meet at the north gate at 09:30.</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Ciphertext shape: [Base64 v1 envelope: 16-byte salt + 12-byte IV + ciphertext + 16-byte GCM tag]
+Salt and IV are shown in hex after encrypting.
+Decrypting the envelope with the same password returns: Meet at the north gate at 09:30.</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Encrypt a note before sending it through plain email</li>
+        <li>Protect a small file shared via an untrusted link</li>
+        <li>Test that a tampered envelope fails decryption as expected</li>
+        <li>Share credentials with a teammate using a separate password</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>On the Text tab, enter an encryption password of at least eight characters and your plaintext, then press Encrypt and copy the Base64 envelope. Decrypt below with the same password, or use the File tab to encrypt and decrypt files up to 100 MB.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What happens if I forget the password?</h3>
+    <p>The data is lost forever. There is no reset, backdoor, or recovery key, because the password is the only thing that can derive the AES key from the salt in the envelope. Store the password in a manager before relying on the ciphertext.</p>
+    <h3>Why does the same text encrypt differently each time?</h3>
+    <p>A random sixteen-byte salt and twelve-byte IV are generated per encryption and stored at the front of the envelope. That uniqueness prevents identical plaintexts producing identical ciphertexts and is essential for GCM security, since IV reuse would seriously weaken it.</p>
+    <h3>Is AES-GCM with PBKDF2 a sound combination?</h3>
+    <p>Yes, when parameters are strong: AES-256-GCM gives confidentiality plus tamper detection, and PBKDF2 at 600,000 iterations follows current OWASP guidance for password-based key derivation. ECB and CBC modes are intentionally not offered, as they lack built-in authentication.</p>
+    <h3>How large a file can I encrypt?</h3>
+    <p>Up to 100 MB, because the whole file is held in memory during encryption in the browser. Encrypted files download with an .enc suffix, and decrypting restores the original name; for larger archives, use a dedicated desktop encryption tool instead.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/totp/">TOTP Generator</a> — Generate time-based one-time passwords (RFC 6238) with QR setup — test secrets only.</li>

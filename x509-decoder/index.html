@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/x509-decoder/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does decoding mean the certificate is trusted?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. This tool parses and displays fields only; it does not build a chain to a trusted root, check revocation through OCSP or CRLs, or verify the hostname. Browsers and operating systems do that validation, and a clean decode here proves none of it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which input formats are accepted?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A PEM block with BEGIN CERTIFICATE markers, raw Base64 DER, or hex DER, pasted as text. If you paste a chain bundle, only the first certificate is decoded and a warning says so, so paste each certificate separately to inspect intermediates and roots."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the dates-only status mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It compares the current time against the certificate's notBefore and notAfter fields and reports whether it is currently within its validity window. It says nothing about trust or revocation, so an in-date certificate can still be rejected by browsers for other reasons."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where do I find the subject alternative names?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In the Extensions table, which lists each extension and its value, including subject alternative name entries for the DNS names covered. Modern browsers validate hostnames against those SANs rather than the common name, so check every hostname you serve appears there."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the X.509 Certificate Decoder</h2>
-    <p>Decode PEM/DER certificates and show subject, issuer, validity, and extensions — decode only. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste one certificate as PEM, Base64 DER, or hex DER, or load the built-in example, and the decoder shows subject, issuer, serial number, version, signature and public-key algorithms, key size, validity dates with a dates-only status, SHA-256 and SHA-1 fingerprints, and a table of extensions, plus a copyable JSON summary. Only the first certificate in the input is decoded.</p>
+    <p>Use it to inspect what a CA actually issued, check expiry dates and subject alternative names before deployment, or confirm a fingerprint with a vendor. The limit is stated in red for good reason: decode only, with no trust-chain validation, revocation, OCSP, or CRL checking, so a certificate that parses cleanly here can still be untrusted or revoked.</p>
+    <h3>Example</h3>
+    <p>Certificate values depend on the PEM you paste, so this example lists the exact fields decoded rather than inventing a certificate.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Certificate input: one PEM block beginning -----BEGIN CERTIFICATE----- and ending -----END CERTIFICATE----- (or use Try an example)</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Summary fields shown: Subject, Issuer, Serial number (hex), Version, Signature algorithm, Public key algorithm, Public key size, Valid from, Valid to, Status (dates only), SHA-256 fingerprint, SHA-1 fingerprint, plus an Extensions table and JSON summary</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Check a certificate's expiry date before it lapses</li>
+        <li>Confirm subject alternative names cover every hostname you actually serve</li>
+        <li>Compare a fingerprint with the one a vendor published</li>
+        <li>Inspect extensions a CA added to an issued certificate</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste a single PEM, Base64 DER, or hex DER certificate and press Decode, or press Try an example to see the layout. Read the subject, issuer, validity, fingerprints, and extensions table, then Copy JSON for the machine-readable summary.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Does decoding mean the certificate is trusted?</h3>
+    <p>No. This tool parses and displays fields only; it does not build a chain to a trusted root, check revocation through OCSP or CRLs, or verify the hostname. Browsers and operating systems do that validation, and a clean decode here proves none of it.</p>
+    <h3>Which input formats are accepted?</h3>
+    <p>A PEM block with BEGIN CERTIFICATE markers, raw Base64 DER, or hex DER, pasted as text. If you paste a chain bundle, only the first certificate is decoded and a warning says so, so paste each certificate separately to inspect intermediates and roots.</p>
+    <h3>What does the dates-only status mean?</h3>
+    <p>It compares the current time against the certificate's notBefore and notAfter fields and reports whether it is currently within its validity window. It says nothing about trust or revocation, so an in-date certificate can still be rejected by browsers for other reasons.</p>
+    <h3>Where do I find the subject alternative names?</h3>
+    <p>In the Extensions table, which lists each extension and its value, including subject alternative name entries for the DNS names covered. Modern browsers validate hostnames against those SANs rather than the common name, so check every hostname you serve appears there.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/csr-generator/">CSR Generator (PKCS#10)</a> — Generate a certificate signing request with RSA or ECDSA — private key shown once.</li>

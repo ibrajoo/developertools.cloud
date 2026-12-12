@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/yaml-json/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why did my value become a boolean or number in JSON?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "YAML guesses types for unquoted scalars, so yes, on, and true become booleans and 0123 may become a number. If a value must stay text, quote it in the YAML, as in FEATURE_X: \"true\". Converting here is a quick way to see exactly how a parser interprets each value."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to YAML anchors and aliases?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They are resolved during parsing, so the JSON contains the full repeated value wherever an alias was used. That makes the output self-contained and safe to hand to JSON consumers, but the anchor structure itself is gone, so edit the original YAML rather than converting back."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are comments preserved in the JSON output?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. JSON has no comment syntax, so comments in your YAML are dropped during conversion. If comments carry important explanations, keep them in the YAML source file and treat the JSON as a generated artifact for machines, not as the file humans maintain."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do I get an invalid YAML error?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually indentation is inconsistent, a tab character snuck in, or a colon appears inside an unquoted string. The error message from the parser names the problem and often the line. Fix the spacing first; YAML structure depends entirely on indentation being consistent."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,52 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the YAML to JSON</h2>
-    <p>Convert YAML to JSON. This free online tool is part of the JSON &amp; Data collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Paste YAML configuration and get equivalent JSON printed with two-space indentation, ready to feed to an API, a script, or a JSON-only tool. The js-yaml parser resolves anchors and aliases into plain values, converts lists and nested mappings into arrays and objects, and reports a descriptive parser error when the YAML itself is malformed or inconsistent.</p>
+    <p>Reach for it when a Compose, Kubernetes, or GitHub Actions file needs to be inspected programmatically or compared with JSON from another system. Comments and the original formatting do not survive, because JSON cannot represent them, and duplicate keys or custom tags may not round-trip exactly, so keep the YAML file as your source of truth.</p>
+    <h3>Example</h3>
+    <p>The quoted "true" stays a string in JSON while replicas becomes a number, exactly as the YAML types specify.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>service: billing
+replicas: 3
+env:
+  LOG_LEVEL: info
+  FEATURE_X: "true"
+tags:
+  - payments
+  - eu</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>{
+  "service": "billing",
+  "replicas": 3,
+  "env": {
+    "LOG_LEVEL": "info",
+    "FEATURE_X": "true"
+  },
+  "tags": [
+    "payments",
+    "eu"
+  ]
+}</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Feed a YAML config into a tool that only accepts JSON</li>
+        <li>Inspect anchors and aliases as fully resolved plain values</li>
+        <li>Compare a deployment file against JSON from an API</li>
+        <li>Debug why a YAML value parsed as the wrong type</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste your YAML into the Input box and click Convert to JSON. If parsing succeeds, copy the two-space indented JSON from the output area; if it fails, use the parser error message to fix the offending line.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Why did my value become a boolean or number in JSON?</h3>
+    <p>YAML guesses types for unquoted scalars, so yes, on, and true become booleans and 0123 may become a number. If a value must stay text, quote it in the YAML, as in FEATURE_X: "true". Converting here is a quick way to see exactly how a parser interprets each value.</p>
+    <h3>What happens to YAML anchors and aliases?</h3>
+    <p>They are resolved during parsing, so the JSON contains the full repeated value wherever an alias was used. That makes the output self-contained and safe to hand to JSON consumers, but the anchor structure itself is gone, so edit the original YAML rather than converting back.</p>
+    <h3>Are comments preserved in the JSON output?</h3>
+    <p>No. JSON has no comment syntax, so comments in your YAML are dropped during conversion. If comments carry important explanations, keep them in the YAML source file and treat the JSON as a generated artifact for machines, not as the file humans maintain.</p>
+    <h3>Why do I get an invalid YAML error?</h3>
+    <p>Usually indentation is inconsistent, a tab character snuck in, or a colon appears inside an unquoted string. The error message from the parser names the problem and often the line. Fix the spacing first; YAML structure depends entirely on indentation being consistent.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/json-csv/">JSON to CSV</a> — Convert a JSON array to CSV.</li>

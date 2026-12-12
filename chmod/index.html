@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/chmod/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What do 755 and 644 mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "755 gives the owner read, write, and execute, and everyone else read and execute, the usual choice for directories and scripts. 644 gives the owner read and write and everyone else read only, the standard for regular files such as web content."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does SSH reject my private key permissions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "OpenSSH ignores private keys that other users can read, because the key is effectively shared. Set the key file to 600, owner read and write only, and its directory to 700; the presets here show exactly which boxes those modes correspond to."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are setuid, setgid, and the sticky bit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Setuid runs a file as its owner and setgid as its group, shown as s in the execute position. The sticky bit on a directory means only a file's owner can delete it, shown as t, which is why shared temp directories use mode 1777."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is an octal digit built from permissions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Read adds 4, write adds 2, and execute adds 1, so read plus write is 6 and all three make 7. The three digits cover owner, group, and others in order, with an optional fourth leading digit for the special bits."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,37 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Chmod Calculator</h2>
-    <p>Convert between octal and symbolic Unix file permissions, with presets. This free online tool is part of the Time, Color &amp; Units collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Tick read, write, and execute boxes for owner, group, and others, plus setuid, setgid, and sticky bits, and the calculator shows the octal mode, the symbolic form such as -rwxr-xr-x, a ready chmod command, and a plain-English explanation of who can do what. Typing an octal mode works in reverse, and presets cover common cases from 644 files to 600 private keys.</p>
+    <p>It is handy when a deployment guide says 755, an SSH client refuses a key with open permissions, or you are deciding what a shared directory should allow. The symbolic form assumes a regular file, shown by the leading dash, and the tool explains permissions rather than changing them, so apply the command on the target system yourself.</p>
+    <h3>Example</h3>
+    <p>Mode 640 suits a config file the owner edits and the group reads, while everyone else gets no access at all.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Octal mode: 640</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Octal: 0640
+Symbolic: -rw-r-----
+Command: chmod 640 file
+Explanation: Owner can read and write; group can read; others can do nothing.</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Work out permissions for a private SSH key file</li>
+        <li>Decode a mode from ls output into plain English</li>
+        <li>Choose directory permissions for a shared upload folder</li>
+        <li>Check what setuid or the sticky bit changes</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Tick the Owner, Group, and Others boxes, or type a three- or four-digit Octal mode, and watch the symbolic form, command, and explanation update. Preset buttons load 644, 755, 600, 700, 400, or 777, and copy buttons save either form.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What do 755 and 644 mean?</h3>
+    <p>755 gives the owner read, write, and execute, and everyone else read and execute, the usual choice for directories and scripts. 644 gives the owner read and write and everyone else read only, the standard for regular files such as web content.</p>
+    <h3>Why does SSH reject my private key permissions?</h3>
+    <p>OpenSSH ignores private keys that other users can read, because the key is effectively shared. Set the key file to 600, owner read and write only, and its directory to 700; the presets here show exactly which boxes those modes correspond to.</p>
+    <h3>What are setuid, setgid, and the sticky bit?</h3>
+    <p>Setuid runs a file as its owner and setgid as its group, shown as s in the execute position. The sticky bit on a directory means only a file's owner can delete it, shown as t, which is why shared temp directories use mode 1777.</p>
+    <h3>How is an octal digit built from permissions?</h3>
+    <p>Read adds 4, write adds 2, and execute adds 1, so read plus write is 6 and all three make 7. The three digits cover owner, group, and others in order, with an optional fourth leading digit for the special bits.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/cron/">Cron Expression Explainer</a> — Explain a cron expression in plain language and compute next run times.</li>

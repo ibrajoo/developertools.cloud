@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/regex/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which regex flavour does this tester use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The browser's built-in JavaScript RegExp engine, including flags such as g, i, m, s, and u. Most everyday patterns behave the same across languages, but features like \\K or possessive quantifiers from PCRE will fail here, and JavaScript class syntax has its own quirks."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I use capture groups in the replacement?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Wrap part of the pattern in parentheses, then reference it in the Replace with field as $1 for the first group, $2 for the second, and so on. The groups table shows what each group captured per match, which makes building the replacement much easier."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my pattern match only once?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Without the g flag, JavaScript stops at the first match. Add g to the Flags field to find every occurrence. Also check for anchors: ^ and $ match line boundaries only when the m flag is set, which surprises people testing multiline log text."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a pattern freeze the page?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Catastrophic backtracking patterns, such as nested quantifiers over long text, can make any regex engine crawl. This tester caps results at 1000 matches, but a pathological pattern can still be slow, so test against realistic short samples before pasting whole files."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,39 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Regex Tester</h2>
-    <p>Test regular expressions with groups and replacement. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Test a JavaScript regular expression against sample text and see every match highlighted in place, the match count, and a table of numbered capture groups for each match. Add a replacement string using $1, $2, and so on to preview a find-and-replace, or leave it empty to list the raw matches one per line in the output area.</p>
+    <p>It is ideal for shaping log parsers, validation patterns, and text cleanups before they go into code. The engine is the browser's own RegExp, so syntax follows JavaScript rather than PCRE or Python; lookbehind and named groups work in modern browsers, but the groups table only shows numbered groups. Testing stops after 1000 matches to stay responsive.</p>
+    <h3>Example</h3>
+    <p>Both order numbers match, the capture group extracts just the digits, and the replacement rewrites each reference in place.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Pattern: #(\d+)
+Flags: g
+Text: Order #4821 shipped, order #4822 pending
+Replace with: ID-$1</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Matches: 2
+$1 values: 4821, 4822
+Replacement: Order ID-4821 shipped, order ID-4822 pending</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Extract IDs, dates, or codes from log lines before coding a parser</li>
+        <li>Preview a find-and-replace operation using capture group references</li>
+        <li>Debug why a validation pattern accepts or rejects input</li>
+        <li>Check how flags like g, i, and m change matching</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Enter a pattern and flags, paste test text, and optionally fill Replace with using $1 for groups. Click Test to see the match count, highlighted matches, the capture-group table, and either the replacement result or the match list.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Which regex flavour does this tester use?</h3>
+    <p>The browser's built-in JavaScript RegExp engine, including flags such as g, i, m, s, and u. Most everyday patterns behave the same across languages, but features like \K or possessive quantifiers from PCRE will fail here, and JavaScript class syntax has its own quirks.</p>
+    <h3>How do I use capture groups in the replacement?</h3>
+    <p>Wrap part of the pattern in parentheses, then reference it in the Replace with field as $1 for the first group, $2 for the second, and so on. The groups table shows what each group captured per match, which makes building the replacement much easier.</p>
+    <h3>Why did my pattern match only once?</h3>
+    <p>Without the g flag, JavaScript stops at the first match. Add g to the Flags field to find every occurrence. Also check for anchors: ^ and $ match line boundaries only when the m flag is set, which surprises people testing multiline log text.</p>
+    <h3>Can a pattern freeze the page?</h3>
+    <p>Catastrophic backtracking patterns, such as nested quantifiers over long text, can make any regex engine crawl. This tester caps results at 1000 matches, but a pathological pattern can still be slow, so test against realistic short samples before pasting whole files.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/diff/">Text Diff Checker</a> — Compare two texts line by line and highlight differences.</li>

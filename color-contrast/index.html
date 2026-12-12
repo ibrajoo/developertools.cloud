@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/color-contrast/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What contrast ratio do I need for WCAG AA?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Normal text needs at least 4.5:1 for AA, while large text needs at least 3:1. Large means 18 point, roughly 24 pixels, or larger, or 14 point, roughly 18.66 pixels, or larger when bold, following the WCAG 2.1 definition shown by the tool."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between AA and AAA contrast?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "AAA is stricter: normal text needs 7:1 instead of 4.5:1, and large text needs 4.5:1 instead of 3:1. Many brand colors pass AA comfortably yet fail AAA for body text, so teams often target AA everywhere and AAA where the palette allows."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I enter a CSS color name instead of hex?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The fields accept hex values such as #0e7a5f, three-digit hex, and CSS color names such as red. The pickers stay in sync with the text fields, and Swap colors reverses foreground and background, which leaves the ratio unchanged."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does a passing color still look hard to read?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Contrast ratio measures luminance difference only, not font weight, size, spacing, glare, or color-vision differences. Thin type at small sizes can feel faint even at 4.5:1, so check the preview at real sizes and consider a stronger ratio for long reading."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,39 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Color Contrast Checker</h2>
-    <p>Check WCAG contrast ratios and AA/AAA pass or fail for normal and large text. This free online tool is part of the Time, Color &amp; Units collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Enter a foreground text color and a background color as hex values or CSS color names, or pick them with the color pickers, and the tool calculates the WCAG 2.1 contrast ratio from relative luminance. It reports pass or fail for AA and AAA at normal and large text sizes, with live previews of both a normal sentence and large bold text.</p>
+    <p>Designers and front-end developers use it while choosing link, button, and body-text colors, before a palette reaches production. A passing ratio speaks only to legibility under WCAG thresholds; it does not check color blindness, visual hierarchy, or whether the combination looks good, so pair it with real content and user testing before finalizing any palette decision.</p>
+    <h3>Example</h3>
+    <p>This green on white clears AA for body text but falls short of the stricter AAA normal-text threshold of seven to one.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Foreground (text) color: #0e7a5f
+Background color: #ffffff</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Contrast ratio: 5.29 : 1
+AA normal text (at least 4.5:1): Pass
+AA large text (at least 3:1): Pass
+AAA normal text (at least 7:1): Fail
+AAA large text (at least 4.5:1): Pass</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Check body-text colors against the WCAG AA 4.5:1 requirement</li>
+        <li>Test button labels on brand-colored backgrounds before shipping</li>
+        <li>Decide whether a muted gray is safe for small footer text</li>
+        <li>Compare a dark-mode palette pair against AAA thresholds</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type hex values or CSS names into the Foreground and Background fields, or use the two Picker controls; results update immediately. Use Swap colors to test the reversed pairing, read the AA and AAA table and previews, then Copy ratio for your notes.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What contrast ratio do I need for WCAG AA?</h3>
+    <p>Normal text needs at least 4.5:1 for AA, while large text needs at least 3:1. Large means 18 point, roughly 24 pixels, or larger, or 14 point, roughly 18.66 pixels, or larger when bold, following the WCAG 2.1 definition shown by the tool.</p>
+    <h3>What is the difference between AA and AAA contrast?</h3>
+    <p>AAA is stricter: normal text needs 7:1 instead of 4.5:1, and large text needs 4.5:1 instead of 3:1. Many brand colors pass AA comfortably yet fail AAA for body text, so teams often target AA everywhere and AAA where the palette allows.</p>
+    <h3>Can I enter a CSS color name instead of hex?</h3>
+    <p>Yes. The fields accept hex values such as #0e7a5f, three-digit hex, and CSS color names such as red. The pickers stay in sync with the text fields, and Swap colors reverses foreground and background, which leaves the ratio unchanged.</p>
+    <h3>Why does a passing color still look hard to read?</h3>
+    <p>Contrast ratio measures luminance difference only, not font weight, size, spacing, glare, or color-vision differences. Thin type at small sizes can feel faint even at 4.5:1, so check the preview at real sizes and consider a stronger ratio for long reading.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/base-convert/">Number Base Converter</a> — Convert integers between binary, octal, decimal, and hexadecimal.</li>

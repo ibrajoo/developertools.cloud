@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/http-status/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between 401 and 403?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "401 Unauthorized means authentication is missing or invalid and the client should sign in. 403 Forbidden means the server understood the request but refuses it, often because the signed-in user lacks permission for that resource."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When should an API return 201 instead of 200?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Return 201 Created when the request successfully created a new resource, typically after a POST, ideally with a Location header for it. Plain 200 OK fits successful reads, updates, and actions that create nothing new."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does 429 Too Many Requests mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The client has sent too many requests in a given period and is being rate limited. Slow down, use exponential backoff, and honor any Retry-After header the server sends before trying again."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I filter by status class?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The chips above the table filter to 1xx, 2xx, 3xx, 4xx, or 5xx codes and show how many codes each class contains. Combine a filter with a keyword search to narrow results further. Frameworks sometimes map exceptions to codes automatically, so check defaults before overriding them manually."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,34 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the HTTP Status Codes</h2>
-    <p>Searchable reference of every standard HTTP status code and what it means. This free online tool is part of the Text &amp; Code collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>A searchable reference of 62 HTTP status codes with their names and plain-language meanings. Search by number, name, or keyword such as redirect, and filter by class: 1xx informational, 2xx success, 3xx redirection, 4xx client error, and 5xx server error. Each row copies as code plus name, ready to paste into docs or code. Rows are tinted by class, so success, redirection, and error codes are distinguishable at a glance while scanning.</p>
+    <p>It answers the everyday question of what a response code actually means while debugging an API, reading server logs, or choosing the right code to return from your own endpoint. Meanings are concise summaries, so consult the HTTP specification or your framework documentation for edge cases around caching, retries, and authentication challenges. Knowing the class alone often tells you whether to fix the request, follow a redirect, or retry later.</p>
+    <h3>Example</h3>
+    <p>Searching the number jumps straight to the rate-limit code, its standard name, and a one-line explanation of what to do.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Search: 429</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>429 Too Many Requests — The client sent too many requests in a given time; slow down and retry later.</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Look up an unfamiliar code in server or API logs</li>
+        <li>Choose the correct status code for a new endpoint</li>
+        <li>Check whether an error is client-side or server-side</li>
+        <li>Copy code and name pairs into documentation or tests</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Type a code, name, or keyword into the search box, or tap a class chip such as 4xx Client Error to browse that family. Read the meaning column, then use a row Copy button to grab the code and name.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What is the difference between 401 and 403?</h3>
+    <p>401 Unauthorized means authentication is missing or invalid and the client should sign in. 403 Forbidden means the server understood the request but refuses it, often because the signed-in user lacks permission for that resource.</p>
+    <h3>When should an API return 201 instead of 200?</h3>
+    <p>Return 201 Created when the request successfully created a new resource, typically after a POST, ideally with a Location header for it. Plain 200 OK fits successful reads, updates, and actions that create nothing new.</p>
+    <h3>What does 429 Too Many Requests mean?</h3>
+    <p>The client has sent too many requests in a given period and is being rate limited. Slow down, use exponential backoff, and honor any Retry-After header the server sends before trying again.</p>
+    <h3>Can I filter by status class?</h3>
+    <p>Yes. The chips above the table filter to 1xx, 2xx, 3xx, 4xx, or 5xx codes and show how many codes each class contains. Combine a filter with a keyword search to narrow results further. Frameworks sometimes map exceptions to codes automatically, so check defaults before overriding them manually.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/xml-format/">XML Formatter &amp; Validator</a> — Format XML and check well-formedness — lightweight built-in formatter (not a full XML validator).</li>

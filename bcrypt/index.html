@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/bcrypt/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What cost factor should I use for bcrypt?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Cost is log2 of the iteration count, so each step up doubles the work. Ten is the common baseline and this tool's recommendation; raise it as hardware improves, aiming for roughly a quarter to half a second per hash on your production servers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is the same password's hash different each time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every hash uses a fresh random sixteen-byte salt, stored inside the hash string itself. Salting defeats precomputed rainbow tables and hides whether two users share a password, while verification still works by reusing the salt embedded in the stored hash."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Bcrypt or Argon2id for new applications?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Argon2id is the modern first choice where available, because its memory hardness resists GPU cracking better; this tool uses OWASP parameters of 19 MiB and two iterations. Bcrypt remains reasonable when your framework or platform supports it more reliably."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I paste a real production password here?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The tool warns test passwords only, even though hashing happens locally and nothing leaves the browser. Production credentials belong in your application's own login flow, and any password typed into extra places is one more exposure to worry about."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,38 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Bcrypt Generator &amp; Verifier</h2>
-    <p>Hash and verify passwords with bcrypt and Argon2id — salted, cost-configurable, all local. This free online tool is part of the Encoding &amp; Hashing collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Hash a test password with bcrypt at a cost factor from 4 to 14, defaulting to the recommended 10, with a fresh sixteen-byte random salt per hash, then verify passwords against existing $2b$ hashes. A second tab does the same with Argon2id at OWASP parameters: 19 MiB memory, two iterations, parallelism one, and a 32-byte output, in standard encoded form.</p>
+    <p>Developers use it to sanity-check hash formats, compare cost settings, and confirm a password matches a hash from a seed file or test fixture. The warning is blunt for a reason: test passwords only, never production credentials, and bcrypt rejects passwords over 72 bytes here instead of silently truncating them without any warning to you.</p>
+    <h3>Example</h3>
+    <p>Random salting means the same password hashes differently every run, so only the format and verify behavior are shown here.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Tab: Bcrypt
+Password: correct horse battery staple (test only)
+Cost factor: 10 (recommended)</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Bcrypt hash shape: $2b$10$[22-character salt][31-character hash]
+Verify result with the same password: Password matches the hash
+Verify result with a different password: Password does NOT match the hash</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Check a seed user's hash matches the documented password</li>
+        <li>Compare bcrypt cost factors before choosing a setting</li>
+        <li>Generate an Argon2id test hash at OWASP parameters</li>
+        <li>Verify a hash copied from a staging database dump</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>On the Bcrypt tab, enter a test password, pick a Cost factor, and press Generate hash; verify below by pasting a hash or using Use generated hash. Switch to the Argon2id tab for OWASP-parameter hashes with the same generate-and-verify flow.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What cost factor should I use for bcrypt?</h3>
+    <p>Cost is log2 of the iteration count, so each step up doubles the work. Ten is the common baseline and this tool's recommendation; raise it as hardware improves, aiming for roughly a quarter to half a second per hash on your production servers.</p>
+    <h3>Why is the same password's hash different each time?</h3>
+    <p>Every hash uses a fresh random sixteen-byte salt, stored inside the hash string itself. Salting defeats precomputed rainbow tables and hides whether two users share a password, while verification still works by reusing the salt embedded in the stored hash.</p>
+    <h3>Bcrypt or Argon2id for new applications?</h3>
+    <p>Argon2id is the modern first choice where available, because its memory hardness resists GPU cracking better; this tool uses OWASP parameters of 19 MiB and two iterations. Bcrypt remains reasonable when your framework or platform supports it more reliably.</p>
+    <h3>Can I paste a real production password here?</h3>
+    <p>No. The tool warns test passwords only, even though hashing happens locally and nothing leaves the browser. Production credentials belong in your application's own login flow, and any password typed into extra places is one more exposure to worry about.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/aes-encrypt/">AES Encrypt / Decrypt</a> — Encrypt text and files with AES-256-GCM and a PBKDF2 password — keys never leave your browser.</li>

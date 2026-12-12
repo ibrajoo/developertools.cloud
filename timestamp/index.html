@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/timestamp/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does it know if my timestamp is seconds or milliseconds?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "By length: values with more than 11 digits are treated as milliseconds, shorter ones as seconds. That matches current-era timestamps, where seconds have 10 digits and milliseconds 13. Very old or far-future values near the boundary deserve a manual sanity check against the displayed date."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which timezone is the converted date shown in?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You get several views at once: your local time, UTC, and ISO 8601, plus a relative age. When converting a date back to a timestamp, the picker value is read in your local timezone, so add or subtract your offset if you intended UTC."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I convert dates before 1970?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, negative timestamps are accepted and produce pre-1970 dates, within the range JavaScript dates can represent. The seconds-versus-milliseconds length rule still applies, so a negative millisecond value needs enough digits to be recognised as milliseconds rather than seconds."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my fractional timestamp rejected?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The input must be an integer, because the tool is built around whole seconds or milliseconds. Multiply a fractional seconds value by 1000 and round it to convert as milliseconds, or simply drop the fraction if sub-second precision does not matter."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,36 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Timestamp Converter</h2>
-    <p>Convert Unix timestamps to dates and back. This free online tool is part of the Time, Color &amp; Units collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Convert Unix timestamps to human dates and back. The page shows the current time in seconds and milliseconds, ticking every second. Paste a timestamp and it auto-detects seconds versus milliseconds by length, then shows local time, UTC, ISO 8601, and a relative description such as 3 days ago. Pick a date and time to get the corresponding seconds and milliseconds values.</p>
+    <p>It is the quick answer when a log line, JWT claim, or database column contains a bare integer and you need to know when that actually was. Input must be a whole number, so fractional seconds need trimming first. The reverse conversion interprets the picker value in your local timezone, which matters when you meant UTC.</p>
+    <h3>Example</h3>
+    <p>Ten digits means seconds, so this value lands exactly on midnight UTC at the start of 2025.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>1735689600</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>UTC: Wed, 01 Jan 2025 00:00:00 GMT
+ISO 8601: 2025-01-01T00:00:00.000Z
+Local time and relative age are shown for your timezone</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Decode a timestamp from a log line or database column</li>
+        <li>Check JWT issued-at and expiry claims as real dates</li>
+        <li>Get the Unix value for a scheduled job start time</li>
+        <li>Compare event times across systems using UTC and ISO output</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Paste an integer timestamp and click Convert to date to see local, UTC, ISO 8601, and relative times, with seconds or milliseconds auto-detected. Or pick a date and time and click Convert to timestamp for seconds and milliseconds.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>How does it know if my timestamp is seconds or milliseconds?</h3>
+    <p>By length: values with more than 11 digits are treated as milliseconds, shorter ones as seconds. That matches current-era timestamps, where seconds have 10 digits and milliseconds 13. Very old or far-future values near the boundary deserve a manual sanity check against the displayed date.</p>
+    <h3>Which timezone is the converted date shown in?</h3>
+    <p>You get several views at once: your local time, UTC, and ISO 8601, plus a relative age. When converting a date back to a timestamp, the picker value is read in your local timezone, so add or subtract your offset if you intended UTC.</p>
+    <h3>Can I convert dates before 1970?</h3>
+    <p>Yes, negative timestamps are accepted and produce pre-1970 dates, within the range JavaScript dates can represent. The seconds-versus-milliseconds length rule still applies, so a negative millisecond value needs enough digits to be recognised as milliseconds rather than seconds.</p>
+    <h3>Why is my fractional timestamp rejected?</h3>
+    <p>The input must be an integer, because the tool is built around whole seconds or milliseconds. Multiply a fractional seconds value by 1000 and round it to convert as milliseconds, or simply drop the fraction if sub-second precision does not matter.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/color/">Color Converter</a> — Convert colors between HEX, CSS color names, RGB, and HSL.</li>

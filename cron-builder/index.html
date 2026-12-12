@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/cron-builder/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What do the five cron fields mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In order they are minute, hour, day of month, month, and day of week. An asterisk means every allowed value, a slash sets a step such as */15 for every fifteen minutes, and a hyphen sets a range such as 1-5 for weekdays."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I paste an existing expression to edit it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Paste it into the load field and click Load expression; the controls are set to match, including month names like JAN and weekday names like MON. Lists in the minute or hour field are preserved even though those controls edit single values."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do the next run times differ from my server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The preview uses your device's local time zone, while servers often run cron in UTC or a configured zone. Confirm the schedule against the server's time zone before deploying, especially around daylight saving changes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens when both day fields are restricted?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "This builder requires day of month and day of week to match together when computing next runs. Classic cron instead runs when either matches, so verify that edge case on your target system if you restrict both fields at once."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,37 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Cron Builder</h2>
-    <p>Build a cron expression visually and see its plain-language explanation. This free online tool is part of the Time, Color &amp; Units collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Build a standard five-field cron expression from dropdowns instead of memorising the syntax: each field for minute, hour, day of month, month, and day of week offers modes such as every, a specific value, a range, checkbox lists, or an every-N step where that makes sense. The expression, a plain-language explanation, and the next five run times in your device time update as you change controls.</p>
+    <p>Presets cover every minute, daily at midnight, every fifteen minutes, weekdays at 9 AM, and the first of the month, and you can paste an existing expression to load it into the controls. Note that day-of-month and day-of-week must both match here, whereas classic Vixie cron runs when either matches if both are restricted. Test restricted schedules carefully.</p>
+    <h3>Example</h3>
+    <p>The weekday range 1-5 means Monday to Friday, and fixing minute and hour to 0 and 9 gives a single daily run at nine.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>Preset: Weekdays at 9 AM
+Minute: specific value 0, Hour: specific value 9, Day of month: every, Month: every, Day of week: range 1-5</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>0 9 * * 1-5
+Runs at 09:00 — every day, every month, weekdays Monday through Friday.
+Next five runs are listed in your device time.</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Schedule a weekday morning report without memorising cron syntax</li>
+        <li>Check when a backup job will next run in local time</li>
+        <li>Decode a crontab line inherited from another team member</li>
+        <li>Prototype an every-fifteen-minutes health check expression safely before deploying it</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Start from a preset or set each field's mode and values in the five cards; the expression and explanation update live. Paste an existing expression and click Load expression to edit it, then copy the result.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>What do the five cron fields mean?</h3>
+    <p>In order they are minute, hour, day of month, month, and day of week. An asterisk means every allowed value, a slash sets a step such as */15 for every fifteen minutes, and a hyphen sets a range such as 1-5 for weekdays.</p>
+    <h3>Can I paste an existing expression to edit it?</h3>
+    <p>Yes. Paste it into the load field and click Load expression; the controls are set to match, including month names like JAN and weekday names like MON. Lists in the minute or hour field are preserved even though those controls edit single values.</p>
+    <h3>Why do the next run times differ from my server?</h3>
+    <p>The preview uses your device's local time zone, while servers often run cron in UTC or a configured zone. Confirm the schedule against the server's time zone before deploying, especially around daylight saving changes.</p>
+    <h3>What happens when both day fields are restricted?</h3>
+    <p>This builder requires day of month and day of week to match together when computing next runs. Classic cron instead runs when either matches, so verify that edge case on your target system if you restrict both fields at once.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/color-contrast/">Color Contrast Checker</a> — Check WCAG contrast ratios and AA/AAA pass or fail for normal and large text.</li>

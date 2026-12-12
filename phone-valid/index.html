@@ -57,6 +57,43 @@
           "url": "https://developertools.cloud/phone-valid/"
         }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does valid mean the number is in service?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It means the format, calling code, and length look right. The number might be unassigned, disconnected, or belong to someone else; only a carrier lookup or an actual call or message can confirm that."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I validate a national number without +?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Select its country from the dropdown and enter the national form; a leading zero is dropped and the calling code added. Without a selection, national numbers are refused because the country cannot be guessed safely."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why was my calling code rejected?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The tool checks against a built-in table of common calling codes, so a rare or mistyped prefix is reported as unknown. Double-check the digits after the plus, and remember E.164 allows seven to fifteen digits total."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are extensions supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Text such as ext. 123 or x123 is rejected because only digits and common separators are allowed. Remove the extension before validating, and store it in a separate field in your system. Sending a one-time code remains the reliable way to prove someone controls a given number."
+          }
+        }
+      ]
     }
   ]
 }
@@ -144,11 +181,38 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Phone Validator</h2>
-    <p>Validate a phone number&#x27;s format (E.164) and normalize it — no carrier or existence check. This free online tool is part of the Validation collection on developertools.cloud, a library of 97 developer utilities that run entirely in your browser. There is no sign-up, no account, and no paywall — open the page and start using it right away.</p>
+    <p>Check whether a phone number is plausibly formatted and normalize it to E.164, the plus-and-digits international standard. Numbers can start with +, with 00, or as national numbers when you select the country, and spaces, hyphens, dots, and parentheses are ignored. The result shows the calling code, country, and total digits. The checklist shows each rule separately, so you can see whether length, prefix, or characters caused a failure.</p>
+    <p>It helps clean contact lists and validate signup forms before numbers reach an SMS provider. This is a format check only against a built-in table of common calling codes: it does not check whether the number is assigned, active, or belongs to anyone, does not identify the carrier, and extensions are not supported. Storing the normalized form keeps deduplication and messaging-provider imports consistent across your whole contact database.</p>
+    <h3>Example</h3>
+    <p>Removing the spaces gives the E.164 form, and twelve digits is the normal total length for a United Kingdom number.</p>
+    <p class="seo-ex-label">Input</p>
+    <pre><code>+44 20 7123 4567</code></pre>
+    <p class="seo-ex-label">Output</p>
+    <pre><code>Valid phone number format
+Normalized (E.164): +442071234567
+Country calling code: +44
+Country: United Kingdom
+Total digits: 12</code></pre>
+    <h3>Common use cases</h3>
+    <ul>
+        <li>Normalize contact numbers to E.164 before importing them anywhere</li>
+        <li>Validate signup form numbers before sending SMS verification codes</li>
+        <li>Check calling codes while cleaning a customer contact list</li>
+        <li>Convert national numbers using a selected country calling code</li>
+    </ul>
     <h3>How to use</h3>
-    <p>Use the controls in the tool panel above: enter or paste your input where asked, adjust any options, and copy or download the result. Everything is processed locally on your device, so it also works offline after the page has loaded.</p>
+    <p>Enter the number in international format starting with +, or pick its country for a national number, then click Validate. Use the normalized E.164 result for storage, and remember it confirms format only, not ownership or activity.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type or paste into this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <h2>Frequently asked questions</h2>
+    <h3>Does valid mean the number is in service?</h3>
+    <p>No. It means the format, calling code, and length look right. The number might be unassigned, disconnected, or belong to someone else; only a carrier lookup or an actual call or message can confirm that.</p>
+    <h3>How do I validate a national number without +?</h3>
+    <p>Select its country from the dropdown and enter the national form; a leading zero is dropped and the calling code added. Without a selection, national numbers are refused because the country cannot be guessed safely.</p>
+    <h3>Why was my calling code rejected?</h3>
+    <p>The tool checks against a built-in table of common calling codes, so a rare or mistyped prefix is reported as unknown. Double-check the digits after the plus, and remember E.164 allows seven to fifteen digits total.</p>
+    <h3>Are extensions supported?</h3>
+    <p>No. Text such as ext. 123 or x123 is rejected because only digits and common separators are allowed. Remove the extension before validating, and store it in a separate field in your system. Sending a one-time code remains the reliable way to prove someone controls a given number.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/password-strength/">Password Strength Checker</a> — Estimate password strength with entropy, crack time, and concrete fixes — checked locally.</li>
