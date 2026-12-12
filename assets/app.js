@@ -1223,10 +1223,14 @@ var ENCRYPTION=["hash","hmac","aes-demo","jwt","ssh-keygen","password","password
 var BUILDERS={};
 /* ---------- catalog rendering ---------- */
 var activeCat=-1; /* -1 = All (default), -2 = Most Popular, -3 = Encryption, 0.. = CATS index */
+/* clean URLs on the live site; hash routing for file:// and previews */
+var CLEAN_URL=/^https?:$/.test(location.protocol)&&/^(www\.)?developertools\.cloud$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+var PAGE_TOOL=document.body?document.body.getAttribute("data-tool")||"":"";
 function makeCard(t){
-  var b=document.createElement("button"); b.className="card"; b.type="button";
+  var b=document.createElement(CLEAN_URL?"a":"button"); b.className="card";
+  if(CLEAN_URL)b.href="/"+t.id+"/"; else b.type="button";
   b.innerHTML='<span class="num">Wave '+(t.wave||1)+' · #'+t.n+'</span><div class="tname">'+esc(t.name)+'</div><p class="tdesc">'+esc(t.desc)+'</p><span class="lic">'+(t.repo?esc(t.lic)+' · GitHub ↗':'Built-in · No external library')+'</span>';
-  b.onclick=function(){openTool(t.id)};
+  if(!CLEAN_URL)b.onclick=function(){openTool(t.id)};
   return b;
 }
 function renderChips(){
@@ -1301,7 +1305,7 @@ function showPage(id){
   });
   setMeta(PAGES[id].title,PAGES[id].desc);
   window.scrollTo({top:0});
-  if(location.hash!=="#"+id)history.replaceState(null,"","#"+id);
+  if(!CLEAN_URL&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
 }
 function openTool(id){
   var t=TOOLS.filter(function(x){return x.id===id})[0]; if(!t)return;
@@ -1312,24 +1316,31 @@ function openTool(id){
   var body=$("#toolBody"); body.innerHTML="";
   if(BUILDERS[id])BUILDERS[id](body);
   window.scrollTo({top:0});
-  if(location.hash!=="#"+id)history.replaceState(null,"","#"+id);
+  if(!CLEAN_URL&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
 }
 function goHome(){
+  if(CLEAN_URL&&location.pathname!=="/"){location.href="/";return;}
   $("#toolView").classList.add("hidden"); $("#pageView").classList.add("hidden"); $("#homeView").classList.remove("hidden");
   setMeta(HOME_TITLE,HOME_DESC);
-  history.replaceState(null,"","#"); window.scrollTo({top:0});
+  history.replaceState(null,"",CLEAN_URL?"/":"#"); window.scrollTo({top:0});
 }
 $("#backBtn").addEventListener("click",goHome);
 $("#pageBackBtn").addEventListener("click",goHome);
 $("#searchInput").addEventListener("input",renderCatalog);
 window.addEventListener("hashchange",function(){
   var id=location.hash.slice(1);
+  if(CLEAN_URL&&TOOLS.some(function(t){return t.id===id})){
+    if(id===PAGE_TOOL)history.replaceState(null,"",location.pathname);
+    else location.replace("/"+id+"/");
+    return;
+  }
   if(PAGES[id])showPage(id);
   else if(TOOLS.some(function(t){return t.id===id}))openTool(id);
-  else if(!id)goHome();
+  else if(!id&&!PAGE_TOOL)goHome();
 });
 renderChips(); renderCatalog();
-if(location.hash&&location.hash.length>1){var hid=location.hash.slice(1);if(PAGES[hid])showPage(hid);else if(BUILDERS[hid]||TOOLS.some(function(t){return t.id===hid}))openTool(hid)}
+if(PAGE_TOOL){openTool(PAGE_TOOL);if(CLEAN_URL&&location.hash==="#"+PAGE_TOOL)history.replaceState(null,"",location.pathname);}
+else if(location.hash&&location.hash.length>1){var hid=location.hash.slice(1);if(CLEAN_URL&&TOOLS.some(function(t){return t.id===hid}))location.replace("/"+hid+"/");else if(PAGES[hid])showPage(hid);else if(BUILDERS[hid]||TOOLS.some(function(t){return t.id===hid}))openTool(hid)}
 ;
 "use strict";
 function ioPanel(body,inId,placeholder,outId,btns){
@@ -10179,4 +10190,4 @@ BUILDERS["csr-generator"]=function(body){
 
 
 /* open tool from hash after all builders are registered */
-(function(){ if(location.hash&&location.hash.length>1){var id=location.hash.slice(1); if(BUILDERS[id])openTool(id);} })();
+(function(){ var id=PAGE_TOOL||(location.hash&&location.hash.length>1?location.hash.slice(1):""); if(id&&BUILDERS[id]&&!(CLEAN_URL&&!PAGE_TOOL&&TOOLS.some(function(t){return t.id===id})))openTool(id); })();

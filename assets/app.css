@@ -36,7 +36,7 @@ header.top p{margin:0;color:var(--muted);max-width:70ch}
 @media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{color:#08130e}}
 .cat-title{font-size:1.05rem;font-weight:700;margin:22px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
-.card{display:block;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;box-shadow:var(--shadow);width:100%;font:inherit;color:inherit}
+.card{display:block;text-decoration:none;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;box-shadow:var(--shadow);width:100%;font:inherit;color:inherit}
 .card:hover{border-color:var(--accent)}
 .card .num{font-size:.75rem;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
 .card .tname{font-weight:700;font-size:1rem;margin:2px 0;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace}
