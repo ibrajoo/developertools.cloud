@@ -1229,7 +1229,7 @@ var PAGE_TOOL=document.body?document.body.getAttribute("data-tool")||"":"";
 function makeCard(t){
   var b=document.createElement(CLEAN_URL?"a":"button"); b.className="card";
   if(CLEAN_URL)b.href="/"+t.id+"/"; else b.type="button";
-  b.innerHTML='<span class="num">Wave '+(t.wave||1)+' · #'+t.n+'</span><div class="tname">'+esc(t.name)+'</div><p class="tdesc">'+esc(t.desc)+'</p><span class="lic">'+(t.repo?esc(t.lic)+' · GitHub ↗':'Built-in · No external library')+'</span>';
+  b.innerHTML='<div class="tname">'+esc(t.name)+'</div><p class="tdesc">'+esc(t.desc)+'</p><span class="lic">'+(t.repo?esc(t.lic)+' · GitHub ↗':'Built-in · No external library')+'</span>';
   if(!CLEAN_URL)b.onclick=function(){openTool(t.id)};
   return b;
 }

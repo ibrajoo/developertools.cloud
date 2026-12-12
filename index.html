@@ -1001,7 +1001,7 @@ header.top p{margin:0;color:var(--muted);max-width:70ch}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
 .card{display:block;text-decoration:none;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;box-shadow:var(--shadow);width:100%;font:inherit;color:inherit}
 .card:hover{border-color:var(--accent)}
-.card .num{font-size:.75rem;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.card 
 .card .tname{font-weight:700;font-size:1rem;margin:2px 0;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace}
 .card .tdesc{font-size:.87rem;color:var(--muted);margin:0}
 .card .lic{font-size:.75rem;color:var(--muted);margin-top:8px;display:block}
@@ -1134,7 +1134,7 @@ footer p{margin:0 0 10px}
     <article class="panel static-page hidden" id="page-about">
       <h2>About</h2>
       <p><span>developertools.cloud</span> is a free library of online developer tools, bringing the everyday tools a developer needs together in one fast, simple place.</p>
-      <p>Available now are 97 tools of 124 planned: Waves 1 and 2, plus 17 extra tools picked by highest demand and for encryption, outside the planned waves — covering JSON formatting, data conversion, encoding and hashing, data generation, regex testing, and more.</p>
+      <p>The library currently includes 97 tools covering JSON formatting, data conversion, encoding and hashing, data generation, regex testing, encryption, and more.</p>
       <p>All tools run entirely in your browser, so your data is never uploaded to a server. Use is completely free: no sign-up, no accounts, no paywalls. The library is built for developers everywhere in the world.</p>
     </article>
 
@@ -1526,7 +1526,7 @@ var PAGE_TOOL=document.body?document.body.getAttribute("data-tool")||"":"";
 function makeCard(t){
   var b=document.createElement(CLEAN_URL?"a":"button"); b.className="card";
   if(CLEAN_URL)b.href="/"+t.id+"/"; else b.type="button";
-  b.innerHTML='<span class="num">Wave '+(t.wave||1)+' · #'+t.n+'</span><div class="tname">'+esc(t.name)+'</div><p class="tdesc">'+esc(t.desc)+'</p><span class="lic">'+(t.repo?esc(t.lic)+' · GitHub ↗':'Built-in · No external library')+'</span>';
+  b.innerHTML='<div class="tname">'+esc(t.name)+'</div><p class="tdesc">'+esc(t.desc)+'</p><span class="lic">'+(t.repo?esc(t.lic)+' · GitHub ↗':'Built-in · No external library')+'</span>';
   if(!CLEAN_URL)b.onclick=function(){openTool(t.id)};
   return b;
 }
