@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#10161b"/>
+  <rect x="90" y="150" width="180" height="180" rx="40" fill="#161f27"/>
+  <path d="M135 195l54 45-54 45" fill="none" stroke="#3ec79f" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M205 290h50" stroke="#3ec79f" stroke-width="20" stroke-linecap="round"/>
+  <text x="320" y="245" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="bold" fill="#ffffff">Developer Tools</text>
+  <text x="322" y="315" font-family="Arial, Helvetica, sans-serif" font-size="36" fill="#9fb3c8">97 free tools that run entirely in your browser</text>
+  <text x="322" y="370" font-family="Arial, Helvetica, sans-serif" font-size="32" fill="#3ec79f">No sign-up. No uploads. No tracking.</text>
+  <text x="90" y="540" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="bold" fill="#ffffff">developertools.cloud</text>
+</svg>
