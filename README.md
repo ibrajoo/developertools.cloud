@@ -3,28 +3,37 @@
 Free, fast, private developer tools. No sign-up. No uploads.
 Everything runs client-side in your browser — your data never leaves your device.
 
-Live at https://developertools.cloud
+Live at https://developertools.cloud — open source under the MIT license.
 
 ## What you get
 
-- **97 tools across categories incl. Encryption:** JSON & Data, Text & Code, Encoding & Crypto,
-  SQL & Databases, Markdown & Docs, CSS/HTML/Web, API & HTTP, Time & Date,
-  Converters, Networking & Systems, Generators, Git & DevOps, Validators, Math.
+- **97 tools across categories incl. Encryption:** JSON & Data, Text & Code, Encoding & Hashing,
+  Generators, SQL & Databases, Documents, Time, Color & Units, Validation, and more.
 - **Most Popular:** JSON Formatter, Base64 Encoder/Decoder, Regex Tester,
   Text Diff Checker, JWT Decoder, SQL Formatter, Timestamp Converter,
   UUID Generator, Password Generator, JavaScript Formatter.
-- **Zero tracking, zero external requests on load, no CDN dependencies at runtime.**
+- **Zero tracking:** no analytics, no cookies, no external requests at runtime,
+  no CDN dependencies. Nothing you paste into a tool is uploaded anywhere.
 
 ## Run locally
 
 Open `index.html` — that's it. No build step, no server, no install.
+The homepage is a self-contained single file and keeps working offline.
 
 ## Tech
 
-A single static HTML file (~1.2 MB). Libraries (js-yaml, marked, DOMPurify,
-fast-xml-parser, jsQR, JsBarcode and more) are bundled locally — the site
-works fully offline after the first load.
+Static site, no backend. The homepage is one self-contained HTML file;
+each of the 97 tools also has its own indexable page (`/<tool-id>/`,
+e.g. `/regex/`, `/jwt/`) sharing cached `/assets/app.css` + `/assets/app.js`,
+so search engines can find every tool directly. Libraries (js-yaml, marked,
+DOMPurify, fast-xml-parser, jsQR, JsBarcode and more) are bundled locally —
+no CDN calls at runtime.
 
-## Feedback
+## Contributing
 
-Found a bug or missing a tool? Open an issue.
+Found a bug or missing a tool? Open an issue or a PR — every tool is plain
+client-side JavaScript, so contributions stay small and reviewable.
+
+## License
+
+[MIT](LICENSE) — use it, fork it, build on it.
