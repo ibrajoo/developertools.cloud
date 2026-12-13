@@ -19,6 +19,8 @@ Live at https://developertools.cloud — open source under the MIT license.
 
 Open `index.html` — that's it. No build step, no server, no install.
 The homepage is a self-contained single file and keeps working offline.
+The per-tool pages (`/<tool-id>/`) load shared assets, so serve the folder
+over HTTP (any static server) if you want those pages to work locally too.
 
 ## Tech
 
