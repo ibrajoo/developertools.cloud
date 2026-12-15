@@ -1341,6 +1341,7 @@ function goHome(){
   setMeta(HOME_TITLE,HOME_DESC);
   history.replaceState(null,"",CLEAN_URL?"/":"#"); window.scrollTo({top:0});
 }
+var homeLink=$("#homeLink");if(homeLink)homeLink.addEventListener("click",function(e){e.preventDefault();goHome();});
 $("#backBtn").addEventListener("click",goHome);
 $("#pageBackBtn").addEventListener("click",goHome);
 $("#searchInput").addEventListener("input",renderCatalog);
@@ -6030,7 +6031,7 @@ BUILDERS["slug-generator"]=function(body){
 /* ----- 63. URL Encoder / Decoder ----- */
 BUILDERS["url-encoder"]=function(body){
   ioPanel(body,"in","https://example.com/search?q=hello world&lang=en","out",
-   '<label class="shrink" style="flex:1 1 260px">Mode <select id="mode" style="width:auto;display:inline-block;max-width:100%">'+
+   '<label class="shrink" style="flex:1 1 200px;min-width:0">Mode <select id="mode" style="width:100%;display:block;max-width:100%">'+
    '<option value="component">Encode component (encodeURIComponent)</option>'+
    '<option value="full">Encode full URL (encodeURI)</option>'+
    '<option value="form">Encode form data (application/x-www-form-urlencoded)</option></select></label>'+
@@ -9278,11 +9279,13 @@ BUILDERS["bcrypt"]=function(body){
     if(!pw){$("#vst",body).innerHTML=statusBox("err","Enter a password first.");return}
     if(!hash){$("#vst",body).innerHTML=statusBox("err","Enter a hash to verify against.");return}
     if(!/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(hash)){$("#vst",body).innerHTML=statusBox("err","Invalid bcrypt hash — it must look like $2b$10$<22-char salt><31-char hash>.");return}
+    var btn=$("#verify",body);
+    btn.disabled=true;btn.textContent="Working…";
     bcrypt.compare(pw,hash).then(function(ok){
       $("#vst",body).innerHTML=ok?statusBox("ok","Password matches the hash ✓"):statusBox("err","Password does NOT match the hash.");
     }).catch(function(e){
       $("#vst",body).innerHTML=statusBox("err","Verification failed: "+(e&&e.message?e.message:String(e)));
-    });
+    }).then(function(){btn.disabled=false;btn.textContent="Verify"});
   };
   $("#a-gen",body).onclick=function(){
     if(typeof argon2==="undefined"){$("#a-st",body).innerHTML=statusBox("err","The Argon2 library failed to load — reload the page.");return}
@@ -9307,11 +9310,13 @@ BUILDERS["bcrypt"]=function(body){
     if(!enc){$("#a-vst",body).innerHTML=statusBox("err","Enter an Argon2id encoded hash to verify against.");return}
     if(enc.indexOf("$argon2id$")!==0){$("#a-vst",body).innerHTML=statusBox("err","Invalid Argon2id hash — it must start with $argon2id$.");return}
     /* argon2-browser verify() resolves with no value on match and throws on mismatch. */
+    var btn=$("#a-verify",body);
+    btn.disabled=true;btn.textContent="Working…";
     argon2.verify({pass:pw,encoded:enc}).then(function(){
       $("#a-vst",body).innerHTML=statusBox("ok","Argon2id: password matches the hash ✓");
     }).catch(function(){
       $("#a-vst",body).innerHTML=statusBox("err","Argon2id: password does NOT match the hash.");
-    });
+    }).then(function(){btn.disabled=false;btn.textContent="Verify"});
   };
 };
 
@@ -9393,7 +9398,9 @@ BUILDERS["aes-encrypt"]=function(body){
     if(!checkPw(pw,"#st")){setOut("out","");return}
     var plain=$("#plain",body).value;
     if(w3TooLarge(plain)){$("#st",body).innerHTML=statusBox("err",W3_TOO_LARGE);return}
-    var salt,iv;
+    var salt,iv,btn=$("#encrypt",body);
+    btn.disabled=true;btn.textContent="Working…";
+    $("#st",body).innerHTML=statusBox("ok","Encrypting… (600,000 PBKDF2 iterations)");
     /* Fresh random salt + IV for every encryption — never reused. */
     makeEnvelope(pw,encUtf8(plain)).then(function(env){
       salt=env.subarray(0,16);iv=env.subarray(16,28);
@@ -9403,7 +9410,7 @@ BUILDERS["aes-encrypt"]=function(body){
     }).catch(function(){
       $("#st",body).innerHTML=statusBox("err","Encryption failed in this browser.");
       setOut("out","");
-    });
+    }).then(function(){btn.disabled=false;btn.textContent="Encrypt"});
   };
   $("#decrypt",body).onclick=function(){
     var pw=$("#dpw",body).value;
@@ -9413,11 +9420,14 @@ BUILDERS["aes-encrypt"]=function(body){
     if(w3TooLarge(raw)){$("#dst",body).innerHTML=statusBox("err",W3_TOO_LARGE);return}
     var envBytes=bdB64DecodeBytes(raw);
     if(!envBytes){$("#dst",body).innerHTML=statusBox("err","The envelope is not valid Base64.");setOut("dout","");return}
+    var btn=$("#decrypt",body);
+    btn.disabled=true;btn.textContent="Working…";
+    $("#dst",body).innerHTML=statusBox("ok","Decrypting… (600,000 PBKDF2 iterations)");
     openEnvelope(envBytes,pw).then(function(r){
       if(r.error){$("#dst",body).innerHTML=statusBox("err",r.error);setOut("dout","");return}
       setOut("dout",new TextDecoder().decode(r.bytes));
       $("#dst",body).innerHTML=statusBox("ok","Decrypted ✓");
-    });
+    }).then(function(){btn.disabled=false;btn.textContent="Decrypt"});
   };
   $("#file",body).addEventListener("change",function(ev){
     var f=ev.target.files[0];
@@ -9433,6 +9443,8 @@ BUILDERS["aes-encrypt"]=function(body){
     var f=fileOrFail();if(!f)return;
     var pw=$("#fpw",body).value;
     if(!checkPw(pw,"#fst"))return;
+    var btn=$("#encFile",body);
+    btn.disabled=true;btn.textContent="Working…";
     $("#fst",body).innerHTML=statusBox("ok","Encrypting "+f.name+"…");
     f.arrayBuffer().then(function(buf){
       return makeEnvelope(pw,new Uint8Array(buf));
@@ -9441,13 +9453,15 @@ BUILDERS["aes-encrypt"]=function(body){
       $("#fst",body).innerHTML=statusBox("ok","Encrypted ✓ — downloaded "+f.name+".enc (v1 envelope: salt ‖ IV ‖ ciphertext + tag).");
     }).catch(function(){
       $("#fst",body).innerHTML=statusBox("err","Encryption failed in this browser.");
-    });
+    }).then(function(){btn.disabled=false;btn.textContent="Encrypt file"});
   };
   $("#decFile",body).onclick=function(){
     var f=fileOrFail();if(!f)return;
     var pw=$("#fpw",body).value;
     if(!checkPw(pw,"#fst"))return;
     if(f.size<44){$("#fst",body).innerHTML=statusBox("err","This file is too short to be a v1 encrypted file.");return}
+    var btn=$("#decFile",body);
+    btn.disabled=true;btn.textContent="Working…";
     $("#fst",body).innerHTML=statusBox("ok","Decrypting "+f.name+"…");
     f.arrayBuffer().then(function(buf){
       return openEnvelope(new Uint8Array(buf),pw);
@@ -9459,7 +9473,7 @@ BUILDERS["aes-encrypt"]=function(body){
       $("#fst",body).innerHTML=statusBox("ok","Decrypted ✓ — downloaded "+name+".");
     }).catch(function(){
       $("#fst",body).innerHTML=statusBox("err","Decryption failed — the password is wrong or the data was tampered with.");
-    });
+    }).then(function(){btn.disabled=false;btn.textContent="Decrypt file"});
   };
 };
 
