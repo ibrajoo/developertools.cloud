@@ -138,3 +138,10 @@ footer p{margin:0 0 10px}
 .seo-section pre{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:6px 0 12px}
 .seo-section pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86rem;line-height:1.55;color:var(--text);white-space:pre}
 .seo-section .seo-ex-label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 0}
+/* Reserve tool-panel space before JS renders the tool: prevents layout shift (CLS) pushing content below */
+#toolBody{min-height:var(--panel-h,420px)}
+@media (min-width:900px){#toolBody{min-height:var(--panel-h-d,var(--panel-h,420px))}}
+.srclink{min-height:1.2em}
+#catChips{min-height:212px}
+@media (min-width:900px){#catChips{min-height:80px}}
+#catalog{min-height:150vh}

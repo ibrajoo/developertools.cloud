@@ -1013,6 +1013,12 @@ header.top p{margin:0;color:var(--muted);max-width:70ch}
 .toolhead .sub{color:var(--muted);margin:2px 0 0}
 .srclink{font-size:.85rem}
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-top:14px;box-shadow:var(--shadow)}
+#toolBody{min-height:var(--panel-h,420px)}
+@media (min-width:900px){#toolBody{min-height:var(--panel-h-d,var(--panel-h,420px))}}
+.srclink{min-height:1.2em}
+#catChips{min-height:212px}
+@media (min-width:900px){#catChips{min-height:80px}}
+#catalog{min-height:150vh}
 label.flabel{display:block;font-weight:600;margin:12px 0 5px;font-size:.95rem}
 label.flabel:first-child{margin-top:0}
 textarea,input[type="text"],input[type="number"],input[type="password"],input[type="datetime-local"],input[type="date"],select,input[type="color"]{
@@ -1091,6 +1097,7 @@ footer p{margin:0 0 10px}
     <h1>Developer Tools</h1>
     <p>97 free tools that run entirely in your browser — no server, and no data ever uploaded. Pick a tool and start right away.</p>
   </header>
+  <main>
 
   <div id="homeView">
     <div class="searchbar">
@@ -1159,6 +1166,7 @@ footer p{margin:0 0 10px}
     </article>
   </div>
 
+  </main>
   <footer>
     <p>Each card names the tool's reference library and license, or marks it as a built-in implementation with no external library, and all processing happens locally on your device. Two warnings from the research: never use real JWT secrets in demo browser tools, and MD5 is for file-integrity checks only, not security. The crypto-js library is deprecated and unmaintained — the hashing tools here use native WebCrypto and noble-hashes as the recommended alternative. QR reading uses jsQR (Apache-2.0) and barcode generation uses JsBarcode (MIT). The encryption tools use native WebCrypto, bcrypt.js (BSD-3-Clause), argon2-browser (MIT), @peculiar/x509 (MIT), and @noble/hashes (MIT) — all vendored locally, nothing fetched at runtime.</p>
     <nav class="footernav" aria-label="Site pages">
@@ -1605,6 +1613,22 @@ function showPage(id){
   window.scrollTo({top:0});
   if(!CLEAN_URL&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
 }
+function associateLabels(body){
+  /* a11y: link each generated .flabel to the next form control so screen readers name it */
+  var labels=body.querySelectorAll("label.flabel:not([for])");
+  labels.forEach(function(lab){
+    var el=lab.nextElementSibling;
+    while(el&&!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)){
+      var inner=el.querySelector?el.querySelector("input,textarea,select"):null;
+      if(inner){el=inner;break;}
+      el=el.nextElementSibling;
+    }
+    if(el){
+      if(!el.id)el.id="fld-"+Math.random().toString(36).slice(2,8);
+      lab.setAttribute("for",el.id);
+    }
+  });
+}
 function openTool(id){
   var t=TOOLS.filter(function(x){return x.id===id})[0]; if(!t)return;
   $("#homeView").classList.add("hidden"); $("#pageView").classList.add("hidden"); $("#toolView").classList.remove("hidden");
@@ -1613,6 +1637,7 @@ function openTool(id){
   $("#toolSrc").innerHTML=t.repo?'Reference library: <a href="'+t.repo+'" target="_blank" rel="noopener">'+esc(t.repo.replace("https://github.com/","github.com/"))+'</a> · License: '+esc(t.lic):'Built-in · No external library';
   var body=$("#toolBody"); body.innerHTML="";
   if(BUILDERS[id])BUILDERS[id](body);
+  associateLabels(body);
   window.scrollTo({top:0});
   if(!CLEAN_URL&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
 }

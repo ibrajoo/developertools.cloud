@@ -1307,6 +1307,22 @@ function showPage(id){
   window.scrollTo({top:0});
   if(!CLEAN_URL&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
 }
+function associateLabels(body){
+  /* a11y: link each generated .flabel to the next form control so screen readers name it */
+  var labels=body.querySelectorAll("label.flabel:not([for])");
+  labels.forEach(function(lab){
+    var el=lab.nextElementSibling;
+    while(el&&!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)){
+      var inner=el.querySelector?el.querySelector("input,textarea,select"):null;
+      if(inner){el=inner;break;}
+      el=el.nextElementSibling;
+    }
+    if(el){
+      if(!el.id)el.id="fld-"+Math.random().toString(36).slice(2,8);
+      lab.setAttribute("for",el.id);
+    }
+  });
+}
 function openTool(id){
   var t=TOOLS.filter(function(x){return x.id===id})[0]; if(!t)return;
   $("#homeView").classList.add("hidden"); $("#pageView").classList.add("hidden"); $("#toolView").classList.remove("hidden");
@@ -1315,6 +1331,7 @@ function openTool(id){
   $("#toolSrc").innerHTML=t.repo?'Reference library: <a href="'+t.repo+'" target="_blank" rel="noopener">'+esc(t.repo.replace("https://github.com/","github.com/"))+'</a> · License: '+esc(t.lic):'Built-in · No external library';
   var body=$("#toolBody"); body.innerHTML="";
   if(BUILDERS[id])BUILDERS[id](body);
+  associateLabels(body);
   window.scrollTo({top:0});
   if(!CLEAN_URL&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
 }

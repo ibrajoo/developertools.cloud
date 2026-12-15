@@ -110,8 +110,9 @@
     <h1>Email Validator</h1>
     <p>Validate email format rule by rule. Free, runs entirely in your browser — no server, and no data ever uploaded.</p>
   </header>
+  <main>
 
-  <div id="homeView">
+  <div id="homeView" class="hidden">
     <div class="searchbar">
       <input type="search" id="searchInput" placeholder="Search for a tool… (e.g. JSON, JWT, or QR)" aria-label="Search for a tool" />
     </div>
@@ -120,14 +121,14 @@
     <p class="noresults hidden" id="noResults">No tool matches your search.</p>
   </div>
 
-  <div id="toolView" class="hidden">
+  <div id="toolView">
     <button class="backbtn" id="backBtn" type="button">← All tools</button>
     <div class="toolhead">
-      <h2 id="toolTitle"></h2>
-      <p class="sub" id="toolDesc"></p>
+      <h2 id="toolTitle">Email Validator</h2>
+      <p class="sub" id="toolDesc">Validate email format rule by rule.</p>
       <p class="sub srclink" id="toolSrc"></p>
     </div>
-    <div class="panel" id="toolBody"></div>
+    <div class="panel" id="toolBody" style="--panel-h:178px;--panel-h-d:163px"></div>
   </div>
 
   <div id="pageView" class="hidden">
@@ -227,6 +228,7 @@
     <p style="margin-top:14px"><a href="/">Browse all 97 free developer tools</a></p>
   </section>
 
+  </main>
   <footer>
     <p>Each card names the tool's reference library and license, or marks it as a built-in implementation with no external library, and all processing happens locally on your device. Two warnings from the research: never use real JWT secrets in demo browser tools, and MD5 is for file-integrity checks only, not security. The crypto-js library is deprecated and unmaintained — the hashing tools here use native WebCrypto and noble-hashes as the recommended alternative. QR reading uses jsQR (Apache-2.0) and barcode generation uses JsBarcode (MIT). The encryption tools use native WebCrypto, bcrypt.js (BSD-3-Clause), argon2-browser (MIT), @peculiar/x509 (MIT), and @noble/hashes (MIT) — all vendored locally, nothing fetched at runtime.</p>
     <nav class="footernav" aria-label="Site pages">
