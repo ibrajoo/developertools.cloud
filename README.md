@@ -18,13 +18,15 @@ Live at https://developertools.cloud — open source under the MIT license.
 ## Run locally
 
 Open `index.html` — that's it. No build step, no server, no install.
-The homepage is a self-contained single file and keeps working offline.
+The homepage works offline; keep the `assets/` folder next to it so the
+few tools with lazily-loaded libraries (YAML, QR reader, barcode, bcrypt,
+Argon2, certificate decoder) can load them on first use.
 The per-tool pages (`/<tool-id>/`) load shared assets, so serve the folder
 over HTTP (any static server) if you want those pages to work locally too.
 
 ## Tech
 
-Static site, no backend. The homepage is one self-contained HTML file;
+Static site, no backend. The homepage is one HTML file with its core code inline;
 each of the 97 tools also has its own indexable page (`/<tool-id>/`,
 e.g. `/regex/`, `/jwt/`) sharing cached `/assets/app.css` + `/assets/app.js`,
 so search engines can find every tool directly. Libraries (js-yaml, marked,
