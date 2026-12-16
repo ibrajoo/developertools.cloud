@@ -3,23 +3,28 @@
 <head>
 <meta charset="utf-8" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="description" content="Convert Markdown to HTML with live preview. Free online tool that runs entirely in your browser — no sign-up and no data uploads." />
+<meta name="description" content="Type or paste Markdown and watch it render in a live preview beside the editor, then copy or download the generated HTML." />
 <meta name="robots" content="index, follow" />
-<meta name="theme-color" content="#10161b" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10161b" />
 <link rel="canonical" href="https://developertools.cloud/md-html/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="developertools.cloud" />
-<meta property="og:title" content="Markdown to HTML Online — Free, No Uploads | developertools.cloud" />
-<meta property="og:description" content="Convert Markdown to HTML with live preview. Free online tool that runs entirely in your browser — no sign-up and no data uploads." />
+<meta property="og:title" content="Markdown to HTML Online | developertools.cloud" />
+<meta property="og:description" content="Type or paste Markdown and watch it render in a live preview beside the editor, then copy or download the generated HTML." />
 <meta property="og:url" content="https://developertools.cloud/md-html/" />
 <meta property="og:image" content="https://developertools.cloud/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="developertools.cloud — 97 free developer tools that run entirely in your browser" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Markdown to HTML Online — Free, No Uploads | developertools.cloud" />
-<meta name="twitter:description" content="Convert Markdown to HTML with live preview. Free online tool that runs entirely in your browser — no sign-up and no data uploads." />
+<meta name="twitter:title" content="Markdown to HTML Online | developertools.cloud" />
+<meta name="twitter:description" content="Type or paste Markdown and watch it render in a live preview beside the editor, then copy or download the generated HTML." />
 <meta name="twitter:image" content="https://developertools.cloud/og-image.png" />
+<meta name="twitter:image:alt" content="developertools.cloud — 97 free developer tools that run entirely in your browser" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -30,7 +35,7 @@
       "url": "https://developertools.cloud/md-html/",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Any",
-      "description": "Convert Markdown to HTML with live preview. Free online tool that runs entirely in your browser — no sign-up and no data uploads.",
+      "description": "Type or paste Markdown and watch it render in a live preview beside the editor, then copy or download the generated HTML.",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -50,7 +55,7 @@
           "@type": "ListItem",
           "position": 2,
           "name": "Documents",
-          "item": "https://developertools.cloud/"
+          "item": "https://developertools.cloud/?cat=5"
         },
         {
           "@type": "ListItem",
@@ -100,25 +105,29 @@
   ]
 }
 </script>
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%2310161b%27%2F%3E%3Cpath%20d%3D%27M16%2020l12%2012-12%2012%27%20fill%3D%27none%27%20stroke%3D%27%233ec79f%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M34%2044h14%27%20stroke%3D%27%233ec79f%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E" />
-<link rel="apple-touch-icon" href="/favicon.svg" />
-<title>Markdown to HTML Online — Free, No Uploads | developertools.cloud</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<title>Markdown to HTML Online | developertools.cloud</title>
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/app.css" />
 </head>
 <body data-tool="md-html">
+<a class="skip-link" href="#main">Skip to main content</a>
 <div class="wrap">
   <header class="top">
     <p class="brandcrumb"><a href="/">developertools.cloud</a> &rsaquo; Documents</p>
     <h1>Markdown to HTML</h1>
     <p>Convert Markdown to HTML with live preview. Free, runs entirely in your browser — no server, and no data ever uploaded.</p>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
+  <noscript><p class="noscript-note">This tool runs entirely in your browser and needs JavaScript to work. The description, examples, and FAQs on this page are readable without it, and the <a href="/">full catalogue</a> lists all 97 tools.</p></noscript>
 
   <div id="homeView" class="hidden">
     <div class="chips" id="catChips" role="group" aria-label="Tool categories"></div>
     <div id="catalog"></div>
-    <p class="noresults hidden" id="noResults">No tool matches your search.</p>
+    <p class="noresults hidden" id="noResults" aria-live="polite">No tool matches your search.</p>
   </div>
 
   <div id="toolView">
@@ -136,45 +145,52 @@
 
     <article class="panel static-page hidden" id="page-privacy">
       <h2>Privacy Policy</h2>
-      <p class="updated">Last updated: December 8, 2026</p>
-      <p>This policy explains how <span>developertools.cloud</span> handles your data while you use the developer tools available on it.</p>
+      <p class="updated">Last updated: December 16, 2026</p>
+      <p>This policy explains how developertools.cloud handles your data while you use the developer tools available on it.</p>
       <h3>The tools and your data</h3>
       <ul>
         <li>All tools run entirely in your browser, and all processing happens locally on your device.</li>
         <li>No files or text you enter into the tools are uploaded to any server.</li>
         <li>No account or sign-up is required to use any tool.</li>
-        <li>The site itself collects no personal data about its visitors.</li>
       </ul>
-      <h3>Cookies and tracking</h3>
-      <p>This site sets no cookies, uses no tracking or analytics, and collects no data about its visitors. The only thing stored in your browser is your light/dark theme choice, if you set one — and after the page loads, no data leaves your device.</p>
+      <h3>Libraries loaded on demand</h3>
+      <p>Apart from the page itself and its shared script and style files, the only files this site ever fetches are a few same-origin library files from its own /assets/ folder. Eight tools load one the first time you open them: JSON to YAML, YAML to JSON, YAML Formatter, .env Parser, QR Code Reader, Barcode Generator, Bcrypt Generator, and X.509 Certificate Decoder. Those requests contain none of your tool input — they only download code that then runs locally, like everything else here.</p>
+      <h3>Cookies, tracking, and storage</h3>
+      <p>This site sets no cookies and uses no tracking or analytics. The only value stored in your browser is your light/dark theme choice, if you set one (localStorage key “dt-theme”). Nothing you type into a tool is stored.</p>
+      <h3>Hosting logs</h3>
+      <p>The site is hosted on GitHub Pages, served through the Fastly content delivery network. Like any web host, GitHub and Fastly necessarily see each request and may log standard server-log data: your IP address, browser user agent, the requested URL, and the time. We do not use those logs to track or profile visitors. One related detail: if you search from a tool page, the search term appears in the homepage URL (for example /?q=json), which the host may log like any URL. Tool input itself never goes into a URL.</p>
       <h3>Contact</h3>
       <p>For any question about this policy, email us at: <a href="mailto:contact@developertools.cloud">contact@developertools.cloud</a></p>
     </article>
 
     <article class="panel static-page hidden" id="page-about">
       <h2>About</h2>
-      <p><span>developertools.cloud</span> is a free library of online developer tools, bringing the everyday tools a developer needs together in one fast, simple place.</p>
-      <p>The library currently includes 97 tools covering JSON formatting, data conversion, encoding and hashing, data generation, regex testing, encryption, and more.</p>
-      <p>All tools run entirely in your browser, so your data is never uploaded to a server. Use is completely free: no sign-up, no accounts, no paywalls. The library is built for developers everywhere in the world.</p>
+      <p>developertools.cloud is a free library of online developer tools, bringing the everyday tools a developer needs together in one fast, simple place.</p>
+      <p>The library includes 97 tools across JSON and data conversion, text and code formatting, encoding and hashing, generators, SQL and databases, documents, time, color and units, and validation — including encryption tools such as AES, bcrypt, and JWT decoding and verification.</p>
+      <p>All tools run entirely in your browser, so your data is never uploaded to a server. Use is completely free: no sign-up, no accounts, no paywalls. The site sets no cookies and uses no tracking or analytics.</p>
+      <p>The site is open source under the MIT License; the code is on <a href="https://github.com/ibrajoo/developertools.cloud" target="_blank" rel="noopener">GitHub</a>. For feedback or problem reports, see the <a href="/contact/" data-page-link="contact">contact page</a>.</p>
     </article>
 
     <article class="panel static-page hidden" id="page-contact">
       <h2>Contact Us</h2>
       <p>We would love to hear your feedback and suggestions, or a report of any problem with one of the tools.</p>
       <p>Email us at: <a href="mailto:contact@developertools.cloud">contact@developertools.cloud</a></p>
+      <p>If you are reporting a problem, it helps to name the tool, say what you entered (a small made-up example is best — please never send real secrets, tokens, or passwords), and describe what you expected versus what happened.</p>
+      <p>Bug reports and suggestions are also welcome on the <a href="https://github.com/ibrajoo/developertools.cloud" target="_blank" rel="noopener">GitHub repository</a>.</p>
     </article>
 
     <article class="panel static-page hidden" id="page-terms">
       <h2>Terms of Use</h2>
-      <p class="updated">Last updated: December 8, 2026</p>
-      <p>By using <span>developertools.cloud</span> and its tools, you agree to the following terms:</p>
+      <p class="updated">Last updated: December 16, 2026</p>
+      <p>By using developertools.cloud and its tools, you agree to the following terms:</p>
       <ul>
         <li>The tools are free for everyone to use.</li>
         <li>The tools are provided "as is" without any warranty of any kind, express or implied.</li>
-        <li>The site is not responsible for any results or output produced by using the tools; always verify output before relying on it.</li>
+        <li>The site is not responsible for any results or output produced by using the tools; always verify output before relying on it, especially for security-sensitive work such as encryption, hashing, and token verification.</li>
         <li>Using the tools for any unlawful purpose is prohibited.</li>
         <li>The site, its tools, and these terms may change over time without prior notice.</li>
       </ul>
+      <p>The site's code is open source under the MIT License, available on <a href="https://github.com/ibrajoo/developertools.cloud" target="_blank" rel="noopener">GitHub</a>.</p>
       <p>For any question about these terms, email us at: <a href="mailto:contact@developertools.cloud">contact@developertools.cloud</a></p>
     </article>
   </div>
@@ -234,16 +250,17 @@ This is **bold** and *italic* text.
 
   </main>
   <footer>
-    <p>Each card names the tool's reference library and license, or marks it as a built-in implementation with no external library, and all processing happens locally on your device. Two warnings from the research: never use real JWT secrets in demo browser tools, and MD5 is for file-integrity checks only, not security. The crypto-js library is deprecated and unmaintained — the hashing tools here use native WebCrypto and noble-hashes as the recommended alternative. QR reading uses jsQR (Apache-2.0) and barcode generation uses JsBarcode (MIT). The encryption tools use native WebCrypto, bcrypt.js (BSD-3-Clause), argon2-browser (MIT), @peculiar/x509 (MIT), and @noble/hashes (MIT) — all vendored locally, nothing fetched at runtime.</p>
+    <p><strong>developertools.cloud</strong> — 97 free developer tools that run entirely in your browser. No sign-up, no uploads, no tracking.</p>
     <nav class="footernav" aria-label="Site pages">
-      <a href="#privacy">Privacy Policy</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact Us</a>
-      <a href="#terms">Terms of Use</a>
+      <a href="/privacy/" data-page-link="privacy">Privacy Policy</a>
+      <a href="/about/" data-page-link="about">About</a>
+      <a href="/contact/" data-page-link="contact">Contact Us</a>
+      <a href="/terms/" data-page-link="terms">Terms of Use</a>
       <a href="https://github.com/ibrajoo/developertools.cloud" target="_blank" rel="noopener">Open source (MIT)</a>
     </nav>
+    <p class="copyright">© 2026 developertools.cloud. Open source under the MIT License.</p>
   </footer>
 </div>
-<script src="/assets/app.js"></script>
+<script src="/assets/app.js" defer></script>
 </body>
 </html>
