@@ -853,7 +853,29 @@ window.smolToml=module.exports;})();
 function $(s,r){return (r||document).querySelector(s)}
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
-function copyText(t,btn){navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){if(btn){var o=btn.innerHTML;btn.innerHTML=icon("check")+"Copied";setTimeout(function(){btn.innerHTML=o},1400)}})}
+function copyText(t,btn){
+  function done(ok){
+    if(!btn)return;
+    var o=btn.innerHTML;
+    btn.innerHTML=ok?icon("check")+"Copied":"Copy failed — select the text and copy manually";
+    setTimeout(function(){btn.innerHTML=o},ok?1400:2600);
+  }
+  function fallback(){
+    try{
+      var ta=document.createElement("textarea");
+      ta.value=t; ta.setAttribute("readonly","");
+      ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0,ta.value.length);
+      var ok=document.execCommand("copy");
+      document.body.removeChild(ta);
+      done(ok);
+    }catch(e){done(false)}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){done(true)},fallback);
+  }else fallback();
+}
 function download(name,content,type){var b=new Blob([content],{type:type||"text/plain;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
 
 /* consistent inline SVG icons (stroke style, currentColor) */
@@ -923,7 +945,11 @@ function libGate(name,btn,statusEl,retry){
 }
 function outPre(id){return '<pre class="out" id="'+id+'"></pre>'}
 function setOut(id,text){var n=document.getElementById(id);if(n)n.textContent=text}
-function b64encodeUtf8(s){return btoa(String.fromCharCode.apply(null,new TextEncoder().encode(s)))}
+function b64encodeUtf8(s){
+  var bytes=new TextEncoder().encode(s),bin="";
+  for(var i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  return btoa(bin);
+}
 function b64decodeUtf8(s){var bin=atob(s.replace(/\s/g,""));var bytes=Uint8Array.from(bin,function(c){return c.charCodeAt(0)});return new TextDecoder().decode(bytes)}
 function b64urlDecode(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return b64decodeUtf8(s)}
 function randBytes(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a}
@@ -1126,6 +1152,23 @@ var BUILDERS={};
 
 /* ---------- UX helpers: header search, theme, copy buttons ---------- */
 function toolHref(id){return CLEAN_URL?"/"+id+"/":"#"+id}
+/* One matching rule for the suggestion dropdown and the catalog grid,
+   so the two can never disagree. Every word of 2+ characters must appear
+   in the tool name, id, or description; single letters are ignored when
+   other words are present ("base64 x" still finds the Base64 tools). */
+function toolMatchesQuery(t,q){
+  q=(q||"").trim().toLowerCase(); if(!q)return true;
+  var hay=(t.name+" "+t.id.replace(/-/g," ")+" "+t.desc).toLowerCase();
+  var words=q.split(/\s+/).filter(function(w){return w.length>=2});
+  if(!words.length)words=[q];
+  return words.every(function(w){return hay.indexOf(w)>-1});
+}
+function searchRank(t,q){
+  var name=t.name.toLowerCase();
+  if(name.indexOf(q)>-1)return 0;
+  if(name.indexOf(q.split(/\s+/)[0])>-1)return 1;
+  return 2;
+}
 function closestTools(q,limit){
   q=q.toLowerCase();
   function score(t){
@@ -1184,20 +1227,51 @@ function initHeader(){
     applyTheme(next);
   });
   var input=$("#headSearch"),suggest=$("#headSuggest");
-  function hideSuggest(){suggest.classList.add("hidden");suggest.innerHTML=""}
+  input.setAttribute("aria-expanded","false");
+  input.setAttribute("aria-controls","headSuggest");
+  function hideSuggest(){
+    suggest.classList.add("hidden");suggest.innerHTML="";
+    input.setAttribute("aria-expanded","false");
+    input.removeAttribute("aria-activedescendant");
+  }
+  function suggestLinks(){return Array.prototype.slice.call(suggest.querySelectorAll("a"))}
+  function setActive(link){
+    suggestLinks().forEach(function(a){
+      var on=a===link;
+      a.classList.toggle("active",on);
+      a.setAttribute("aria-selected",on?"true":"false");
+    });
+    if(link)input.setAttribute("aria-activedescendant",link.id);
+    else input.removeAttribute("aria-activedescendant");
+  }
   function showSuggest(){
     var q=input.value.trim().toLowerCase(); if(!q){hideSuggest();return}
-    var hits=TOOLS.filter(function(t){return t.name.toLowerCase().indexOf(q)>-1||t.desc.toLowerCase().indexOf(q)>-1}).slice(0,8);
-    if(!hits.length)hits=closestTools(q,5);
+    /* Same matching rule and same category scope as the catalog grid. */
+    var hits=TOOLS.filter(function(t){
+      if(!toolMatchesQuery(t,q))return false;
+      if(PAGE_TOOL)return true;
+      if(activeCat===-2)return POPULAR.indexOf(t.id)>-1;
+      if(activeCat===-3)return ENCRYPTION.indexOf(t.id)>-1;
+      return activeCat===-1||t.cat===activeCat;
+    }).sort(function(a,b){return searchRank(a,q)-searchRank(b,q)}).slice(0,8);
     if(!hits.length){hideSuggest();return}
-    suggest.innerHTML=hits.map(function(t){
-      return '<a role="option" href="'+toolHref(t.id)+'" data-tool="'+t.id+'">'+esc(t.name)+'</a>';
+    suggest.innerHTML=hits.map(function(t,i){
+      return '<a role="option" id="headSuggest-'+i+'" aria-selected="false" href="'+toolHref(t.id)+'" data-tool="'+t.id+'">'+esc(t.name)+'</a>';
     }).join("");
     suggest.classList.remove("hidden");
-    suggest.querySelectorAll("a").forEach(function(a){
+    input.setAttribute("aria-expanded","true");
+    suggestLinks().forEach(function(a){
       a.addEventListener("click",function(e){
         if(!CLEAN_URL){e.preventDefault();hideSuggest();openTool(a.getAttribute("data-tool"));}
       });
+      a.addEventListener("mouseenter",function(){setActive(a)});
+      a.addEventListener("keydown",function(e){
+        var links=suggestLinks(),idx=links.indexOf(a);
+        if(e.key==="ArrowDown"){e.preventDefault();(links[idx+1]||links[0]).focus();}
+        else if(e.key==="ArrowUp"){e.preventDefault();if(idx===0)input.focus();else links[idx-1].focus();}
+        else if(e.key==="Escape"){e.preventDefault();hideSuggest();input.focus();}
+      });
+      a.addEventListener("focus",function(){setActive(a)});
     });
   }
   input.addEventListener("input",function(){
@@ -1208,12 +1282,15 @@ function initHeader(){
     }
   });
   input.addEventListener("keydown",function(e){
-    if(e.key==="Enter"){
-      var first=suggest.querySelector("a");
-      if(first){e.preventDefault();first.click();}
+    var links=suggestLinks();
+    if(e.key==="ArrowDown"&&links.length){e.preventDefault();links[0].focus();}
+    else if(e.key==="ArrowUp"&&links.length){e.preventDefault();links[links.length-1].focus();}
+    else if(e.key==="Enter"){
+      var active=suggest.querySelector("a.active")||links[0];
+      if(active){e.preventDefault();active.click();}
       else if(PAGE_TOOL&&input.value.trim()){location.href="/?q="+encodeURIComponent(input.value.trim());}
     }
-    if(e.key==="Escape"){hideSuggest();input.blur();}
+    else if(e.key==="Escape"){hideSuggest();input.blur();}
   });
   document.addEventListener("click",function(e){
     if(!e.target.closest||!e.target.closest(".headsearch"))hideSuggest();
@@ -1241,10 +1318,17 @@ function addCopyButtons(root){
     wrap.appendChild(btn);
   });
 }
+/* Only the first action row sticks on mobile; later rows (e.g. the CSP
+   generator row in http-headers) must not stack over the results. */
+function markStickyRow(){
+  document.querySelectorAll("#toolBody .btnrow").forEach(function(r,i){
+    r.classList.toggle("sticky-actions",i===0);
+  });
+}
 function initCopyObserver(){
   var body=$("#toolBody"); if(!body)return;
-  addCopyButtons(document);
-  new MutationObserver(function(){addCopyButtons(document)})
+  addCopyButtons(document); markStickyRow();
+  new MutationObserver(function(){addCopyButtons(document);markStickyRow()})
     .observe(body,{childList:true,subtree:true});
 }
 /* Clickable breadcrumb category + related tools directly under the tool */
@@ -1333,8 +1417,8 @@ function renderChips(){
 }
 function renderCatalog(){
   var hs=$("#headSearch"); var q=((hs&&hs.value)||"").trim().toLowerCase();
-  var cat=$("#catalog"); cat.innerHTML=""; var any=false;
-  function matches(t){return !q||t.name.toLowerCase().indexOf(q)>-1||t.desc.toLowerCase().indexOf(q)>-1}
+  var cat=$("#catalog"); cat.innerHTML=""; cat.classList.add("rendered"); var any=false;
+  function matches(t){return toolMatchesQuery(t,q)}
   var sectionCount=0;
   function section(title,list){
     if(!list.length)return; any=true; sectionCount++;
@@ -1627,7 +1711,7 @@ BUILDERS["base64"]=function(body){
   '<label class="flabel">Or: convert a file to Base64 (stays on your device)</label><input type="file" id="file" /><div id="fout"></div>';
   $("#enc",body).onclick=function(){
     try{var s=b64encodeUtf8($("#in").value); if($("#urlsafe").checked)s=s.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-      setOut("out",s); $("#st").innerHTML=statusBox("ok","Encoded ✓")}catch(e){$("#st").innerHTML=statusBox("err","That input could not be encoded — check for characters this format cannot represent.")}
+      setOut("out",s); $("#st").innerHTML=statusBox("ok","Encoded ✓")}catch(e){setOut("out",""); $("#st").innerHTML=statusBox("err","That input could not be encoded — try a smaller input.")}
   };
   $("#dec",body).onclick=function(){
     try{var s=$("#in").value.trim(); if(/[-_]/.test(s)){s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4)s+="="}
@@ -1700,7 +1784,8 @@ BUILDERS["jwt"]=function(body){
   $("#sample",body).onclick=function(){$("#in").value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjE4OTE2MjM5MDJ9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"; $("#run").click()};
   $("#run",body).onclick=function(){
     var parts=$("#in").value.trim().split(".");
-    if(parts.length!==3){$("#st").innerHTML=statusBox("err","Invalid format: a JWT consists of 3 dot-separated parts.");return}
+    function clearJwt(){setOut("hout","");setOut("pout","");$("#meta").innerHTML=""}
+    if(parts.length!==3){clearJwt();$("#st").innerHTML=statusBox("err","Invalid format: a JWT consists of 3 dot-separated parts.");return}
     try{
       var header=JSON.parse(b64urlDecode(parts[0])), payload=JSON.parse(b64urlDecode(parts[1]));
       setOut("hout",JSON.stringify(header,null,2)); setOut("pout",JSON.stringify(payload,null,2));
@@ -1713,7 +1798,7 @@ BUILDERS["jwt"]=function(body){
       if(header.alg)cells+='<div class="cell"><div class="k">Signing algorithm (alg)</div><div class="v">'+esc(header.alg)+'</div></div>';
       $("#meta").innerHTML=cells?'<div class="kv">'+cells+"</div>":"";
       $("#st").innerHTML=statusBox("ok","Token decoded ✓ (the signature itself was not verified)");
-    }catch(e){$("#st").innerHTML=statusBox("err","That token could not be decoded — paste a complete JWT with three dot-separated parts.")}
+    }catch(e){clearJwt();$("#st").innerHTML=statusBox("err","That token could not be decoded — paste a complete JWT with three dot-separated parts.")}
   };
   /* ---- Encode tab (HMAC only) ---- */
   $("#e-show",body).onclick=function(e){
@@ -4019,7 +4104,7 @@ function tocBuild(src,minDepth,maxDepth,bullet,links){
   if(!headings.length)return{error:"No headings found in the input."};
   var inRange=headings.filter(function(h){return h.level>=minDepth&&h.level<=maxDepth});
   if(!inRange.length)return{error:"No headings found between depth "+minDepth+" and depth "+maxDepth+"."};
-  var seen={},base=Math.min.apply(null,inRange.map(function(h){return h.level}));
+  var seen={},base=inRange.reduce(function(m,h){return Math.min(m,h.level)},Infinity);
   var out=inRange.map(function(h){
     var slug=tocSlug(h.text),count=seen[slug]||0;
     seen[slug]=count+1;
@@ -6433,7 +6518,7 @@ BUILDERS["curl-converter"]=function(body){
       opts.push("  headers: {\n"+hl.join(",\n")+"\n  }");
     }
     if(p.formFields.length)opts.push("  body: formData");
-    else if(jb)opts.push("  body: JSON.stringify("+JSON.stringify(jb.value,null,2)+")");
+    else if(jb)opts.push("  body: JSON.stringify("+JSON.stringify(jb.value,null,2).replace(/\n/g,"\n  ")+")");
     else if(p.body!==null)opts.push("  body: "+JSON.stringify(p.body));
     lines.push("fetch("+JSON.stringify(p.url)+", {\n"+opts.join(",\n")+"\n});");
     return lines.join("\n");
@@ -7688,9 +7773,11 @@ BUILDERS["password-strength"]=function(body){
       return;
     }
     var r=bdPasswordAnalyze(pw);
-    var shown=Math.min(r.entropy,256).toFixed(1);
+    /* Penalized common passwords can compute to ~2 bits, which reads as
+       absurd precision; show a floor instead of a fake-exact number. */
+    var shown=r.entropy<10?"under 10":Math.min(r.entropy,256).toFixed(1);
     $("#st",body).innerHTML=statusBox(r.kind,
-      r.verdict+" — about "+shown+" bits of entropy"+(r.reason?". "+r.reason:""));
+      r.verdict+" — "+(r.entropy<10?"under 10 bits of entropy":"about "+shown+" bits of entropy")+(r.reason?". "+r.reason:""));
     $("#meterBox",body).innerHTML='<div class="meter"><i style="width:'+
       Math.min(100,r.entropy/1.28)+'%"></i></div>';
     $("#res",body).innerHTML=bdKv([
