@@ -853,11 +853,18 @@ window.smolToml=module.exports;})();
 function $(s,r){return (r||document).querySelector(s)}
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+/* Screen-reader announcements for actions with no status box (e.g. Copy). */
+function announce(msg){var n=document.getElementById("srAnnouncer");if(!n){n=document.createElement("div");n.id="srAnnouncer";n.className="sr-only";n.setAttribute("aria-live","polite");document.body.appendChild(n)}n.textContent="";setTimeout(function(){n.textContent=msg},30)}
 function copyText(t,btn){
+  if(t===null||t===undefined||String(t)===""){
+    if(btn){var origEmpty=btn.innerHTML;btn.textContent="Nothing yet";announce("Nothing to copy yet");
+      setTimeout(function(){btn.innerHTML=origEmpty},1200)}
+    return;
+  }
   function done(ok){
     if(!btn)return;
     var o=btn.innerHTML;
-    btn.innerHTML=ok?icon("check")+"Copied":"Copy failed — select the text and copy manually";
+    btn.innerHTML=ok?icon("check")+"Copied":"Copy failed — select the text and copy manually";announce(ok?"Copied to clipboard":"Copy failed — select the text and copy it manually");
     setTimeout(function(){btn.innerHTML=o},ok?1400:2600);
   }
   function fallback(){
@@ -891,7 +898,71 @@ var ICON_PATHS={
  back:'<path d="m12 19-7-7 7-7M19 12H5"/>'
 };
 function icon(name){return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+ICON_PATHS[name]+'</svg>'}
-function statusBox(kind,msg){var ic=kind==="ok"?"check":kind==="warn"?"warn":kind==="err"?"x":"";msg=String(msg).replace(/[\u2713\u2717]/g,"").replace(/\s{2,}/g," ").trim();return '<div class="status show '+kind+'">'+(ic?icon(ic):"")+'<span>'+esc(msg)+"</span></div>"}
+function statusBox(kind,msg){var ic=kind==="ok"?"check":kind==="warn"?"warn":kind==="err"?"x":"";msg=String(msg).replace(/[\u2713\u2717]/g,"").replace(/\s{2,}/g," ").trim();return '<div class="status show '+kind+'" role="status" aria-live="polite">'+(ic?icon(ic):"")+'<span>'+esc(msg)+"</span></div>"}
+/* Debounce live renders so large inputs do not recompute per keystroke. */
+function debounce(fn,ms){var t=null;return function(){var args=arguments,self=this;clearTimeout(t);t=setTimeout(function(){fn.apply(self,args)},ms||200)}}
+/* Generous, stated input-size limits (characters). */
+var SIZE_LIMITS={json:5000000,csv:5000000,base64:10000000,hash:5000000,regexText:1000000,regexPattern:10000,sql:1000000,markdown:1000000};
+function fmtCount(n){return Number(n).toLocaleString("en-US")}
+function sizeError(text,limit,label){
+  text=String(text==null?"":text);
+  if(text.length<=limit)return null;
+  return label+" is too large for this in-browser tool: the limit is "+fmtCount(limit)+
+    " characters and the input is "+fmtCount(text.length)+" characters. Split it into smaller pieces and try again.";
+}
+/* Scan valid JSON text for values JavaScript cannot represent exactly,
+   so formatters warn instead of silently changing the data. */
+function jsonWarnings(text){
+  var warnings=[],seen={},i=0,n=text.length,stack=[];
+  function warn(msg){if(!seen[msg]){seen[msg]=1;warnings.push(msg)}}
+  function readString(){
+    var start=i;i++;
+    while(i<n){var c=text[i];if(c==="\\"){i+=2;continue}if(c==='"'){i++;break}i++}
+    try{return JSON.parse(text.slice(start,i))}catch(e){return text.slice(start+1,i-1)}
+  }
+  while(i<n){
+    var c=text[i];
+    if(c===" "||c==="\t"||c==="\n"||c==="\r"){i++;continue}
+    var top=stack[stack.length-1];
+    if(c==="{"){stack.push({type:"obj",keys:{},expect:"key"});i++;continue}
+    if(c==="["){stack.push({type:"arr",expect:"value"});i++;continue}
+    if(c==="}"||c==="]"){stack.pop();i++;
+      var p=stack[stack.length-1];if(p)p.expect="comma";continue}
+    if(c===":"){if(top)top.expect="value";i++;continue}
+    if(c===","){if(top)top.expect=top.type==="obj"?"key":"value";i++;continue}
+    if(c==='"'){
+      var s=readString();
+      if(top&&top.type==="obj"&&top.expect==="key"){
+        if(Object.prototype.hasOwnProperty.call(top.keys,s))
+          warn('duplicate key "'+s+'" (only the last value is kept)');
+        top.keys[s]=1;top.expect="colon";
+      }else if(top)top.expect="comma";
+      continue;
+    }
+    var numMatch=/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(text.slice(i));
+    if(numMatch&&/[-0-9]/.test(c)){
+      var tok=numMatch[0];i+=tok.length;
+      var val=Number(tok);
+      if(!isFinite(val))warn("number "+tok+" is out of range and becomes null");
+      else if(/^-0(?:\.0+)?(?:[eE][+-]?\d+)?$/.test(tok))warn("-0 becomes 0");
+      else if(/^-?\d+$/.test(tok)){
+        try{if(BigInt(tok)>9007199254740991n||BigInt(tok)<-9007199254740991n)
+          warn("integer "+tok+" exceeds the exact integer range (2^53-1) and loses precision")}catch(e){}
+      }else if(tok.replace(/[-.eE+]/g,"").replace(/^0+/,"").length>17)
+        warn("number "+tok+" has more than 17 significant digits and may lose precision");
+      if(top)top.expect="comma";
+      continue;
+    }
+    var lit=/^(?:true|false|null)/.exec(text.slice(i));
+    if(lit){i+=lit[0].length;if(top)top.expect="comma";continue}
+    i++;
+  }
+  return warnings;
+}
+function jsonWarningText(text){
+  var w=jsonWarnings(text);
+  return w.length?"Warning: "+w.join("; ")+".":"";
+}
 
 /* ---------- lazy single-purpose libraries ----------
    Loaded same-origin from assets/lib-*.js on first use of their tool,
@@ -943,14 +1014,14 @@ function libGate(name,btn,statusEl,retry){
   });
   return false;
 }
-function outPre(id){return '<pre class="out" id="'+id+'"></pre>'}
+function outPre(id){return '<pre class="out" id="'+id+'" aria-live="polite"></pre>'}
 function setOut(id,text){var n=document.getElementById(id);if(n)n.textContent=text}
 function b64encodeUtf8(s){
   var bytes=new TextEncoder().encode(s),bin="";
   for(var i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
   return btoa(bin);
 }
-function b64decodeUtf8(s){var bin=atob(s.replace(/\s/g,""));var bytes=Uint8Array.from(bin,function(c){return c.charCodeAt(0)});return new TextDecoder().decode(bytes)}
+function b64decodeUtf8(s){var bin=atob(s.replace(/\s/g,""));var bytes=Uint8Array.from(bin,function(c){return c.charCodeAt(0)});return new TextDecoder("utf-8",{fatal:true}).decode(bytes)}
 function b64urlDecode(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return b64decodeUtf8(s)}
 function randBytes(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a}
 function hexOf(bytes){return Array.from(bytes).map(function(b){return b.toString(16).padStart(2,"0")}).join("")}
@@ -992,19 +1063,20 @@ function md5(input){
   return hex(a)+hex(b)+hex(c)+hex(d);
 }
 /* ---------- CSV helpers ---------- */
-function parseCSV(text){
-  var rows=[],row=[],cur="",inQ=false,i,c;
-  text=text.replace(/\r\n/g,"\n").replace(/\r/g,"\n");
+function parseCSVInfo(text){
+  var rows=[],row=[],cur="",inQ=false,fieldStart=true,i,c;
+  text=String(text).replace(/\r\n/g,"\n").replace(/\r/g,"\n");
   for(i=0;i<text.length;i++){c=text[i];
     if(inQ){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++} else inQ=false } else cur+=c }
-    else if(c==='"')inQ=true;
-    else if(c===","){row.push(cur);cur=""}
-    else if(c==="\n"){row.push(cur);rows.push(row);row=[];cur=""}
-    else cur+=c;
+    else if(c==='"'&&fieldStart){inQ=true;fieldStart=false}
+    else if(c===","){row.push(cur);cur="";fieldStart=true}
+    else if(c==="\n"){row.push(cur);rows.push(row);row=[];cur="";fieldStart=true}
+    else{cur+=c;fieldStart=false}
   }
   if(cur!==""||row.length){row.push(cur);rows.push(row)}
-  return rows.filter(function(r){return !(r.length===1&&r[0]==="")});
+  return {rows:rows.filter(function(r){return !(r.length===1&&r[0]==="")}),unclosedQuote:inQ};
 }
+function parseCSV(text){return parseCSVInfo(text).rows}
 function toCSV(rows){
   return rows.map(function(r){return r.map(function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")}).join("\n");
 }
@@ -1156,17 +1228,48 @@ function toolHref(id){return CLEAN_URL?"/"+id+"/":"#"+id}
    so the two can never disagree. Every word of 2+ characters must appear
    in the tool name, id, or description; single letters are ignored when
    other words are present ("base64 x" still finds the Base64 tools). */
+var CAT_SYNONYMS=["data conversion","text code formatting","encoding hashing encryption crypto security","generators generator generate","sql databases database","documents document","time units conversion","validation validate validator"];
+var TOOL_SYNONYMS={
+  "jwt":"token jwt decode verify token","totp":"token otp one-time password authenticator 2fa",
+  "uuid":"guid token identifier","ulid":"identifier",
+  "color":"colour hex rgb hsl","color-contrast":"colour contrast wcag accessibility",
+  "gradient":"colour css gradient","hash":"checksum digest hashing md5 sha",
+  "file-hasher":"checksum digest hashing sri","hmac":"signature mac hashing",
+  "base64":"encoding encode decode","url-encoder":"percent encoding encode decode",
+  "html-entities":"encoding entities encode decode",
+  "json-format":"pretty print prettify beautify validation","js-format":"pretty print prettify beautify",
+  "css-beautify":"pretty print prettify beautify","html-beautify":"pretty print prettify beautify",
+  "xml-format":"pretty print prettify beautify validation","yaml-format":"pretty print prettify beautify validation",
+  "sql-format":"pretty print prettify beautify","graphql-format":"pretty print prettify beautify",
+  "json-schema-validate":"validation validate schema","dotenv":"validation validate env",
+  "cron":"schedule crontab expression","timestamp":"epoch unix time date",
+  "regex":"regexp regular expression pattern","diff":"compare difference",
+  "json-diff":"compare difference patch","qr":"qrcode qr code","qr-reader":"qrcode scan decode",
+  "bcrypt":"password hashing argon2","aes-encrypt":"encryption decrypt cipher",
+  "aes-demo":"encryption decrypt cipher","ssh-keygen":"ssh key pair encryption",
+  "rsa-keygen":"key pair encryption","x509-decoder":"certificate ssl tls decode",
+  "csr-generator":"certificate signing request ssl","slug-generator":"slugify url",
+  "case-converter":"uppercase lowercase title case","markdown":"md editor preview",
+  "md-html":"markdown html convert","html-md":"markdown convert"
+};
+function normalizeQuery(q){return (q||"").trim().toLowerCase().replace(/[-_/]+/g," ").replace(/\s+/g," ")}
+function toolHaystack(t){
+  return (t.name+" "+t.id.replace(/-/g," ")+" "+t.desc+" "+CATS[t.cat]+" "+
+    CAT_SYNONYMS[t.cat]+" "+(TOOL_SYNONYMS[t.id]||"")).toLowerCase();
+}
 function toolMatchesQuery(t,q){
-  q=(q||"").trim().toLowerCase(); if(!q)return true;
-  var hay=(t.name+" "+t.id.replace(/-/g," ")+" "+t.desc).toLowerCase();
-  var words=q.split(/\s+/).filter(function(w){return w.length>=2});
+  q=normalizeQuery(q); if(!q)return true;
+  var hay=toolHaystack(t);
+  var words=q.split(" ").filter(function(w){return w.length>=2});
   if(!words.length)words=[q];
   return words.every(function(w){return hay.indexOf(w)>-1});
 }
 function searchRank(t,q){
+  q=normalizeQuery(q);
   var name=t.name.toLowerCase();
-  if(name.indexOf(q)>-1)return 0;
-  if(name.indexOf(q.split(/\s+/)[0])>-1)return 1;
+  if(t.id===q.replace(/ /g,"-")||name.indexOf(q)>-1)return 0;
+  if(name.indexOf(q.split(" ")[0])>-1)return 1;
+  if((" "+(TOOL_SYNONYMS[t.id]||"")+" ").indexOf(" "+q+" ")>-1)return 1;
   return 2;
 }
 function closestTools(q,limit){
@@ -1177,7 +1280,7 @@ function closestTools(q,limit){
     q.split(/\s+/).forEach(function(w){
       if(w.length<2)return;
       if(name.indexOf(w)>-1)sc+=12; if(id.indexOf(w)>-1)sc+=10;
-      if(t.desc.toLowerCase().indexOf(w)>-1)sc+=3;
+      if(toolHaystack(t).indexOf(w)>-1)sc+=3;
       /* shared prefix letters catch typos like "jtw" / "bas64" */
       var pre=0; while(pre<Math.min(w.length,name.length)&&w[pre]===name[pre])pre++;
       sc+=pre*2;
@@ -1216,7 +1319,7 @@ function decorateChrome(){
 function initHeader(){
   var header=$("header.top"); if(!header||$("#headSearch"))return;
   var row=document.createElement("div"); row.className="headrow";
-  row.innerHTML='<div class="headsearch">'+icon("search").replace('class="icon"','class="icon searchicon"')+'<input type="search" id="headSearch" placeholder="Search tools…  ( / )" aria-label="Search tools" autocomplete="off" />'+
+  row.innerHTML='<div class="headsearch">'+icon("search").replace('class="icon"','class="icon searchicon"')+'<input type="search" id="headSearch" placeholder="Search tools…  ( / )" aria-label="Search tools" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="headSuggest" />'+
     '<div class="headsuggest hidden" id="headSuggest" role="listbox" aria-label="Matching tools"></div></div>'+
     '<button class="btn secondary themebtn" id="themeToggle" type="button">'+icon("moon")+'Dark</button>';
   header.parentNode.insertBefore(row,header.nextSibling); decorateChrome();
@@ -1246,17 +1349,12 @@ function initHeader(){
   }
   function showSuggest(){
     var q=input.value.trim().toLowerCase(); if(!q){hideSuggest();return}
-    /* Same matching rule and same category scope as the catalog grid. */
-    var hits=TOOLS.filter(function(t){
-      if(!toolMatchesQuery(t,q))return false;
-      if(PAGE_TOOL)return true;
-      if(activeCat===-2)return POPULAR.indexOf(t.id)>-1;
-      if(activeCat===-3)return ENCRYPTION.indexOf(t.id)>-1;
-      return activeCat===-1||t.cat===activeCat;
-    }).sort(function(a,b){return searchRank(a,q)-searchRank(b,q)}).slice(0,8);
+    /* Search always covers every category, whatever chip is active. */
+    var hits=TOOLS.filter(function(t){return toolMatchesQuery(t,q)})
+      .sort(function(a,b){return searchRank(a,q)-searchRank(b,q)}).slice(0,8);
     if(!hits.length){hideSuggest();return}
     suggest.innerHTML=hits.map(function(t,i){
-      return '<a role="option" id="headSuggest-'+i+'" aria-selected="false" href="'+toolHref(t.id)+'" data-tool="'+t.id+'">'+esc(t.name)+'</a>';
+      return '<a role="option" tabindex="-1" id="headSuggest-'+i+'" aria-selected="false" href="'+toolHref(t.id)+'" data-tool="'+t.id+'">'+esc(t.name)+'</a>';
     }).join("");
     suggest.classList.remove("hidden");
     input.setAttribute("aria-expanded","true");
@@ -1265,32 +1363,39 @@ function initHeader(){
         if(!CLEAN_URL){e.preventDefault();hideSuggest();openTool(a.getAttribute("data-tool"));}
       });
       a.addEventListener("mouseenter",function(){setActive(a)});
-      a.addEventListener("keydown",function(e){
-        var links=suggestLinks(),idx=links.indexOf(a);
-        if(e.key==="ArrowDown"){e.preventDefault();(links[idx+1]||links[0]).focus();}
-        else if(e.key==="ArrowUp"){e.preventDefault();if(idx===0)input.focus();else links[idx-1].focus();}
-        else if(e.key==="Escape"){e.preventDefault();hideSuggest();input.focus();}
-      });
-      a.addEventListener("focus",function(){setActive(a)});
     });
   }
   input.addEventListener("input",function(){
     showSuggest();
-    if(!PAGE_TOOL){
+    if(!PAGE_TOOL&&!PAGE_STATIC&&$("#catalog")){
       if($("#homeView").classList.contains("hidden"))goHome();
       renderCatalog();
     }
   });
+  /* Combobox: focus stays in the input; arrows move the active option
+     via aria-activedescendant, options themselves are never focused. */
+  function moveActive(dir){
+    var links=suggestLinks();
+    if(!links.length){showSuggest();links=suggestLinks();if(!links.length)return;}
+    var cur=links.indexOf(suggest.querySelector("a.active"));
+    var next=cur===-1?(dir>0?0:links.length-1):(cur+dir+links.length)%links.length;
+    setActive(links[next]);
+  }
   input.addEventListener("keydown",function(e){
     var links=suggestLinks();
-    if(e.key==="ArrowDown"&&links.length){e.preventDefault();links[0].focus();}
-    else if(e.key==="ArrowUp"&&links.length){e.preventDefault();links[links.length-1].focus();}
+    if(e.key==="ArrowDown"){e.preventDefault();moveActive(1);}
+    else if(e.key==="ArrowUp"){e.preventDefault();moveActive(-1);}
     else if(e.key==="Enter"){
       var active=suggest.querySelector("a.active")||links[0];
       if(active){e.preventDefault();active.click();}
-      else if(PAGE_TOOL&&input.value.trim()){location.href="/?q="+encodeURIComponent(input.value.trim());}
+      else if((PAGE_TOOL||PAGE_STATIC)&&input.value.trim()){location.href="/?q="+encodeURIComponent(input.value.trim());}
     }
-    else if(e.key==="Escape"){hideSuggest();input.blur();}
+    else if(e.key==="Escape"){
+      e.preventDefault();
+      if(!suggest.classList.contains("hidden"))hideSuggest();
+      else if(input.value){input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));}
+      /* focus stays in the search box */
+    }
   });
   document.addEventListener("click",function(e){
     if(!e.target.closest||!e.target.closest(".headsearch"))hideSuggest();
@@ -1305,11 +1410,20 @@ function initHeader(){
 /* Copy button in the corner of every output block */
 function addCopyButtons(root){
   (root||document).querySelectorAll("#toolBody pre.out, #toolBody .diffout").forEach(function(pre){
+    if(!pre.hasAttribute("aria-live"))pre.setAttribute("aria-live","polite");
     if(pre.dataset.copyWrapped)return; pre.dataset.copyWrapped="1";
+    var prev=pre.previousElementSibling;
+    var outLabel=(prev&&prev.classList&&prev.classList.contains("flabel"))?prev.textContent.trim():"";
     var wrap=document.createElement("div"); wrap.className="outwrap";
     pre.parentNode.insertBefore(wrap,pre); wrap.appendChild(pre);
     var btn=document.createElement("button"); btn.type="button"; btn.className="copybtn";
-    btn.innerHTML=icon("copy")+"Copy"; btn.setAttribute("aria-label","Copy output");
+    btn.innerHTML=icon("copy")+"Copy";
+    var copyLabel=outLabel?"Copy "+outLabel.charAt(0).toLowerCase()+outLabel.slice(1):
+      (pre.id&&pre.id!=="out"?"Copy "+pre.id.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[-_]+/g," ").toLowerCase()+" output":"Copy output");
+    var panel=pre.closest?pre.closest("[id^='panel-']"):null;
+    if(panel&&document.querySelector('#toolBody .copybtn[aria-label="'+copyLabel+'"]'))
+      copyLabel+=" ("+panel.id.replace("panel-","")+" section)";
+    btn.setAttribute("aria-label",copyLabel);
     btn.addEventListener("click",function(){
       var text=pre.textContent;
       if(!text){btn.textContent="Nothing yet";setTimeout(function(){btn.innerHTML=icon("copy")+"Copy"},1200);return}
@@ -1364,6 +1478,7 @@ var expandAll=false; /* true only after an explicit All click: opens every categ
 /* clean URLs on the live site; hash routing for file:// and previews */
 var CLEAN_URL=/^https?:$/.test(location.protocol)&&/^(www\.)?developertools\.cloud$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 var PAGE_TOOL=document.body?document.body.getAttribute("data-tool")||"":"";
+var PAGE_STATIC=document.body?document.body.getAttribute("data-page")||"":"";
 function makeCard(t){
   var b=document.createElement("div"); b.className="card";
   var main=document.createElement(CLEAN_URL?"a":"button"); main.className="card-main";
@@ -1381,7 +1496,10 @@ function makeCard(t){
 }
 var chipsExpanded=false; /* category chips: All + first 4, rest behind Show more */
 function renderChips(){
-  var box=$("#catChips"); box.innerHTML="";
+  var box=$("#catChips"); if(!box)return;
+  var focusedChip=document.activeElement&&box.contains(document.activeElement)
+    ?document.activeElement.getAttribute("data-chip"):null;
+  box.innerHTML="";
   var entries=[
     {label:"Most Popular ("+POPULAR.length+")",value:-2},
     {label:"Encryption ("+ENCRYPTION.length+")",value:-3}
@@ -1397,11 +1515,13 @@ function renderChips(){
   }
   var all=document.createElement("button"); all.className="chip"; all.type="button"; all.textContent="All ("+TOOLS.length+")";
   all.setAttribute("aria-pressed",activeCat===-1?"true":"false");
+  all.setAttribute("data-chip","all");
   all.onclick=function(){activeCat=-1;expandAll=true;renderChips();renderCatalog()};
   box.appendChild(all);
   visible.forEach(function(e){
     var b=document.createElement("button"); b.className="chip"; b.type="button";
     b.textContent=e.label; b.setAttribute("aria-pressed",activeCat===e.value?"true":"false");
+    b.setAttribute("data-chip",String(e.value));
     b.onclick=function(){activeCat=(activeCat===e.value?-1:e.value);expandAll=false;renderChips();renderCatalog()};
     box.appendChild(b);
   });
@@ -1410,18 +1530,22 @@ function renderChips(){
     more.textContent=chipsExpanded?"Show less":"Show more ("+(entries.length-4)+")";
     more.setAttribute("aria-expanded",chipsExpanded?"true":"false");
     more.setAttribute("aria-controls","catChips");
+    more.setAttribute("data-chip","more");
     more.onclick=function(){chipsExpanded=!chipsExpanded;renderChips();
       var t=box.querySelector(".chip-more"); if(t)t.focus();};
     box.appendChild(more);
   }
+  if(focusedChip){var restore=box.querySelector('[data-chip="'+focusedChip+'"]');
+    if(restore)restore.focus();}
 }
 function renderCatalog(){
+  var cat=$("#catalog"); if(!cat)return;
   var hs=$("#headSearch"); var q=((hs&&hs.value)||"").trim().toLowerCase();
-  var cat=$("#catalog"); cat.innerHTML=""; cat.classList.add("rendered"); var any=false;
+  cat.innerHTML=""; cat.classList.add("rendered"); var any=false; var matchCount=0;
   function matches(t){return toolMatchesQuery(t,q)}
   var sectionCount=0;
   function section(title,list){
-    if(!list.length)return; any=true; sectionCount++;
+    if(!list.length)return; any=true; sectionCount++; matchCount+=list.length;
     var g=document.createElement("div"); g.className="grid";
     list.forEach(function(t){g.appendChild(makeCard(t))});
     if(!q){
@@ -1434,7 +1558,12 @@ function renderCatalog(){
       cat.appendChild(g);
     }
   }
-  if(activeCat===-2){
+  if(q){
+    /* Searching ignores the active chip: every category is searched. */
+    CATS.forEach(function(c,ci){
+      section(c,TOOLS.filter(function(t){return t.cat===ci&&matches(t)}));
+    });
+  } else if(activeCat===-2){
     section("Most Popular",POPULAR.map(function(id){
       return TOOLS.filter(function(t){return t.id===id})[0];
     }).filter(function(t){return t&&matches(t)}));
@@ -1448,11 +1577,27 @@ function renderCatalog(){
       section(c,TOOLS.filter(function(t){return t.cat===ci&&matches(t)}));
     });
   }
-  var nr=$("#noResults");
+  if(q&&any){
+    var note=document.createElement("p"); note.className="search-note";
+    note.setAttribute("aria-live","polite");
+    var filterName=activeCat===-2?"Most Popular":activeCat===-3?"Encryption"
+      :activeCat>=0?CATS[activeCat]:null;
+    note.innerHTML=matchCount+(matchCount===1?" tool matches":" tools match")+
+      " \u201C"+esc(q)+"\u201D across all categories."+
+      (filterName?" The "+esc(filterName)+" filter is ignored while you search.":"")+
+      ' <button type="button" id="clearSearch">Clear search</button>';
+    cat.insertBefore(note,cat.firstChild);
+    note.querySelector("#clearSearch").addEventListener("click",function(){
+      var i=$("#headSearch");
+      if(i){i.value="";i.focus();i.dispatchEvent(new Event("input",{bubbles:true}));}
+      else renderCatalog();
+    });
+  }
+  var nr=$("#noResults"); if(!nr)return;
   if(any){nr.classList.add("hidden");nr.innerHTML="";}
   else{
     var close=q?closestTools(q,5):[];
-    nr.innerHTML="No tool matches \u201C"+esc(q)+"\u201D."+
+    nr.innerHTML="No tool in any category matches \u201C"+esc(q)+"\u201D."+
       (close.length?' Closest matches: '+close.map(function(t){
         return '<a href="'+toolHref(t.id)+'" data-tool="'+t.id+'">'+esc(t.name)+'</a>';
       }).join(" · "):" Try a shorter search, like \u201Cjson\u201D or \u201Chash\u201D.");
@@ -1465,21 +1610,21 @@ function renderCatalog(){
   }
 }
 /* ---------- page meta (title + description per view) ---------- */
-var HOME_TITLE="Free Developer Tools — developertools.cloud";
-var HOME_DESC="Free online developer tools: 97 tools that run entirely in your browser — no data uploads, no sign-up.";
+var HOME_TITLE="Free Developer Tools Online | developertools.cloud";
+var HOME_DESC="97 free developer tools that run in your browser: JSON formatter, Base64 encoder, JWT decoder, regex tester, UUID and password generators, and more.";
 var PAGES={
-  privacy:{title:"Privacy Policy — Developer Tools",desc:"developertools.cloud privacy policy: all tools run in your browser, no files are uploaded to a server, and no personal data is collected."},
-  about:{title:"About — Developer Tools",desc:"About developertools.cloud: a free developer-tools library, 97 tools of 124 planned — Waves 1 and 2 plus 17 extra tools picked by highest demand and for encryption — running entirely in the browser with no sign-up."},
-  contact:{title:"Contact Us — Developer Tools",desc:"Contact the developertools.cloud team by email at contact@developertools.cloud for feedback, suggestions, and problem reports."},
-  terms:{title:"Terms of Use — Developer Tools",desc:"developertools.cloud terms of use: the tools are free and provided 'as is' without warranty, and may not be used for unlawful purposes."}
+  privacy:{title:"Privacy Policy | developertools.cloud",desc:"developertools.cloud privacy policy: tools run in your browser, nothing you enter is uploaded, no cookies or tracking; only your theme choice is stored."},
+  about:{title:"About | developertools.cloud",desc:"About developertools.cloud: 97 free browser-based developer tools — no sign-up, no uploads, no tracking. Open source under the MIT License."},
+  contact:{title:"Contact Us | developertools.cloud",desc:"Contact developertools.cloud by email at contact@developertools.cloud for feedback, suggestions, and problem reports."},
+  terms:{title:"Terms of Use | developertools.cloud",desc:"developertools.cloud terms of use: the tools are free and provided 'as is' without warranty, and may not be used for unlawful purposes."}
 };
 function setMeta(title,desc){
   document.title=title;
   var m=document.querySelector('meta[name="description"]');
   if(m)m.setAttribute("content",desc);
 }
-function showPage(id){
-  if(!PAGES[id])return;
+function showPage(id,focusIt){
+  if(!PAGES[id]||!$("#pageView"))return;
   $("#homeView").classList.add("hidden"); $("#toolView").classList.add("hidden");
   $("#pageView").classList.remove("hidden");
   ["privacy","about","contact","terms"].forEach(function(p){
@@ -1487,6 +1632,8 @@ function showPage(id){
   });
   setMeta(PAGES[id].title,PAGES[id].desc);
   window.scrollTo({top:0});
+  if(focusIt){var ph=$("#page-"+id+" h2");
+    if(ph){ph.setAttribute("tabindex","-1");ph.focus({preventScroll:true});}}
   if(!CLEAN_URL&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
 }
 function associateLabels(body){
@@ -1505,10 +1652,17 @@ function associateLabels(body){
     }
   });
 }
-function openTool(id){
-  var t=TOOLS.filter(function(x){return x.id===id})[0]; if(!t)return;
+function openTool(id,focusIt){
+  var t=TOOLS.filter(function(x){return x.id===id})[0]; if(!t||!$("#toolView"))return;
   $("#homeView").classList.add("hidden"); $("#pageView").classList.add("hidden"); $("#toolView").classList.remove("hidden");
-  setMeta(t.name+" Online — Free, No Uploads | developertools.cloud",t.desc.replace(/\.$/,"")+". Free online tool that runs entirely in your browser — no sign-up and no data uploads.");
+  /* On a tool's own static page the head already carries its title/meta;
+     only set them for the in-page (hash) view. Title rule matches the
+     static pages: "Name Online | developertools.cloud" when it fits. */
+  if(PAGE_TOOL!==id){
+    var toolTitle=t.name+" Online | developertools.cloud";
+    if(toolTitle.length>60)toolTitle=t.name+" | developertools.cloud";
+    setMeta(toolTitle,t.desc.replace(/\.$/,"")+".");
+  }
   $("#toolTitle").textContent=t.name; $("#toolDesc").textContent=t.desc;
   $("#toolSrc").innerHTML=t.repo?'Reference library: <a href="'+t.repo+'" target="_blank" rel="noopener">'+esc(t.repo.replace("https://github.com/","github.com/"))+'</a> · License: '+esc(t.lic):'Built-in · No external library';
   var body=$("#toolBody"); body.innerHTML="";
@@ -1516,17 +1670,22 @@ function openTool(id){
   (TOOL_LIBS[id]||[]).forEach(function(n){loadLazyLib(n).catch(function(){})});
   associateLabels(body);
   window.scrollTo({top:0});
+  if(focusIt){var th=$("#toolTitle");
+    if(th){th.setAttribute("tabindex","-1");th.focus({preventScroll:true});}}
   if(!CLEAN_URL&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
 }
-function goHome(){
+function goHome(focusIt){
   if(CLEAN_URL&&location.pathname!=="/"){location.href="/";return;}
+  if(!$("#homeView"))return;
   $("#toolView").classList.add("hidden"); $("#pageView").classList.add("hidden"); $("#homeView").classList.remove("hidden");
   setMeta(HOME_TITLE,HOME_DESC);
   history.replaceState(null,"",CLEAN_URL?"/":"#"); window.scrollTo({top:0});
+  if(focusIt){var hh=$("header.top h1");
+    if(hh){hh.setAttribute("tabindex","-1");hh.focus({preventScroll:true});}}
 }
-var homeLink=$("#homeLink");if(homeLink)homeLink.addEventListener("click",function(e){e.preventDefault();goHome();});
-$("#backBtn").addEventListener("click",goHome);
-$("#pageBackBtn").addEventListener("click",goHome);
+var homeLink=$("#homeLink");if(homeLink)homeLink.addEventListener("click",function(e){e.preventDefault();goHome(true);});
+var backBtnEl=$("#backBtn");if(backBtnEl)backBtnEl.addEventListener("click",function(){goHome(true)});
+var pageBackBtnEl=$("#pageBackBtn");if(pageBackBtnEl)pageBackBtnEl.addEventListener("click",function(){goHome(true)});
 window.addEventListener("hashchange",function(){
   var id=location.hash.slice(1);
   if(CLEAN_URL&&TOOLS.some(function(t){return t.id===id})){
@@ -1534,9 +1693,9 @@ window.addEventListener("hashchange",function(){
     else location.replace("/"+id+"/");
     return;
   }
-  if(PAGES[id])showPage(id);
-  else if(TOOLS.some(function(t){return t.id===id}))openTool(id);
-  else if(!id&&!PAGE_TOOL)goHome();
+  if(PAGES[id]){if(CLEAN_URL)location.replace("/"+id+"/");else showPage(id,true);}
+  else if(TOOLS.some(function(t){return t.id===id}))openTool(id,true);
+  else if(!id&&!PAGE_TOOL&&!PAGE_STATIC)goHome(true);
 });
 var initialQuery="";
 (function(){
@@ -1546,15 +1705,28 @@ var initialQuery="";
   var qParam=params.get("q");
   if(qParam)initialQuery=qParam;
 })();
-initHeader(); if(initialQuery&&$("#headSearch"))$("#headSearch").value=initialQuery; initCopyObserver(); initToolPageExtras();
+initHeader();
+/* Offline (file://) there are no /privacy/ pages: point footer links at the
+   in-page hash views instead. Online they stay real URLs. */
+if(!CLEAN_URL)document.querySelectorAll("a[data-page-link]").forEach(function(a){
+  a.href="#"+a.getAttribute("data-page-link");});
+if(initialQuery&&$("#headSearch"))$("#headSearch").value=initialQuery; initCopyObserver(); initToolPageExtras();
 renderChips(); renderCatalog();
-if(PAGE_TOOL){openTool(PAGE_TOOL);if(CLEAN_URL&&location.hash==="#"+PAGE_TOOL)history.replaceState(null,"",location.pathname);}
-else if(location.hash&&location.hash.length>1){var hid=location.hash.slice(1);if(CLEAN_URL&&TOOLS.some(function(t){return t.id===hid}))location.replace("/"+hid+"/");else if(PAGES[hid])showPage(hid);else if(BUILDERS[hid]||TOOLS.some(function(t){return t.id===hid}))openTool(hid)}
+if(CLEAN_URL&&location.hash.length>1&&PAGES[location.hash.slice(1)])location.replace("/"+location.hash.slice(1)+"/");
+else if(PAGE_TOOL){openTool(PAGE_TOOL);if(CLEAN_URL&&location.hash==="#"+PAGE_TOOL)history.replaceState(null,"",location.pathname);}
+else if(location.hash&&location.hash.length>1){var hid=location.hash.slice(1);if(CLEAN_URL&&TOOLS.some(function(t){return t.id===hid}))location.replace("/"+hid+"/");else if(PAGES[hid]){if(CLEAN_URL)location.replace("/"+hid+"/");else showPage(hid)}else if(BUILDERS[hid]||TOOLS.some(function(t){return t.id===hid}))openTool(hid)}
 ;
 "use strict";
 function ioPanel(body,inId,placeholder,outId,btns){
+  var clearBtn=btns.indexOf(">Clear<")>-1?"":'<button class="btn secondary" id="ioClear" type="button">Clear</button>';
   body.innerHTML='<label class="flabel">Input</label><textarea id="'+inId+'" spellcheck="false">'+esc(placeholder||"")+'</textarea>'+
-  '<div class="btnrow">'+btns+'</div><div id="st"></div>'+outPre(outId);
+  '<div class="btnrow">'+btns+clearBtn+'</div><div id="st"></div>'+outPre(outId);
+  var cb=$("#ioClear",body);
+  if(cb)cb.onclick=function(){
+    var inp=$("#"+inId,body); if(inp){inp.value="";inp.focus();}
+    setOut(outId,"");
+    var st=$("#st",body); if(st)st.innerHTML="";
+  };
 }
 function parseJsonErr(text){
   try{return {ok:true,value:JSON.parse(text)}}
@@ -1569,44 +1741,60 @@ BUILDERS["json-format"]=function(body){
   ioPanel(body,"in",'{"name":"example","items":[1,2,3]}',"out",
    '<button class="btn" id="run" type="button">Format & validate</button>'+
    '<label class="shrink" style="flex:0 1 auto">Indent <select id="ind" style="width:auto;display:inline-block"><option value="2">2</option><option value="4">4</option><option value="tab">Tab</option></select></label>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>');
+   '');
+  body.insertAdjacentHTML("beforeend",'<p class="note">Input limit: '+fmtCount(SIZE_LIMITS.json)+' characters. Numbers beyond the exact integer range, duplicate keys, and out-of-range values are flagged instead of being changed silently.</p>');
   $("#run",body).onclick=function(){
-    var r=parseJsonErr($("#in").value);
+    var text=$("#in").value;
+    var tooBig=sizeError(text,SIZE_LIMITS.json,"The JSON input");
+    if(tooBig){$("#st").innerHTML=statusBox("err",tooBig);setOut("out","");return}
+    var r=parseJsonErr(text);
     if(!r.ok){$("#st").innerHTML=statusBox("err","That is not valid JSON — check for missing quotes, commas, or brackets"+(r.line?" near line "+r.line+", column "+r.col:"")+".");setOut("out","");return}
     var ind=$("#ind").value==="tab"?"\t":parseInt($("#ind").value,10);
-    setOut("out",JSON.stringify(r.value,null,ind));
-    $("#st").innerHTML=statusBox("ok","Valid JSON ✓");
+    var formatted;
+    try{formatted=JSON.stringify(r.value,null,ind)}
+    catch(e){$("#st").innerHTML=statusBox("err","The JSON is valid but too deeply nested to format in the browser.");setOut("out","");return}
+    setOut("out",formatted);
+    var warn=jsonWarningText(text);
+    $("#st").innerHTML=warn?statusBox("warn","Valid JSON, but formatting changes it. "+warn)
+      :statusBox("ok","Valid JSON ✓");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
 };
 BUILDERS["json-minify"]=function(body){
   ioPanel(body,"in",'{\n  "a": 1,\n  "b": [1, 2]\n}',"out",
-   '<button class="btn" id="run" type="button">Minify JSON</button><button class="btn secondary" id="cp" type="button">Copy output</button>');
+   '<button class="btn" id="run" type="button">Minify JSON</button>');
   $("#run",body).onclick=function(){
-    var r=parseJsonErr($("#in").value);
+    var text=$("#in").value;
+    var tooBig=sizeError(text,SIZE_LIMITS.json,"The JSON input");
+    if(tooBig){$("#st").innerHTML=statusBox("err",tooBig);setOut("out","");return}
+    var r=parseJsonErr(text);
     if(!r.ok){$("#st").innerHTML=statusBox("err","That is not valid JSON — check for missing quotes, commas, or brackets.");setOut("out","");return}
-    var min=JSON.stringify(r.value); setOut("out",min);
-    var before=$("#in").value.length;
-    $("#st").innerHTML=statusBox("ok","Minified: from "+before+" to "+min.length+" characters (saved "+Math.max(0,Math.round((1-min.length/before)*100))+"%)");
+    var min;
+    try{min=JSON.stringify(r.value)}
+    catch(e){$("#st").innerHTML=statusBox("err","The JSON is valid but too deeply nested to minify in the browser.");setOut("out","");return}
+    setOut("out",min);
+    var before=text.length;
+    var summary="Minified: from "+before+" to "+min.length+" characters (saved "+Math.max(0,Math.round((1-min.length/Math.max(1,before))*100))+"%)";
+    var warn=jsonWarningText(text);
+    $("#st").innerHTML=warn?statusBox("warn",summary+". "+warn):statusBox("ok",summary);
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
 };
 BUILDERS["json-yaml"]=function(body){
   ioPanel(body,"in",'{"name":"app","ports":[80,443],"debug":true}',"out",
-   '<button class="btn" id="run" type="button">Convert to YAML</button><button class="btn secondary" id="cp" type="button">Copy output</button><button class="btn secondary" id="dl" type="button">Download .yaml</button>');
+   '<button class="btn" id="run" type="button">Convert to YAML</button><button class="btn secondary" id="dl" type="button">Download .yaml</button>');
   $("#run",body).onclick=function(){
     if(!libGate("yaml",this,$("#st",body)))return;
+    var tooBig=sizeError($("#in").value,SIZE_LIMITS.json,"The JSON input");
+    if(tooBig){$("#st").innerHTML=statusBox("err",tooBig);setOut("out","");return}
     var r=parseJsonErr($("#in").value);
-    if(!r.ok){$("#st").innerHTML=statusBox("err","That is not valid JSON — check for missing quotes, commas, or brackets.");return}
+    if(!r.ok){$("#st").innerHTML=statusBox("err","That is not valid JSON — check for missing quotes, commas, or brackets.");setOut("out","");return}
     var y=jsyaml.dump(r.value,{indent:2});
     setOut("out",y); $("#st").innerHTML=statusBox("ok","Converted ✓");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
   $("#dl",body).onclick=function(){download("output.yaml",$("#out").textContent,"text/yaml")};
 };
 BUILDERS["yaml-json"]=function(body){
   ioPanel(body,"in","name: app\nports:\n  - 80\n  - 443\ndebug: true","out",
-   '<button class="btn" id="run" type="button">Convert to JSON</button><button class="btn secondary" id="cp" type="button">Copy output</button>');
+   '<button class="btn" id="run" type="button">Convert to JSON</button>');
   $("#run",body).onclick=function(){
     var txt=$("#in").value;
     if(!txt.trim()){$("#st").innerHTML=statusBox("err","Enter YAML first — the input is empty.");setOut("out","");return}
@@ -1614,48 +1802,114 @@ BUILDERS["yaml-json"]=function(body){
     try{var v=jsyaml.load(txt); setOut("out",JSON.stringify(v,null,2)); $("#st").innerHTML=statusBox("ok","Converted ✓")}
     catch(e){$("#st").innerHTML=statusBox("err","That is not valid YAML — check the indentation and that keys end with a colon."); setOut("out","")}
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
 };
 BUILDERS["json-csv"]=function(body){
   ioPanel(body,"in",'[{"name":"Ali","age":30},{"name":"Sara","age":25}]',"out",
-   '<button class="btn" id="run" type="button">Convert to CSV</button><button class="btn secondary" id="cp" type="button">Copy output</button><button class="btn secondary" id="dl" type="button">Download .csv</button>');
+   '<button class="btn" id="run" type="button">Convert to CSV</button><button class="btn secondary" id="dl" type="button">Download .csv</button>');
   $("#run",body).onclick=function(){
-    var r=parseJsonErr($("#in").value);
-    if(!r.ok){$("#st").innerHTML=statusBox("err","That is not valid JSON — check for missing quotes, commas, or brackets.");return}
-    var arr=Array.isArray(r.value)?r.value:[r.value];
-    if(!arr.length||typeof arr[0]!=="object"){$("#st").innerHTML=statusBox("err","An array of objects is required.");return}
-    var keys=[]; arr.forEach(function(o){Object.keys(o).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k)})});
-    var rows=[keys]; arr.forEach(function(o){rows.push(keys.map(function(k){var v=o[k];return v!==null&&typeof v==="object"?JSON.stringify(v):v}))});
-    setOut("out",toCSV(rows)); $("#st").innerHTML=statusBox("ok","Converted: "+arr.length+" rows, "+keys.length+" columns ✓");
+    function fail(msg){$("#st").innerHTML=statusBox("err",msg);setOut("out","")}
+    try{
+      var text=$("#in").value;
+      var tooBig=sizeError(text,SIZE_LIMITS.json,"The JSON input");
+      if(tooBig){fail(tooBig);return}
+      var r=parseJsonErr(text);
+      if(!r.ok){fail("That is not valid JSON — check for missing quotes, commas, or brackets.");return}
+      if(r.value===null){fail("JSON null has no rows to convert — provide an array of objects, for example [{\"name\":\"Ali\"}].");return}
+      var arr=Array.isArray(r.value)?r.value:[r.value];
+      if(!arr.length){fail("The array is empty — provide an array with at least one object.");return}
+      for(var i=0;i<arr.length;i++){
+        if(arr[i]===null||typeof arr[i]!=="object"||Array.isArray(arr[i])){
+          fail("Row "+(i+1)+" is "+(arr[i]===null?"null":Array.isArray(arr[i])?"an array":"a "+typeof arr[i])+
+            ", not an object — every row must be an object like {\"name\":\"Ali\"}.");
+          return;
+        }
+      }
+      var keys=[]; arr.forEach(function(o){Object.keys(o).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k)})});
+      if(!keys.length){fail("The objects have no keys, so there are no columns to write.");return}
+      var rows=[keys]; arr.forEach(function(o){rows.push(keys.map(function(k){var v=o[k];return v!==null&&typeof v==="object"?JSON.stringify(v):v}))});
+      setOut("out",toCSV(rows));
+      var warn=jsonWarningText(text);
+      var summary="Converted: "+arr.length+" rows, "+keys.length+" columns ✓";
+      $("#st").innerHTML=warn?statusBox("warn",summary+" "+warn):statusBox("ok",summary);
+    }catch(e){fail("That JSON could not be converted to CSV — check it is an array of flat objects and try again.")}
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
-  $("#dl",body).onclick=function(){download("output.csv",$("#out").textContent,"text/csv")};
+  $("#dl",body).onclick=function(){var out=$("#out").textContent;
+    if(!out){$("#st").innerHTML=statusBox("err","Nothing to download yet — convert some JSON first.");return}
+    download("output.csv",out,"text/csv")};
 };
 BUILDERS["csv-json"]=function(body){
   ioPanel(body,"in","name,age,city\nAli,30,Cairo\nSara,25,Giza","out",
-   '<button class="btn" id="run" type="button">Convert to JSON</button><label class="checkline" style="flex:0 1 auto"><input type="checkbox" id="hdr" checked /> First row is headers</label><button class="btn secondary" id="cp" type="button">Copy output</button>');
+   '<button class="btn" id="run" type="button">Convert to JSON</button><label class="checkline" style="flex:0 1 auto"><input type="checkbox" id="hdr" checked /> First row is headers</label>');
   $("#run",body).onclick=function(){
-    var rows=parseCSV($("#in").value);
-    if(!rows.length){$("#st").innerHTML=statusBox("err","No CSV data.");return}
-    var result;
-    if($("#hdr").checked){var head=rows[0]; result=rows.slice(1).map(function(r){var o={};head.forEach(function(h,i){o[h]=r[i]===undefined?"":r[i]});return o})}
-    else result=rows;
+    function fail(msg){$("#st").innerHTML=statusBox("err",msg);setOut("out","")}
+    var text=$("#in").value;
+    var tooBig=sizeError(text,SIZE_LIMITS.csv,"The CSV input");
+    if(tooBig){fail(tooBig);return}
+    if(!text.trim()){fail("No CSV data — paste some CSV first.");return}
+    var parsed=parseCSVInfo(text);
+    if(parsed.unclosedQuote){fail("The CSV has an unclosed quoted field (a \" with no closing \") — fix the quoting and try again.");return}
+    var rows=parsed.rows;
+    if(!rows.length){fail("No CSV data.");return}
+    var notes=[],result;
+    var width=rows[0].length;
+    if($("#hdr").checked){
+      var rawHead=rows[0],head=[],seenHead={},dupes=[],renamedEmpty=0;
+      rawHead.forEach(function(h,i){
+        var name=h;
+        if(name===""){name="column_"+(i+1);renamedEmpty++}
+        if(Object.prototype.hasOwnProperty.call(seenHead,name)){
+          var base=name,suffix=2;
+          while(Object.prototype.hasOwnProperty.call(seenHead,name+"_"+suffix))suffix++;
+          name=name+"_"+suffix;dupes.push(base+" (renamed to "+name+")");
+        }
+        seenHead[name]=1;head.push(name);
+      });
+      if(dupes.length)notes.push("duplicate header(s) renamed so no column is lost: "+dupes.join(", "));
+      if(renamedEmpty)notes.push(renamedEmpty+" empty header(s) named column_N");
+      if(width===1&&rows.length>1&&/[;\t]/.test(text.split("\n")[0]))
+        notes.push("only one column was found — if your file uses semicolons or tabs as separators, replace them with commas first");
+      var ragged=0,dropped=0,filled=0;
+      result=rows.slice(1).map(function(r){
+        if(r.length!==width){ragged++;if(r.length>width)dropped+=r.length-width;else filled+=width-r.length}
+        var o={};head.forEach(function(h,i){o[h]=r[i]===undefined?"":r[i]});return o;
+      });
+      if(ragged)notes.push(ragged+" ragged row(s) did not match the "+width+" header column(s)"+
+        (dropped?"; "+dropped+" extra cell(s) were dropped":"")+
+        (filled?"; "+filled+" missing cell(s) were filled with empty strings":""));
+    }else{
+      result=rows;
+      var widths={};rows.forEach(function(r){widths[r.length]=1});
+      if(Object.keys(widths).length>1)
+        notes.push("rows have differing lengths ("+Object.keys(widths).join(", ")+" cells) — the JSON arrays keep those lengths");
+    }
     setOut("out",JSON.stringify(result,null,2));
-    $("#st").innerHTML=statusBox("ok","Converted: "+result.length+" records ✓");
+    var summary="Converted: "+result.length+" records ✓";
+    $("#st").innerHTML=notes.length?statusBox("warn",summary+" Note: "+notes.join("; ")+".")
+      :statusBox("ok",summary);
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
 };
 /* JSONPath subset: $.a.b[0], $.a[*], $.a[?(@.price>10)] */
 function jsonpathQuery(root,path){
   if(path.charAt(0)!=="$")throw new Error("The query must start with $");
   var tokens=[],i=1;
   while(i<path.length){
-    if(path[i]==="."){i++; var m=/^[A-Za-z0-9_]+/.exec(path.slice(i)); if(!m)throw new Error("Invalid path at position "+i); tokens.push({t:"key",v:m[0]}); i+=m[0].length}
+    if(path[i]==="."){
+      if(path[i+1]==="."){ /* recursive descent: $..name or $..* */
+        i+=2;
+        if(path[i]==="*"){tokens.push({t:"descWild"}); i++}
+        else{var dm=/^[A-Za-z0-9_-]+/.exec(path.slice(i));
+          if(!dm)throw new Error("Recursive descent (..) must be followed by a key name or * at position "+i);
+          tokens.push({t:"desc",v:dm[0]}); i+=dm[0].length}
+      }else{
+        i++; var m=/^[A-Za-z0-9_-]+/.exec(path.slice(i));
+        if(!m)throw new Error("Invalid key at position "+i+" \u2014 use bracket notation like $['my key'] for keys with spaces or symbols");
+        tokens.push({t:"key",v:m[0]}); i+=m[0].length}
+    }
     else if(path[i]==="["){
       var end=path.indexOf("]",i); if(end<0)throw new Error("Unclosed bracket");
       var inner=path.slice(i+1,end).trim();
       if(inner==="*")tokens.push({t:"wild"});
-      else if(/^\d+$/.test(inner))tokens.push({t:"idx",v:parseInt(inner,10)});
+      else if(/^-?\d+$/.test(inner))tokens.push({t:"idx",v:parseInt(inner,10)}); /* [-1] = last element */
       else if(inner.indexOf("?(")===0){
         var fm=/^\?\(@\.([A-Za-z0-9_]+)\s*(>=|<=|==|!=|>|<)\s*(.+)\)$/.exec(inner);
         if(!fm)throw new Error("Unsupported filter syntax: "+inner);
@@ -1665,16 +1919,26 @@ function jsonpathQuery(root,path){
         else val=Number(raw);
         tokens.push({t:"filter",field:fm[1],op:fm[2],val:val});
       } else if(/^'.*'$/.test(inner)||/^".*"$/.test(inner))tokens.push({t:"key",v:inner.slice(1,-1)});
-      else throw new Error("Unsupported segment: ["+inner+"]");
+      else throw new Error("Unsupported segment ["+inner+"] \u2014 supported: [0], [-1], [*], ['key'], and filters like [?(@.price>10)]");
       i=end+1;
     } else throw new Error("Unexpected character at position "+i+": "+path[i]);
+  }
+  function collectDesc(node,key,out){
+    if(Array.isArray(node))node.forEach(function(v){collectDesc(v,key,out)});
+    else if(node&&typeof node==="object"){
+      if(key===null)Object.keys(node).forEach(function(k){out.push(node[k])});
+      else if(key in node)out.push(node[key]);
+      Object.keys(node).forEach(function(k){collectDesc(node[k],key,out)});
+    }
   }
   var current=[root];
   tokens.forEach(function(tok){
     var next=[];
     current.forEach(function(node){
       if(tok.t==="key"){if(node&&typeof node==="object"&&tok.v in node)next.push(node[tok.v])}
-      else if(tok.t==="idx"){if(Array.isArray(node)&&node[tok.v]!==undefined)next.push(node[tok.v])}
+      else if(tok.t==="idx"){if(Array.isArray(node)){var ix=tok.v<0?node.length+tok.v:tok.v; if(ix>=0&&ix<node.length)next.push(node[ix])}}
+      else if(tok.t==="desc")collectDesc(node,tok.v,next);
+      else if(tok.t==="descWild")collectDesc(node,null,next);
       else if(tok.t==="wild"){if(Array.isArray(node))next=next.concat(node);else if(node&&typeof node==="object")Object.keys(node).forEach(function(k){next.push(node[k])})}
       else if(tok.t==="filter"){if(Array.isArray(node))node.forEach(function(item){
         if(item&&typeof item==="object"&&tok.field in item){
@@ -1691,38 +1955,55 @@ function jsonpathQuery(root,path){
 BUILDERS["jsonpath"]=function(body){
   body.innerHTML='<label class="flabel">JSON data</label><textarea id="in" spellcheck="false">{"store":{"items":[{"name":"Book","price":8},{"name":"Bike","price":120},{"name":"Pen","price":3}]}}</textarea>'+
   '<label class="flabel">JSONPath query</label><input type="text" class="mono" id="q" value="$.store.items[?(@.price>10)]" />'+
-  '<div class="btnrow"><button class="btn" id="run" type="button">Run query</button><button class="btn secondary" id="cp" type="button">Copy output</button></div><div id="st"></div>'+outPre("out")+
-  '<p style="color:var(--muted);font-size:.9rem">Supports: <span class="mono">$.a.b</span>, <span class="mono">[0]</span>, <span class="mono">[*]</span>, and comparison filters <span class="mono">[?(@.field&gt;10)]</span> with operators &gt; &lt; &gt;= &lt;= == !=</p>';
+  '<div class="btnrow"><button class="btn" id="run" type="button">Run query</button></div><div id="st"></div>'+outPre("out")+
+  '<p style="color:var(--muted);font-size:.9rem">Supports: <span class="mono">$.a.b</span>, <span class="mono">$.weird-key</span>, <span class="mono">$[\'my key\']</span>, <span class="mono">$..name</span> (recursive), <span class="mono">[0]</span>, <span class="mono">[-1]</span> (from the end), <span class="mono">[*]</span>, and comparison filters <span class="mono">[?(@.field&gt;10)]</span> with operators &gt; &lt; &gt;= &lt;= == !=</p>';
   $("#run",body).onclick=function(){
+    var tooBig=sizeError($("#in").value,SIZE_LIMITS.json,"The JSON input");
+    if(tooBig){$("#st").innerHTML=statusBox("err",tooBig);setOut("out","");return}
     var r=parseJsonErr($("#in").value);
-    if(!r.ok){$("#st").innerHTML=statusBox("err","That is not valid JSON — check for missing quotes, commas, or brackets.");return}
+    if(!r.ok){$("#st").innerHTML=statusBox("err","That is not valid JSON — check for missing quotes, commas, or brackets.");setOut("out","");return}
     try{var res=jsonpathQuery(r.value,$("#q").value.trim()); setOut("out",JSON.stringify(res,null,2)); $("#st").innerHTML=statusBox("ok","Matching results: "+res.length)}
-    catch(e){$("#st").innerHTML=statusBox("err","That input could not be converted — check it matches the format this tool expects."); setOut("out","")}
+    catch(e){$("#st").innerHTML=statusBox("err","Invalid JSONPath query: "+e.message); setOut("out","")}
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
 };
 ;
 "use strict";
 BUILDERS["base64"]=function(body){
   body.innerHTML='<label class="flabel">Text</label><textarea id="in" placeholder="Type text to encode, or paste Base64 to decode…" spellcheck="false"></textarea>'+
   '<label class="checkline"><input type="checkbox" id="urlsafe" /> URL-safe format (replace +/ with -_)</label>'+
-  '<div class="btnrow"><button class="btn" id="enc" type="button">Encode</button><button class="btn" id="dec" type="button">Decode</button><button class="btn secondary" id="cp" type="button">Copy output</button></div>'+
+  '<div class="btnrow"><button class="btn" id="enc" type="button">Encode</button><button class="btn" id="dec" type="button">Decode</button></div>'+
   '<div id="st"></div>'+outPre("out")+
+  '<p class="note">Input limit: '+fmtCount(SIZE_LIMITS.base64)+' characters (files up to 10 MB). Decoding requires valid UTF-8 text — binary data that is not UTF-8 is reported as an error, not shown with replacement characters.</p>'+
   '<label class="flabel">Or: convert a file to Base64 (stays on your device)</label><input type="file" id="file" /><div id="fout"></div>';
   $("#enc",body).onclick=function(){
+    var tooBig=sizeError($("#in").value,SIZE_LIMITS.base64,"The text input");
+    if(tooBig){setOut("out","");$("#st").innerHTML=statusBox("err",tooBig);return}
     try{var s=b64encodeUtf8($("#in").value); if($("#urlsafe").checked)s=s.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
       setOut("out",s); $("#st").innerHTML=statusBox("ok","Encoded ✓")}catch(e){setOut("out",""); $("#st").innerHTML=statusBox("err","That input could not be encoded — try a smaller input.")}
   };
   $("#dec",body).onclick=function(){
-    try{var s=$("#in").value.trim(); if(/[-_]/.test(s)){s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4)s+="="}
-      setOut("out",b64decodeUtf8(s)); $("#st").innerHTML=statusBox("ok","Decoded ✓")}
-    catch(e){$("#st").innerHTML=statusBox("err","That is not valid Base64 — paste only Base64 characters (A–Z, a–z, 0–9, +, /, =)."); setOut("out","")}
+    var raw=$("#in").value;
+    var tooBig=sizeError(raw,SIZE_LIMITS.base64,"The Base64 input");
+    if(tooBig){setOut("out","");$("#st").innerHTML=statusBox("err",tooBig);return}
+    var s=raw.trim().replace(/\s/g,"");
+    if(/[-_]/.test(s)){s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4)s+="="}
+    if(!s||!/^[A-Za-z0-9+/]+={0,2}$/.test(s)||s.length%4===1){
+      setOut("out","");
+      $("#st").innerHTML=statusBox("err","That is not valid Base64 — paste only Base64 characters (A–Z, a–z, 0–9, +, /, =).");
+      return;
+    }
+    try{
+      setOut("out",b64decodeUtf8(s)); $("#st").innerHTML=statusBox("ok","Decoded ✓");
+    }catch(e){
+      setOut("out","");
+      $("#st").innerHTML=statusBox("err","That Base64 decodes to bytes that are not valid UTF-8 text, so it cannot be shown as text here.");
+    }
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
   $("#file",body).addEventListener("change",function(ev){
     var f=ev.target.files[0]; if(!f)return;
+    if(f.size>10*1024*1024){$("#fout").innerHTML=statusBox("err","That file is larger than the 10 MB limit for this tool.");return}
     var r=new FileReader();
-    r.onload=function(){$("#fout").innerHTML='<div class="btnrow"><button class="btn secondary" id="fcp" type="button">Copy file Base64 ('+f.name+', '+f.size+' bytes)</button></div>';
+    r.onload=function(){$("#fout").innerHTML='<div class="btnrow"><button class="btn secondary" id="fcp" type="button">Copy file Base64 ('+esc(f.name)+', '+f.size+' bytes)</button></div>';
       $("#fcp").onclick=function(e){copyText(String(r.result).split(",")[1]||String(r.result),e.target)}};
     r.readAsDataURL(f);
   });
@@ -1733,6 +2014,7 @@ BUILDERS["hash"]=function(body){
   '<div class="row"><div><label class="flabel">Algorithm</label><select id="algo"><option value="MD5">MD5 (integrity only)</option><option value="SHA-1">SHA-1</option><option value="SHA-256" selected>SHA-256</option><option value="SHA-384">SHA-384</option><option value="SHA-512">SHA-512</option></select></div>'+
   '<div class="shrink"><button class="btn" id="run" type="button">Compute hash</button></div></div>'+
   '<div id="st"></div>'+outPre("out")+
+  '<p class="note">Text limit: '+fmtCount(SIZE_LIMITS.hash)+' characters.</p>'+
   '<label class="flabel">Or hash a file</label><input type="file" id="file" /><div id="fst"></div>';
   function digest(text,algo){
     if(algo==="MD5")return Promise.resolve(md5(text));
@@ -1740,7 +2022,10 @@ BUILDERS["hash"]=function(body){
   }
   $("#run",body).onclick=function(){
     var algo=$("#algo").value;
-    digest($("#in").value,algo).then(function(h){setOut("out",h); $("#st").innerHTML=statusBox("ok",algo+" · "+h.length*4+" bits")});
+    var tooBig=sizeError($("#in").value,SIZE_LIMITS.hash,"The text input");
+    if(tooBig){setOut("out","");$("#st").innerHTML=statusBox("err",tooBig);return}
+    digest($("#in").value,algo).then(function(h){setOut("out",h); $("#st").innerHTML=statusBox("ok",algo+" · "+h.length*4+" bits")})
+    .catch(function(){setOut("out","");$("#st").innerHTML=statusBox("err","The hash could not be computed in this browser — try a smaller input or a different algorithm.")});
   };
   $("#file",body).addEventListener("change",function(ev){
     var f=ev.target.files[0]; if(!f)return; var algo=$("#algo").value;
@@ -1750,7 +2035,7 @@ BUILDERS["hash"]=function(body){
     });
   });
 };
-/* ----- 7. JWT Decoder (+ Encode / Verify tabs) ----- */
+/* ----- 7. JWT Decoder (+ Encode / Verify sections) ----- */
 BUILDERS["jwt"]=function(body){
   body.innerHTML=statusBox("warn","Decoding is NOT verification — a decoded token can be forged. Verify the signature before trusting any claim, and never paste a live production token here.")+
   encTabBar([["decode","Decode",true],["encode","Encode",false],["verify","Verify",false]])+
@@ -1763,24 +2048,35 @@ BUILDERS["jwt"]=function(body){
   '<label class="flabel">Header (JSON)</label><textarea id="e-head" spellcheck="false" style="min-height:70px">{"alg":"HS256","typ":"JWT"}</textarea>'+
   '<label class="flabel">Payload (JSON)</label><textarea id="e-pay" spellcheck="false" style="min-height:110px">{"sub":"1234567890","name":"John Doe","iat":1516239022}</textarea>'+
   '<div class="row"><div><label class="flabel">Algorithm</label><select id="e-alg"><option value="HS256" selected>HS256</option><option value="HS384">HS384</option><option value="HS512">HS512</option></select></div>'+
-  '<div><label class="flabel">Secret</label><input type="password" class="mono" id="e-secret" placeholder="HMAC secret…" spellcheck="false" /></div>'+
-  '<div class="shrink"><button class="btn secondary" id="e-show" type="button">Show</button></div></div>'+
+  '<div><label class="flabel">Secret</label><input type="password" class="mono" id="e-secret" placeholder="HMAC secret…" spellcheck="false" autocomplete="off" /></div>'+
+  '<div class="shrink"><button class="btn secondary" id="e-show" type="button" aria-label="Show secret" aria-pressed="false">Show</button></div></div>'+
   '<div class="btnrow"><button class="btn" id="e-sign" type="button">Sign token</button>'+
   '<button class="btn secondary" id="e-cp" type="button">Copy token</button></div>'+
   '<div id="e-st"></div><label class="flabel">Signed token</label>'+outPre("e-out")+
-  bdNote("HMAC signing only in this tab — RS/PS/ES signing needs a private key and is not offered (verify them in the Verify tab). The alg in the header is set from the selector.")+
+  bdNote("HMAC signing only in this section — RS/PS/ES signing needs a private key and is not offered (verify them in the Verify section). The alg in the header is set from the selector.")+
   '</div>'+
   '<div id="panel-verify" class="hidden">'+
   '<label class="flabel">JWT token</label><textarea id="v-token" placeholder="Paste a JWT token here…" spellcheck="false" style="min-height:90px"></textarea>'+
   '<label class="flabel">Verification key</label><select id="v-mode"><option value="hmac" selected>HMAC secret (HS256/384/512)</option><option value="pubkey">Public key (RS/PS/ES/EdDSA — PEM or JWK)</option></select>'+
-  '<div id="v-secretWrap"><label class="flabel">Secret</label><input type="password" class="mono" id="v-secret" placeholder="HMAC secret…" spellcheck="false" /></div>'+
+  '<div id="v-secretWrap"><label class="flabel">Secret</label><input type="password" class="mono" id="v-secret" placeholder="HMAC secret…" spellcheck="false" autocomplete="off" /></div>'+
   '<div id="v-pubWrap" class="hidden"><label class="flabel">Public key (PEM or JWK)</label><textarea id="v-pubkey" placeholder="Paste a public key (PEM or JWK)…" spellcheck="false" style="min-height:80px"></textarea></div>'+
   '<div class="btnrow"><button class="btn" id="v-run" type="button">Verify signature</button></div>'+
   '<div id="v-st"></div><div id="v-meta"></div><label class="flabel">Payload</label>'+outPre("v-out")+
   bdNote("Verification is done locally with the key you paste.")+
   '</div>';
   encTabs(body,["decode","encode","verify"]);
-  /* ---- Decode tab (unchanged behaviour) ---- */
+  /* exp/iat/nbf must be NumericDates (seconds since epoch). Anything else
+     (a string, an absurd magnitude) makes the claim invalid, not "Valid". */
+  function jwtDateClaim(payload,name){
+    if(!(name in payload))return null;
+    var v=payload[name];
+    if(typeof v!=="number"||!isFinite(v)||v>253402300799||v<-62167219200)
+      return {valid:false};
+    var d=new Date(v*1000);
+    if(isNaN(d.getTime()))return {valid:false};
+    return {valid:true,date:d,seconds:v};
+  }
+  /* ---- Decode section (unchanged behavior) ---- */
   $("#sample",body).onclick=function(){$("#in").value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjE4OTE2MjM5MDJ9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"; $("#run").click()};
   $("#run",body).onclick=function(){
     var parts=$("#in").value.trim().split(".");
@@ -1789,22 +2085,43 @@ BUILDERS["jwt"]=function(body){
     try{
       var header=JSON.parse(b64urlDecode(parts[0])), payload=JSON.parse(b64urlDecode(parts[1]));
       setOut("hout",JSON.stringify(header,null,2)); setOut("pout",JSON.stringify(payload,null,2));
-      var cells="";
-      if(payload.exp){var d=new Date(payload.exp*1000); var expired=Date.now()>payload.exp*1000;
-        cells+='<div class="cell"><div class="k">Expiry (exp)</div><div class="v">'+esc(d.toLocaleString())+'</div></div>';
-        cells+='<div class="cell"><div class="k">Status</div><div class="v">'+(expired?"Expired":"Valid")+'</div></div>';}
-      if(payload.iat)cells+='<div class="cell"><div class="k">Issued at (iat)</div><div class="v">'+esc(new Date(payload.iat*1000).toLocaleString())+'</div></div>';
+      var cells="",claimProblems=[];
+      var expClaim=jwtDateClaim(payload,"exp");
+      if(expClaim){
+        if(!expClaim.valid){
+          claimProblems.push("exp is not a valid NumericDate");
+          cells+='<div class="cell"><div class="k">Expiry (exp)</div><div class="v">Invalid exp claim</div></div>';
+          cells+='<div class="cell"><div class="k">Status</div><div class="v">Invalid</div></div>';
+        }else{
+          var expired=Date.now()>expClaim.seconds*1000;
+          cells+='<div class="cell"><div class="k">Expiry (exp)</div><div class="v">'+esc(expClaim.date.toLocaleString())+'</div></div>';
+          cells+='<div class="cell"><div class="k">Status</div><div class="v">'+(expired?"Expired":"Valid")+'</div></div>';
+        }
+      }
+      var iatClaim=jwtDateClaim(payload,"iat");
+      if(iatClaim){
+        if(!iatClaim.valid){claimProblems.push("iat is not a valid NumericDate");
+          cells+='<div class="cell"><div class="k">Issued at (iat)</div><div class="v">Invalid iat claim</div></div>';}
+        else cells+='<div class="cell"><div class="k">Issued at (iat)</div><div class="v">'+esc(iatClaim.date.toLocaleString())+'</div></div>';
+      }
+      var nbfClaim=jwtDateClaim(payload,"nbf");
+      if(nbfClaim&&!nbfClaim.valid)claimProblems.push("nbf is not a valid NumericDate");
       if(payload.sub)cells+='<div class="cell"><div class="k">Subject (sub)</div><div class="v">'+esc(payload.sub)+'</div></div>';
       if(header.alg)cells+='<div class="cell"><div class="k">Signing algorithm (alg)</div><div class="v">'+esc(header.alg)+'</div></div>';
       $("#meta").innerHTML=cells?'<div class="kv">'+cells+"</div>":"";
-      $("#st").innerHTML=statusBox("ok","Token decoded ✓ (the signature itself was not verified)");
+      $("#st").innerHTML=claimProblems.length
+        ?statusBox("warn","Token decoded, but it has invalid date claim(s): "+claimProblems.join("; ")+". Treat this token as invalid. (The signature itself was not verified.)")
+        :statusBox("ok","Token decoded ✓ (the signature itself was not verified)");
     }catch(e){clearJwt();$("#st").innerHTML=statusBox("err","That token could not be decoded — paste a complete JWT with three dot-separated parts.")}
   };
-  /* ---- Encode tab (HMAC only) ---- */
+  /* ---- Encode section (HMAC only) ---- */
   $("#e-show",body).onclick=function(e){
     var inp=$("#e-secret",body);
     inp.type=inp.type==="password"?"text":"password";
-    e.target.textContent=inp.type==="password"?"Show":"Hide";
+    var shown=inp.type!=="password";
+    e.target.textContent=shown?"Hide":"Show";
+    e.target.setAttribute("aria-pressed",shown?"true":"false");
+    e.target.setAttribute("aria-label",shown?"Hide secret":"Show secret");
   };
   $("#e-cp",body).onclick=function(e){copyText($("#e-out",body).textContent,e.target)};
   function encHmacSignBytes(keyText,msg,algo){
@@ -1831,7 +2148,7 @@ BUILDERS["jwt"]=function(body){
       setOut("e-out","");
     });
   };
-  /* ---- Verify tab ---- */
+  /* ---- Verify section ---- */
   $("#v-mode",body).addEventListener("change",function(){
     var pub=$("#v-mode",body).value==="pubkey";
     $("#v-secretWrap",body).classList.toggle("hidden",pub);
@@ -1885,12 +2202,20 @@ BUILDERS["jwt"]=function(body){
       setOut("v-out",JSON.stringify(payload,null,2));
       var cells='<div class="cell"><div class="k">Algorithm</div><div class="v">'+esc(alg)+'</div></div>';
       cells+='<div class="cell"><div class="k">Signature</div><div class="v">'+(valid?"Valid ✓":"Invalid ✗")+'</div></div>';
-      if(payload.exp){
-        var expired=Date.now()>payload.exp*1000;
-        cells+='<div class="cell"><div class="k">Expiry (exp)</div><div class="v">'+esc(new Date(payload.exp*1000).toLocaleString())+'</div></div>';
-        cells+='<div class="cell"><div class="k">Status</div><div class="v">'+(expired?"Expired":"Valid")+'</div></div>';
+      var expClaim=jwtDateClaim(payload,"exp");
+      if(expClaim){
+        if(!expClaim.valid){
+          cells+='<div class="cell"><div class="k">Expiry (exp)</div><div class="v">Invalid exp claim</div></div>';
+          cells+='<div class="cell"><div class="k">Status</div><div class="v">Invalid</div></div>';
+        }else{
+          var expired=Date.now()>expClaim.seconds*1000;
+          cells+='<div class="cell"><div class="k">Expiry (exp)</div><div class="v">'+esc(expClaim.date.toLocaleString())+'</div></div>';
+          cells+='<div class="cell"><div class="k">Status</div><div class="v">'+(expired?"Expired":"Valid")+'</div></div>';
+        }
       }
-      if(payload.iat)cells+='<div class="cell"><div class="k">Issued at (iat)</div><div class="v">'+esc(new Date(payload.iat*1000).toLocaleString())+'</div></div>';
+      var iatClaim=jwtDateClaim(payload,"iat");
+      if(iatClaim)cells+='<div class="cell"><div class="k">Issued at (iat)</div><div class="v">'+
+        (iatClaim.valid?esc(iatClaim.date.toLocaleString()):"Invalid iat claim")+'</div></div>';
       $("#v-meta",body).innerHTML='<div class="kv">'+cells+"</div>";
       $("#v-st",body).innerHTML=valid?statusBox("ok","Signature is VALID ✓ — the token verifies with this key."):statusBox("err","Signature is INVALID ✗ — do not trust this token.");
     }
@@ -1901,8 +2226,13 @@ BUILDERS["jwt"]=function(body){
       var hash={"HS256":"SHA-256","HS384":"SHA-384","HS512":"SHA-512"}[alg];
       if(!hash){$("#v-st",body).innerHTML=statusBox("err","This algorithm is not supported in this browser: "+alg+".");return}
       encHmacSignBytes(secret,signingInput,hash).then(function(sig){
-        /* Demo-grade comparison of the full Base64url strings. */
-        showResult(encB64UrlEncode(sig)===parts[2]);
+        /* Constant-time comparison of the raw signature bytes: always
+           scan the full length so timing does not leak how many leading
+           bytes matched. */
+        var a=new Uint8Array(sig),diff=a.length^sigBytes.length;
+        for(var i=0;i<Math.max(a.length,sigBytes.length);i++)
+          diff|=(a[i]||0)^(sigBytes[i]||0);
+        showResult(diff===0);
       }).catch(function(){
         $("#v-st",body).innerHTML=statusBox("err","Could not verify the token in this browser.");
       });
@@ -1952,23 +2282,41 @@ BUILDERS["password"]=function(body){
   '<label class="checkline"><input type="checkbox" id="digits" checked /> Digits (0-9)</label>'+
   '<label class="checkline"><input type="checkbox" id="symbols" checked /> Symbols (!@#$…)</label>'+
   '<label class="checkline"><input type="checkbox" id="noamb" /> Exclude look-alike characters (0/O, 1/l)</label>'+
-  '<div class="btnrow"><button class="btn" id="run" type="button">Generate password</button><button class="btn secondary" id="cp" type="button">Copy</button></div>'+
+  '<div class="btnrow"><button class="btn" id="run" type="button">Generate password</button></div>'+
   outPre("out")+'<div class="meter"><i id="meterBar"></i></div><p id="strength" style="font-size:.92rem;color:var(--muted)"></p><div id="st"></div>';
   $("#len",body).addEventListener("input",function(){$("#lenVal").textContent=$("#len").value});
   $("#run",body).onclick=function(){
-    var sets=""; if($("#lower").checked)sets+="abcdefghijklmnopqrstuvwxyz"; if($("#upper").checked)sets+="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    if($("#digits").checked)sets+="0123456789"; if($("#symbols").checked)sets+="!@#$%^&*()-_=+[]{}<>?";
-    if($("#noamb").checked)sets=sets.replace(/[0O1lI|]/g,"");
-    if(!sets){$("#st").innerHTML=statusBox("err","Select at least one character set.");return}
+    var classes=[];
+    if($("#lower").checked)classes.push("abcdefghijklmnopqrstuvwxyz");
+    if($("#upper").checked)classes.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+    if($("#digits").checked)classes.push("0123456789");
+    if($("#symbols").checked)classes.push("!@#$%^&*()-_=+[]{}<>?");
+    if($("#noamb").checked)classes=classes.map(function(c){return c.replace(/[0O1lI|]/g,"")})
+      .filter(function(c){return c.length>0});
+    var sets=classes.join("");
+    if(!sets){$("#st").innerHTML=statusBox("err","Select at least one character set.");
+      setOut("out","");$("#meterBar").style.width="0%";$("#strength").textContent="";return}
     $("#st").innerHTML="";
-    var len=parseInt($("#len").value,10); var arr=new Uint32Array(len); crypto.getRandomValues(arr);
-    var pw=""; for(var i=0;i<len;i++)pw+=sets[arr[i]%sets.length];
+    var len=parseInt($("#len").value,10);
+    /* Unbiased index via rejection sampling (plain % would favour the
+       first characters of the set). */
+    function randIdx(n){
+      var limit=Math.floor(4294967296/n)*n,buf=new Uint32Array(1),x;
+      do{crypto.getRandomValues(buf);x=buf[0]}while(x>=limit);
+      return x%n;
+    }
+    /* Guarantee at least one character from every selected class, fill
+       the rest from the union, then Fisher\u2013Yates shuffle so the
+       guaranteed characters are not in predictable positions. */
+    var chars=classes.map(function(c){return c[randIdx(c.length)]});
+    while(chars.length<len)chars.push(sets[randIdx(sets.length)]);
+    for(var i=chars.length-1;i>0;i--){var j=randIdx(i+1),tmp=chars[i];chars[i]=chars[j];chars[j]=tmp}
+    var pw=chars.join("");
     setOut("out",pw);
     var entropy=len*Math.log2(sets.length);
     $("#meterBar").style.width=Math.min(100,entropy/1.4)+"%";
     $("#strength").textContent="Approximate strength: "+Math.round(entropy)+" bits of entropy — "+(entropy<50?"weak":entropy<80?"medium":entropy<110?"strong":"excellent");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
   $("#run",body).click();
 };
 ;
@@ -1978,25 +2326,108 @@ BUILDERS["regex"]=function(body){
   '<div><label class="flabel">Flags</label><input type="text" class="mono" id="flags" value="g" /></div></div>'+
   '<label class="flabel">Test text</label><textarea id="in" spellcheck="false" style="min-height:90px">Contact ali@example.com or sara@test.org for details.</textarea>'+
   '<label class="flabel">Replace with (optional — use $1 for groups)</label><input type="text" class="mono" id="rep" placeholder="Leave empty to only test" />'+
-  '<div class="btnrow"><button class="btn" id="run" type="button">Test</button></div><div id="st"></div><div id="hl"></div><div id="groups"></div>'+outPre("out");
-  $("#run",body).onclick=function(){
-    var re; try{re=new RegExp($("#pat").value,$("#flags").value)}catch(e){$("#st").innerHTML=statusBox("err","That is not a valid regular expression — check brackets, parentheses, and backslash escapes.");return}
-    var text=$("#in").value; var matches=[]; var m;
-    var global=re.global; var guard=0;
-    while((m=re.exec(text))!==null&&guard++<1000){matches.push(m); if(!global)break; if(m[0]==="")re.lastIndex++}
-    $("#st").innerHTML=statusBox(matches.length?"ok":"warn","Matches: "+matches.length);
-    var hlHtml="",last=0,sorted=matches.slice().sort(function(a,b){return a.index-b.index});
-    sorted.forEach(function(mm){ if(mm.index<last)return; hlHtml+=esc(text.slice(last,mm.index))+"<mark>"+esc(mm[0])+"</mark>"; last=mm.index+mm[0].length });
+  '<div class="btnrow"><button class="btn" id="run" type="button">Test</button></div><div id="st"></div><div id="hl"></div><div id="groups"></div>'+outPre("out")+
+  '<p class="note">Matching runs in a Web Worker with a 1.5-second timeout, so a catastrophic pattern (for example (a+)+$ on a long run of a\u2019s) is stopped instead of freezing the page. Limits: pattern '+fmtCount(SIZE_LIMITS.regexPattern)+' characters, test text '+fmtCount(SIZE_LIMITS.regexText)+' characters, at most 1,000 matches listed. Without the g flag only the first match is reported; the m flag only makes ^ and $ match at line boundaries.</p>';
+  var MATCH_CAP=1000,TIMEOUT_MS=1500,runToken=0;
+  function clearResults(){$("#hl",body).innerHTML="";$("#groups",body).innerHTML="";setOut("out","")}
+  function fail(msg){clearResults();$("#st",body).innerHTML=statusBox("err",msg)}
+  /* Same matching code runs in the worker and in the no-Worker fallback. */
+  function regexRunLocal(pat,flags,text,rep){
+    var re=new RegExp(pat,flags),matches=[],m,capped=false;
+    while((m=re.exec(text))!==null){
+      if(matches.length>=MATCH_CAP){capped=true;break}
+      matches.push({index:m.index,parts:Array.prototype.slice.call(m)});
+      if(!re.global)break;
+      if(m[0]==="")re.lastIndex++;
+    }
+    var replaced=null;
+    if(rep!=="")replaced=text.replace(new RegExp(pat,flags),rep);
+    return {matches:matches,capped:capped,replaced:replaced};
+  }
+  var WORKER_SRC="self.onmessage=function(e){var d=e.data;try{"+
+    "var re=new RegExp(d.pat,d.flags),matches=[],m,capped=false;"+
+    "while((m=re.exec(d.text))!==null){"+
+    "if(matches.length>=1000){capped=true;break}"+
+    "matches.push({index:m.index,parts:Array.prototype.slice.call(m)});"+
+    "if(!re.global)break;if(m[0]==='')re.lastIndex++;}"+
+    "var replaced=null;if(d.rep!=='')replaced=d.text.replace(new RegExp(d.pat,d.flags),d.rep);"+
+    "self.postMessage({ok:true,matches:matches,capped:capped,replaced:replaced});"+
+    "}catch(err){self.postMessage({ok:false,error:String(err&&err.message||err)})}};";
+  function showResults(result,text,flags){
+    var matches=result.matches;
+    var countText=result.capped?"Matches: 1,000+ (capped) — only the first 1,000 are listed"
+      :"Matches: "+matches.length;
+    if(flags.indexOf("g")<0&&matches.length)
+      countText+=" (first match only — add the g flag to find all matches"+
+        (flags.indexOf("m")>-1?"; m alone only makes ^ and $ match at line boundaries":"")+")";
+    $("#st",body).innerHTML=statusBox(matches.length?"ok":"warn",countText);
+    var hlHtml="",last=0;
+    matches.forEach(function(mm){
+      if(mm.index<last)return;
+      hlHtml+=esc(text.slice(last,mm.index))+"<mark>"+esc(mm.parts[0])+"</mark>";
+      last=mm.index+mm.parts[0].length;
+    });
     hlHtml+=esc(text.slice(last));
-    $("#hl").innerHTML='<label class="flabel">Text with matches highlighted</label><div class="mdpreview" style="text-align:left;white-space:pre-wrap">'+hlHtml+"</div>";
-    if(matches.length&&matches[0].length>1){
-      var rows=matches.map(function(mm,i){return "<tr><td>"+(i+1)+"</td>"+mm.slice(1).map(function(g){return '<td class="mono">'+esc(g===undefined?"—":g)+"</td>"}).join("")+"</tr>"}).join("");
-      var head="<tr><th>#</th>"+matches[0].slice(1).map(function(_,i){return "<th>$"+(i+1)+"</th>"}).join("")+"</tr>";
-      $("#groups").innerHTML='<label class="flabel">Capture groups</label><div style="overflow:auto"><table class="data">'+head+rows+"</table></div>";
-    } else $("#groups").innerHTML="";
-    var rep=$("#rep").value;
-    if(rep!==""){ try{setOut("out",text.replace(new RegExp($("#pat").value,$("#flags").value),rep))}catch(e){setOut("out","")} }
-    else setOut("out",matches.map(function(mm){return mm[0]}).join("\n"));
+    $("#hl",body).innerHTML='<label class="flabel">Text with matches highlighted</label><div class="mdpreview" style="text-align:left;white-space:pre-wrap">'+hlHtml+"</div>";
+    if(matches.length&&matches[0].parts.length>1){
+      var rows=matches.map(function(mm,i){return "<tr><td>"+(i+1)+"</td>"+mm.parts.slice(1).map(function(g){return '<td class="mono">'+esc(g===undefined?"—":g)+"</td>"}).join("")+"</tr>"}).join("");
+      var head="<tr><th>#</th>"+matches[0].parts.slice(1).map(function(_,i){return "<th>$"+(i+1)+"</th>"}).join("")+"</tr>";
+      $("#groups",body).innerHTML='<label class="flabel">Capture groups</label><div style="overflow:auto"><table class="data">'+head+rows+"</table></div>";
+    } else $("#groups",body).innerHTML="";
+    if(result.replaced!==null&&result.replaced!==undefined)setOut("out",result.replaced);
+    else setOut("out",matches.map(function(mm){return mm.parts[0]}).join("\n"));
+  }
+  $("#run",body).onclick=function(){
+    var pat=$("#pat",body).value,flags=$("#flags",body).value,
+        text=$("#in",body).value,rep=$("#rep",body).value;
+    var tooBig=sizeError(pat,SIZE_LIMITS.regexPattern,"The pattern")||
+               sizeError(text,SIZE_LIMITS.regexText,"The test text");
+    if(tooBig){fail(tooBig);return}
+    try{new RegExp(pat,flags)}
+    catch(e){fail("That is not a valid regular expression — check brackets, parentheses, backslash escapes, and flags.");return}
+    var token=++runToken,btn=$("#run",body);
+    function finish(){if(token===runToken){btn.disabled=false;btn.textContent="Test"}}
+    btn.disabled=true;btn.textContent="Testing…";
+    var worker=null,url=null;
+    try{
+      if(typeof Worker==="undefined"||typeof Blob==="undefined"||!URL.createObjectURL)
+        throw new Error("Worker unavailable");
+      url=URL.createObjectURL(new Blob([WORKER_SRC],{type:"text/javascript"}));
+      worker=new Worker(url);
+    }catch(e){worker=null}
+    if(!worker){
+      /* Fallback for browsers/contexts without Workers: run inline. */
+      try{showResults(regexRunLocal(pat,flags,text,rep),text,flags)}
+      catch(e2){fail("That pattern could not be run — check it and try again.")}
+      finish();return;
+    }
+    var settled=false;
+    var timer=setTimeout(function(){
+      if(settled)return;settled=true;
+      try{worker.terminate()}catch(e){}
+      if(url)URL.revokeObjectURL(url);
+      if(token===runToken)
+        fail("Pattern too slow — matching was stopped after 1.5 seconds. This usually means catastrophic backtracking (for example nested quantifiers like (a+)+). Simplify the pattern or shorten the test text.");
+      finish();
+    },TIMEOUT_MS);
+    worker.onmessage=function(e){
+      if(settled)return;settled=true;clearTimeout(timer);
+      try{worker.terminate()}catch(err){}
+      if(url)URL.revokeObjectURL(url);
+      if(token!==runToken){finish();return}
+      if(e.data&&e.data.ok)showResults(e.data,text,flags);
+      else fail("That pattern could not be run — check it and try again.");
+      finish();
+    };
+    worker.onerror=function(){
+      if(settled)return;settled=true;clearTimeout(timer);
+      try{worker.terminate()}catch(err){}
+      if(url)URL.revokeObjectURL(url);
+      if(token===runToken)
+        fail("The matching worker could not start in this browser — try a shorter pattern or test text.");
+      finish();
+    };
+    worker.postMessage({pat:pat,flags:flags,text:text,rep:rep});
   };
 };
 BUILDERS["diff"]=function(body){
@@ -2006,7 +2437,7 @@ BUILDERS["diff"]=function(body){
   $("#run",body).onclick=function(){
     var a=$("#a").value.split("\n"), b=$("#b").value.split("\n");
     var n=a.length,m=b.length;
-    if(n*m>400000){$("#st").innerHTML=statusBox("err","The texts are too large to compare in the browser (limit ~400,000 cells).");return}
+    if(n*m>400000){$("#st").innerHTML=statusBox("err","The texts are too large to compare in the browser (limit ~400,000 cells).");$("#diffout").innerHTML="";return}
     var dp=[]; for(var i=0;i<=n;i++){dp.push(new Array(m+1).fill(0))}
     for(var i2=n-1;i2>=0;i2--)for(var j=m-1;j>=0;j--)dp[i2][j]=a[i2]===b[j]?dp[i2+1][j+1]+1:Math.max(dp[i2+1][j],dp[i2][j+1]);
     var html="",x=0,y=0,adds=0,dels=0;
@@ -2152,38 +2583,35 @@ function jsSyntaxCheck(src){
 }
 BUILDERS["js-format"]=function(body){
   ioPanel(body,"in","function add(a,b){return a+b;} if(add(1,2)>2){console.log('big');}","out",
-   '<button class="btn" id="run" type="button">Format</button><button class="btn secondary" id="cp" type="button">Copy output</button>');
+   '<button class="btn" id="run" type="button">Format</button>');
   $("#run",body).onclick=function(){
     var src=$("#in").value; var synErr=jsSyntaxCheck(src);
     if(synErr){$("#st").innerHTML=statusBox("err","Invalid JavaScript code: "+synErr);setOut("out","");return}
     setOut("out",jsBeautify(src)); $("#st").innerHTML=statusBox("ok","Formatted ✓ (lightweight built-in formatter — for full formatting use Prettier)")
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
 };
 BUILDERS["js-minify"]=function(body){
   ioPanel(body,"in","// comment\nfunction add(a, b) {\n  return a + b;\n}","out",
-   '<button class="btn" id="run" type="button">Minify</button><button class="btn secondary" id="cp" type="button">Copy output</button>');
+   '<button class="btn" id="run" type="button">Minify</button>');
   $("#run",body).onclick=function(){
     var src=stripCommentsMinify($("#in").value);
     var min=src.replace(/\s+/g," ").replace(/\s*([{}();,=+\-*\/%<>&|!?:])\s*/g,"$1").trim();
     setOut("out",min);
     $("#st").innerHTML=statusBox("ok","From "+$("#in").value.length+" to "+min.length+" characters (saved "+Math.max(0,Math.round((1-min.length/Math.max(1,$("#in").value.length))*100))+"%) — safe minification, no variable renaming");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
 };
 BUILDERS["css-minify"]=function(body){
   ioPanel(body,"in","/* header */\n.card {\n  color: #333;\n  margin: 0 auto;\n}","out",
-   '<button class="btn" id="run" type="button">Minify CSS</button><button class="btn secondary" id="cp" type="button">Copy output</button>');
+   '<button class="btn" id="run" type="button">Minify CSS</button>');
   $("#run",body).onclick=function(){
     var min=$("#in").value.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\s+/g," ").replace(/\s*([{}:;,>~+])\s*/g,"$1").replace(/;}/g,"}").trim();
     setOut("out",min);
     $("#st").innerHTML=statusBox("ok","From "+$("#in").value.length+" to "+min.length+" characters");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
 };
 BUILDERS["html-minify"]=function(body){
   ioPanel(body,"in","<!-- comment -->\n<div>\n  <p>Hello</p>\n</div>","out",
-   '<button class="btn" id="run" type="button">Minify HTML</button><label class="checkline" style="flex:0 1 auto"><input type="checkbox" id="keepc" /> Keep comments</label><button class="btn secondary" id="cp" type="button">Copy output</button>');
+   '<button class="btn" id="run" type="button">Minify HTML</button><label class="checkline" style="flex:0 1 auto"><input type="checkbox" id="keepc" /> Keep comments</label>');
   $("#run",body).onclick=function(){
     var h=$("#in").value;
     if(!$("#keepc").checked)h=h.replace(/<!--[\s\S]*?-->/g,"");
@@ -2191,7 +2619,6 @@ BUILDERS["html-minify"]=function(body){
     setOut("out",min);
     $("#st").innerHTML=statusBox("ok","From "+$("#in").value.length+" to "+min.length+" characters");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
 };
 ;
 "use strict";
@@ -2236,7 +2663,7 @@ BUILDERS["fake-data"]=function(body){
   '<div><label class="flabel">Count</label><input type="number" id="count" value="5" min="1" max="200" /></div>'+
   '<div><label class="flabel">Format</label><select id="fmt"><option value="json">JSON</option><option value="csv">CSV</option></select></div>'+
   '<div class="shrink"><button class="btn" id="run" type="button">Generate</button></div></div>'+
-  '<div class="btnrow"><button class="btn secondary" id="cp" type="button">Copy output</button></div>'+outPre("out")+
+  '<div class="btnrow"></div>'+outPre("out")+
   '<p style="color:var(--muted);font-size:.9rem">Fake data generated locally for testing and development only — not data about real people.</p>';
   $("#run",body).onclick=function(){
     var n=Math.min(200,Math.max(1,parseInt($("#count").value,10)||1)); var type=$("#type").value; var rows=[];
@@ -2248,7 +2675,6 @@ BUILDERS["fake-data"]=function(body){
     if($("#fmt").value==="csv"){var keys=Object.keys(rows[0]); setOut("out",toCSV([keys].concat(rows.map(function(r){return keys.map(function(k){return r[k]})}))))}
     else setOut("out",JSON.stringify(rows,null,2));
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
   $("#run",body).click();
 };
 /* minimal markdown fallback renderer */
@@ -2275,20 +2701,25 @@ function mdFallback(src){
 BUILDERS["markdown"]=function(body){
   body.innerHTML='<div class="row"><div><label class="flabel">Markdown</label><textarea id="in" spellcheck="false" style="min-height:220px"># Hello\n\nThis is **bold** and *italic* text.\n\n- Item one\n- Item two\n\n`code` and a [link](https://example.com)</textarea></div>'+
   '<div><label class="flabel">Live preview</label><div class="mdpreview" id="prev" style="min-height:220px"></div></div></div>'+
-  '<div class="btnrow"><button class="btn secondary" id="cp" type="button">Copy HTML</button><button class="btn secondary" id="dl" type="button">Download HTML</button></div><div id="st"></div>';
+  '<div class="btnrow"><button class="btn secondary" id="cp" type="button">Copy HTML</button><button class="btn secondary" id="dl" type="button">Download HTML</button></div><div id="st"></div>'+
+  '<p class="note">Input limit: '+fmtCount(SIZE_LIMITS.markdown)+' characters. The preview updates shortly after you stop typing.</p>';
   function render(){
     var src=$("#in").value;
+    var tooBig=sizeError(src,SIZE_LIMITS.markdown,"The Markdown input");
+    if(tooBig){$("#prev").innerHTML="";$("#prev").dataset.html="";
+      $("#st").innerHTML=statusBox("err",tooBig);return}
+    $("#st").innerHTML="";
     var html=(window.marked&&marked.parse)?marked.parse(src):mdFallback(src);
     var clean=(window.DOMPurify&&DOMPurify.sanitize)?DOMPurify.sanitize(html,{FORBID_TAGS:["img"]}):"";
     $("#prev").innerHTML=clean; $("#prev").dataset.html=clean;
   }
-  $("#in",body).addEventListener("input",render); render();
+  $("#in",body).addEventListener("input",debounce(render,200)); render();
   $("#cp",body).onclick=function(e){copyText($("#prev").dataset.html||"",e.target)};
   $("#dl",body).onclick=function(){download("output.html",$("#prev").dataset.html||"","text/html")};
 };
 BUILDERS["html-md"]=function(body){
   ioPanel(body,"in","<h1>Title</h1><p>Some <strong>bold</strong> text and a <a href='https://example.com'>link</a>.</p><ul><li>One</li><li>Two</li></ul>","out",
-   '<button class="btn" id="run" type="button">Convert to Markdown</button><button class="btn secondary" id="cp" type="button">Copy output</button>');
+   '<button class="btn" id="run" type="button">Convert to Markdown</button>');
   $("#run",body).onclick=function(){
     var doc=new DOMParser().parseFromString($("#in").value,"text/html");
     function walk(node,ctx){
@@ -2318,18 +2749,65 @@ BUILDERS["html-md"]=function(body){
     var md=walk(doc.body).replace(/\n{3,}/g,"\n\n").trim();
     setOut("out",md); $("#st").innerHTML=statusBox("ok","Converted ✓");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
 };
-function sqlFormat(input){
+function sqlValidate(input){
+  var text=String(input||"");
+  if(!text.trim())return "Enter a SQL query first — the input is empty.";
+  var tooBig=sizeError(text,SIZE_LIMITS.sql,"The SQL input");
+  if(tooBig)return tooBig;
+  /* Strip strings and comments, then check the statement shape. */
+  var stripped="",i=0;
+  while(i<text.length){
+    var c=text[i],two=text.substr(i,2);
+    if(two==="--"){while(i<text.length&&text[i]!=="\n")i++;continue}
+    if(two==="/*"){var end=text.indexOf("*/",i+2);
+      if(end<0)return "The SQL has an unclosed /* comment.";
+      i=end+2;stripped+=" ";continue}
+    if(c==="'"||c==='"'||c==="`"){
+      var q=c;i++;var closed=false;
+      while(i<text.length){
+        if(text[i]===q){if(text[i+1]===q){i+=2;continue}i++;closed=true;break}
+        i++;
+      }
+      if(!closed)return "The SQL has an unclosed quoted string or identifier.";
+      stripped+=" ? ";continue;
+    }
+    stripped+=c;i++;
+  }
+  var depth=0;
+  for(var j=0;j<stripped.length;j++){
+    if(stripped[j]==="(")depth++;
+    else if(stripped[j]===")"){depth--;if(depth<0)return "The SQL has an unmatched closing parenthesis."}
+  }
+  if(depth>0)return "The SQL has an unclosed parenthesis.";
+  var first=/^\s*([A-Za-z]+)/.exec(stripped);
+  var starters=["select","insert","update","delete","create","drop","alter","with","replace",
+    "truncate","grant","revoke","pragma","explain","vacuum","analyze","analyse","merge","call","values","table"];
+  if(!first||starters.indexOf(first[1].toLowerCase())<0)
+    return "That does not look like a SQL statement — start with SELECT, INSERT, UPDATE, DELETE, CREATE, or WITH.";
+  return null;
+}
+function sqlFormat(input,dialect){
   var literals=[];
   var sql=input.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|--[^\n]*|\/\*[\s\S]*?\*\//g,function(m){
     literals.push(m);return "\u0001"+(literals.length-1)+"\u0002"});
   sql=sql.replace(/\s+/g," ").trim();
   var KW=["select","from","where","group by","order by","having","limit","offset","join","left join","right join","inner join","outer join","full join","cross join","on","union all","union","insert into","values","update","set","delete from","create table","returning","and","or","not","is","in","like","between","desc","asc","distinct","as","case","when","then","else","end","exists","null"];
+  var DIALECT_KW={
+    postgres:["ilike","returning","on conflict","do update","do nothing","fetch first","for update","skip locked","materialized"],
+    mysql:["replace into","on duplicate key update","auto_increment","unsigned","engine","show tables","describe","straight_join","sql_calc_found_rows"],
+    sqlite:["pragma","without rowid","autoincrement","vacuum","attach","detach","on conflict","replace into"],
+    tsql:["top","output","merge into","when matched","when not matched","with (nolock)","option","fetch next","rows only"]
+  };
+  if(DIALECT_KW[dialect])KW=KW.concat(DIALECT_KW[dialect]);
   KW.slice().sort(function(a,b){return b.length-a.length}).forEach(function(kw){
     var re=new RegExp("\\b"+kw.replace(/ /g,"\\s+")+"\\b","gi"); sql=sql.replace(re,kw.toUpperCase());
   });
   var breaks=["FROM","WHERE","GROUP BY","ORDER BY","HAVING","LIMIT","OFFSET","LEFT JOIN","RIGHT JOIN","INNER JOIN","OUTER JOIN","FULL JOIN","CROSS JOIN","JOIN","UNION ALL","UNION","VALUES","SET","RETURNING"];
+  if(dialect==="postgres")breaks.push("ON CONFLICT","FETCH FIRST","FOR UPDATE");
+  if(dialect==="mysql")breaks.push("ON DUPLICATE KEY UPDATE");
+  if(dialect==="tsql")breaks.push("OUTPUT","FETCH NEXT");
+  if(dialect==="sqlite")breaks.push("ON CONFLICT");
   breaks.forEach(function(b){sql=sql.replace(new RegExp("\\s+"+b.replace(/ /g,"\\s+")+"\\b","g"),"\n"+b)});
   sql=sql.replace(/\s+\bAND\b/g,"\n  AND").replace(/\s+\bOR\b/g,"\n  OR");
   sql=sql.replace(/SELECT /,"SELECT\n  ").replace(/,\s*/g,",\n  ");
@@ -2340,14 +2818,23 @@ function sqlFormat(input){
 BUILDERS["sql-format"]=function(body){
   body.innerHTML='<label class="flabel">SQL query</label><textarea id="in" spellcheck="false">select id, name, email from users where age > 18 and city = \'Cairo\' order by name limit 10</textarea>'+
   '<div class="row"><div><label class="flabel">Dialect</label><select id="dialect"><option value="sql">Standard SQL</option><option value="postgres">PostgreSQL</option><option value="mysql">MySQL</option><option value="sqlite">SQLite</option><option value="tsql">SQL Server</option></select></div>'+
-  '<div class="shrink"><button class="btn" id="run" type="button">Format</button></div><div class="shrink"><button class="btn secondary" id="min" type="button">Minify to one line</button></div><div class="shrink"><button class="btn secondary" id="cp" type="button">Copy output</button></div></div>'+
+  '<div class="shrink"><button class="btn" id="run" type="button">Format</button></div><div class="shrink"><button class="btn secondary" id="min" type="button">Minify to one line</button></div></div>'+
   '<div id="st"></div>'+outPre("out")+
-  '<p style="color:var(--muted);font-size:.9rem">Built-in formatter that lays out the main clauses (SELECT / FROM / WHERE / GROUP BY / ORDER BY…) — the reference sql-formatter library supports 18+ dialects with full formatting.</p>';
+  '<p style="color:var(--muted);font-size:.9rem">Built-in formatter that lays out the main clauses (SELECT / FROM / WHERE / GROUP BY / ORDER BY…). The dialect selector changes which keywords are recognised (for example PostgreSQL ILIKE / ON CONFLICT, MySQL ON DUPLICATE KEY UPDATE, SQL Server TOP / OUTPUT). Input limit: '+fmtCount(SIZE_LIMITS.sql)+' characters.</p>';
+  var DIALECT_LABELS={sql:"Standard SQL",postgres:"PostgreSQL",mysql:"MySQL",sqlite:"SQLite",tsql:"SQL Server"};
   $("#run",body).onclick=function(){
-    setOut("out",sqlFormat($("#in").value)); $("#st").innerHTML=statusBox("ok","Formatted ✓");
+    var err=sqlValidate($("#in").value);
+    if(err){setOut("out","");$("#st").innerHTML=statusBox("err",err);return}
+    var dialect=$("#dialect").value;
+    setOut("out",sqlFormat($("#in").value,dialect));
+    $("#st").innerHTML=statusBox("ok","Formatted ✓ ("+(DIALECT_LABELS[dialect]||dialect)+" dialect)");
   };
-  $("#min",body).onclick=function(){setOut("out",$("#in").value.replace(/\s+/g," ").trim())};
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
+  $("#min",body).onclick=function(){
+    var err=sqlValidate($("#in").value);
+    if(err){setOut("out","");$("#st").innerHTML=statusBox("err",err);return}
+    setOut("out",$("#in").value.replace(/\s+/g," ").trim());
+    $("#st").innerHTML=statusBox("ok","Minified to one line ✓");
+  };
 };
 ;
 "use strict";
@@ -2395,28 +2882,93 @@ function cronValidateField(expr,field){
   }
   return null;
 }
-function cronFieldMatches(expr,val,field){
-  return expr.split(",").some(function(part){
-    var step=1, range=part;
-    if(part.indexOf("/")>-1){var sp=part.split("/"); range=sp[0]; step=parseInt(sp[1],10)}
+/* Values a field matches. A step after a single value runs from that
+   value to the field maximum: 2/5 in minutes is :02,:07,:12,... */
+function cronFieldValues(expr,field){
+  var values={};
+  expr.split(",").forEach(function(part){
+    var step=1,range=part,hasStep=false;
+    if(part.indexOf("/")>-1){var sp=part.split("/");range=sp[0];step=parseInt(sp[1],10);hasStep=true}
     var lo,hi;
     if(range==="*"){lo=field.min;hi=field.max}
-    else if(range.indexOf("-")>-1){var rp=range.split("-"); lo=parseInt(rp[0],10); hi=parseInt(rp[1],10)}
-    else{lo=hi=parseInt(range,10)}
-    if(isNaN(lo)||isNaN(hi))return false;
-    if(field.max===7){ if(val===0)val=0; }
-    for(var v=lo;v<=hi;v+=step){var vv=(field.max===7&&v===7)?0:v; if(vv===val)return true}
-    return false;
+    else if(range.indexOf("-")>-1){var rp=range.split("-");lo=parseInt(rp[0],10);hi=parseInt(rp[1],10)}
+    else{lo=parseInt(range,10);hi=hasStep?field.max:lo}
+    if(isNaN(lo)||isNaN(hi)||!(step>=1))return;
+    for(var v=lo;v<=hi;v+=step)values[(field.max===7&&v===7)?0:v]=1;
   });
+  return Object.keys(values).map(Number).sort(function(a,b){return a-b});
+}
+function cronFieldMatches(expr,val,field){
+  return cronFieldValues(expr,field).indexOf(val)>-1;
+}
+/* Standard (Vixie) cron day rule: when BOTH day-of-month and day-of-week
+   are restricted (neither starts with *), a day matches if EITHER matches.
+   Otherwise both must match. */
+function cronDayMatches(parts,date){
+  var domRestricted=parts[2].charAt(0)!=="*",dowRestricted=parts[4].charAt(0)!=="*";
+  var dom=cronFieldMatches(parts[2],date.getDate(),CRON_FIELDS[2]);
+  var dow=cronFieldMatches(parts[4],date.getDay(),CRON_FIELDS[4]);
+  return (domRestricted&&dowRestricted)?(dom||dow):(dom&&dow);
+}
+/* Next runs by iterating days (not minutes), so sparse schedules such as
+   Feb 29 are found fast. Horizon: 25 years, enough for five Feb-29 runs. */
+function cronNextRuns(parts,count){
+  var minutes=cronFieldValues(parts[0],CRON_FIELDS[0]),
+      hours=cronFieldValues(parts[1],CRON_FIELDS[1]),
+      months={};
+  cronFieldValues(parts[3],CRON_FIELDS[3]).forEach(function(m){months[m]=1});
+  var start=new Date();start.setSeconds(0,0);start.setMinutes(start.getMinutes()+1);
+  var runs=[],seen={};
+  var day=new Date(start.getFullYear(),start.getMonth(),start.getDate());
+  var horizonDays=366*25;
+  for(var d=0;d<horizonDays&&runs.length<count;d++){
+    if(months[day.getMonth()+1]&&cronDayMatches(parts,day)){
+      for(var hi=0;hi<hours.length&&runs.length<count;hi++){
+        for(var mi=0;mi<minutes.length&&runs.length<count;mi++){
+          var run=new Date(day.getFullYear(),day.getMonth(),day.getDate(),hours[hi],minutes[mi]);
+          if(run>=start&&!seen[run.getTime()]){seen[run.getTime()]=1;runs.push(run)}
+        }
+      }
+    }
+    day.setDate(day.getDate()+1);
+  }
+  return runs;
+}
+function cronHuman(parts){
+  var phrases=parts.map(function(p,i){return cronDescribeField(p,CRON_FIELDS[i])});
+  var human="Runs at: "+phrases.join(", ")+".";
+  if(parts[0]!=="*"&&parts[1]!=="*"&&/^\d+$/.test(parts[0])&&/^\d+$/.test(parts[1]))
+    human="Runs at "+String(parts[1]).padStart(2,"0")+":"+String(parts[0]).padStart(2,"0")+" — "+phrases[2]+", "+phrases[3]+", "+phrases[4]+".";
+  if(parts[2].charAt(0)!=="*"&&parts[4].charAt(0)!=="*")
+    human+=" Day-of-month and day-of-week are both restricted, so standard cron runs when either one matches (OR), not only when both do.";
+  return human;
+}
+function cronNextHtml(parts){
+  var runs=cronNextRuns(parts,5);
+  if(!runs.length)
+    return statusBox("warn","No run found within the next 25 years — the expression may be impossible (for example February 30).");
+  var heading=runs.length===5?"Next five runs (your device time)"
+    :"Next runs (your device time) — only "+runs.length+" found within the 25-year search horizon";
+  return '<label class="flabel">'+heading+'</label><table class="data">'+
+    runs.map(function(r,i){return "<tr><td>"+(i+1)+'</td><td class="mono">'+esc(r.toLocaleString())+"</td></tr>"}).join("")+"</table>";
 }
 function cronDescribeField(expr,field){
   function nm(v){var n=parseInt(v,10); if(field.names)return field.names[field.max===7?(n%7):n-1]||v; return v}
-  if(expr==="*")return "every "+field.unit;
-  if(expr.indexOf("*/")===0)return "every "+expr.split("/")[1]+" "+field.plural;
-  if(expr.indexOf(",")>-1)return field.plural+" "+expr.split(",").map(nm).join(" and ");
-  if(expr.indexOf("/")>-1){var sp=expr.split("/"); return "every "+sp[1]+" "+field.plural+" starting at "+field.unit+" "+nm(sp[0])}
-  if(expr.indexOf("-")>-1){var rp=expr.split("-"); return field.plural+" "+nm(rp[0])+" through "+nm(rp[1])}
-  return field.unit+" "+nm(expr);
+  function describePart(part){
+    if(part==="*")return "every "+field.unit;
+    if(part.indexOf("/")>-1){
+      var sp=part.split("/"),range=sp[0],step=sp[1];
+      if(range==="*")return "every "+step+" "+field.plural;
+      if(range.indexOf("-")>-1){var rp=range.split("-");
+        return "every "+step+" "+field.plural+" from "+field.unit+" "+nm(rp[0])+" through "+nm(rp[1])}
+      return "every "+step+" "+field.plural+" starting at "+field.unit+" "+nm(range);
+    }
+    if(part.indexOf("-")>-1){var rp2=part.split("-");
+      return field.plural+" "+nm(rp2[0])+" through "+nm(rp2[1])}
+    return field.unit+" "+nm(part);
+  }
+  if(expr.indexOf(",")>-1)return expr.split(",").map(describePart).join(" and ");
+  return describePart(expr);
 }
 BUILDERS["cron"]=function(body){
   body.innerHTML='<label class="flabel">Cron expression (5 fields: minute hour day-of-month month day-of-week)</label><input type="text" class="mono" id="in" value="0 9 * * 1-5" />'+
@@ -2435,38 +2987,35 @@ BUILDERS["cron"]=function(body){
       normalized.push(norm)}
     parts=normalized;
     $("#st").innerHTML=statusBox("ok","Valid expression ✓");
-    var phrases=parts.map(function(p,i){return cronDescribeField(p,CRON_FIELDS[i])});
-    var human="Runs at: "+phrases.join(", ")+".";
-    if(parts[0]!=="*"&&parts[1]!=="*"&&/^\d+$/.test(parts[0])&&/^\d+$/.test(parts[1]))
-      human="Runs at "+String(parts[1]).padStart(2,"0")+":"+String(parts[0]).padStart(2,"0")+" — "+phrases[2]+", "+phrases[3]+", "+phrases[4]+".";
-    $("#desc").innerHTML='<div class="kv"><div class="cell"><div class="k">Plain-language explanation</div><div style="font-weight:700">'+esc(human)+'</div></div></div>';
-    /* next runs: iterate minutes up to ~370 days */
-    var runs=[],d=new Date(); d.setSeconds(0,0); d.setMinutes(d.getMinutes()+1);
-    var limit=370*24*60;
-    for(var step=0;step<limit&&runs.length<5;step++){
-      var ok=cronFieldMatches(parts[0],d.getMinutes(),CRON_FIELDS[0])&&cronFieldMatches(parts[1],d.getHours(),CRON_FIELDS[1])&&
-             cronFieldMatches(parts[2],d.getDate(),CRON_FIELDS[2])&&cronFieldMatches(parts[3],d.getMonth()+1,CRON_FIELDS[3])&&
-             cronFieldMatches(parts[4],d.getDay(),CRON_FIELDS[4]);
-      if(ok)runs.push(new Date(d));
-      d.setMinutes(d.getMinutes()+1);
-    }
-    $("#next").innerHTML=runs.length?'<label class="flabel">Next five runs (your device time)</label><table class="data">'+runs.map(function(r,i){return "<tr><td>"+(i+1)+'</td><td class="mono">'+esc(r.toLocaleString())+"</td></tr>"}).join("")+"</table>":statusBox("warn","No run found within the next year.");
+    $("#desc").innerHTML='<div class="kv"><div class="cell"><div class="k">Plain-language explanation</div><div style="font-weight:700">'+esc(cronHuman(parts))+'</div></div></div>';
+    $("#next").innerHTML=cronNextHtml(parts);
   };
 };
 BUILDERS["timestamp"]=function(body){
   body.innerHTML='<div class="kv"><div class="cell"><div class="k">Now (seconds)</div><div class="v" id="nowS">—</div></div><div class="cell"><div class="k">Now (milliseconds)</div><div class="v" id="nowMs">—</div></div></div>'+
   '<label class="flabel">Unix timestamp (seconds or milliseconds — auto-detected)</label><div class="row"><div><input type="text" class="mono" id="ts" placeholder="1735689600" /></div><div class="shrink"><button class="btn" id="run1" type="button">Convert to date</button></div></div><div id="res1"></div>'+
+  '<p class="note">Auto-detection: magnitudes up to 253402300799 (9999-12-31 in seconds) are read as seconds; larger magnitudes are read as milliseconds.</p>'+
   '<label class="flabel">Date and time</label><div class="row"><div><input type="datetime-local" id="dt" /></div><div class="shrink"><button class="btn" id="run2" type="button">Convert to timestamp</button></div></div><div id="res2"></div>';
-  function tick(){$("#nowS").textContent=Math.floor(Date.now()/1000); $("#nowMs").textContent=Date.now()}
-  tick(); var iv=setInterval(function(){if(!document.body.contains($("#nowS"))){clearInterval(iv);return} tick()},1000);
+  var nowSEl=$("#nowS",body),nowMsEl=$("#nowMs",body);
+  function tick(){nowSEl.textContent=Math.floor(Date.now()/1000); nowMsEl.textContent=Date.now()}
+  tick(); var iv=setInterval(function(){if(!document.contains(nowSEl)){clearInterval(iv);return} tick()},1000);
   $("#run1",body).onclick=function(){
     var raw=$("#ts").value.trim(); if(!/^-?\d+$/.test(raw)){$("#res1").innerHTML=statusBox("err","Enter an integer.");return}
-    var num=Number(raw); var ms=raw.replace("-","").length>11?num:num*1000; var d=new Date(ms);
+    var num=Number(raw);
+    /* Auto-detect by magnitude, not digit count: anything up to
+       253402300799 (9999-12-31T23:59:59Z in seconds) is seconds, so a
+       12-digit year-9999 value is not misread as 1978 milliseconds.
+       Larger magnitudes (including negative pre-1970 millisecond
+       values such as -1735689600000) are milliseconds. */
+    var ms=Math.abs(num)>253402300799?num:num*1000; var d=new Date(ms);
     if(isNaN(d.getTime())){$("#res1").innerHTML=statusBox("err","Date out of range.");return}
     var diff=Date.now()-ms; var rel=Math.abs(diff)<60000?"Just now":(diff>0?relText(Math.abs(diff))+" ago":"in "+relText(Math.abs(diff)));
     $("#res1").innerHTML='<div class="kv"><div class="cell"><div class="k">Local</div><div class="v">'+esc(d.toLocaleString())+'</div></div><div class="cell"><div class="k">UTC</div><div class="v">'+esc(d.toUTCString())+'</div></div><div class="cell"><div class="k">ISO 8601</div><div class="v">'+esc(d.toISOString())+'</div></div><div class="cell"><div class="k">Relative</div><div style="font-weight:700">'+esc(rel)+'</div></div></div>';
   };
-  function relText(ms){var s=Math.floor(ms/1000); if(s<3600){var m=Math.floor(s/60);return m+(m===1?" minute":" minutes")} if(s<86400){var h=Math.floor(s/3600);return h+(h===1?" hour":" hours")} var d2=Math.floor(s/86400); return d2+(d2===1?" day":" days")}
+  function relText(ms){var s=Math.floor(ms/1000); if(s<3600){var m=Math.floor(s/60);return m+(m===1?" minute":" minutes")} if(s<86400){var h=Math.floor(s/3600);return h+(h===1?" hour":" hours")} var d2=Math.floor(s/86400);
+    if(d2<30)return d2+(d2===1?" day":" days");
+    if(d2<365){var mo=Math.round(d2/30.44);return mo+(mo===1?" month":" months")}
+    var y=d2/365.25; return (y<10?y.toFixed(1):String(Math.round(y)))+" years"}
   $("#run2",body).onclick=function(){
     var v=$("#dt").value; if(!v){$("#res2").innerHTML=statusBox("err","Pick a date and time.");return}
     var d=new Date(v);
@@ -2476,34 +3025,71 @@ BUILDERS["timestamp"]=function(body){
 /* CSS named colors: the standard 148 keywords (CSS Color Module Level 4) */
 var NAMED_COLORS={"aliceblue":"#f0f8ff","antiquewhite":"#faebd7","aqua":"#00ffff","aquamarine":"#7fffd4","azure":"#f0ffff","beige":"#f5f5dc","bisque":"#ffe4c4","black":"#000000","blanchedalmond":"#ffebcd","blue":"#0000ff","blueviolet":"#8a2be2","brown":"#a52a2a","burlywood":"#deb887","cadetblue":"#5f9ea0","chartreuse":"#7fff00","chocolate":"#d2691e","coral":"#ff7f50","cornflowerblue":"#6495ed","cornsilk":"#fff8dc","crimson":"#dc143c","cyan":"#00ffff","darkblue":"#00008b","darkcyan":"#008b8b","darkgoldenrod":"#b8860b","darkgray":"#a9a9a9","darkgreen":"#006400","darkgrey":"#a9a9a9","darkkhaki":"#bdb76b","darkmagenta":"#8b008b","darkolivegreen":"#556b2f","darkorange":"#ff8c00","darkorchid":"#9932cc","darkred":"#8b0000","darksalmon":"#e9967a","darkseagreen":"#8fbc8f","darkslateblue":"#483d8b","darkslategray":"#2f4f4f","darkslategrey":"#2f4f4f","darkturquoise":"#00ced1","darkviolet":"#9400d3","deeppink":"#ff1493","deepskyblue":"#00bfff","dimgray":"#696969","dimgrey":"#696969","dodgerblue":"#1e90ff","firebrick":"#b22222","floralwhite":"#fffaf0","forestgreen":"#228b22","fuchsia":"#ff00ff","gainsboro":"#dcdcdc","ghostwhite":"#f8f8ff","gold":"#ffd700","goldenrod":"#daa520","gray":"#808080","green":"#008000","greenyellow":"#adff2f","grey":"#808080","honeydew":"#f0fff0","hotpink":"#ff69b4","indianred":"#cd5c5c","indigo":"#4b0082","ivory":"#fffff0","khaki":"#f0e68c","lavender":"#e6e6fa","lavenderblush":"#fff0f5","lawngreen":"#7cfc00","lemonchiffon":"#fffacd","lightblue":"#add8e6","lightcoral":"#f08080","lightcyan":"#e0ffff","lightgoldenrodyellow":"#fafad2","lightgray":"#d3d3d3","lightgreen":"#90ee90","lightgrey":"#d3d3d3","lightpink":"#ffb6c1","lightsalmon":"#ffa07a","lightseagreen":"#20b2aa","lightskyblue":"#87cefa","lightslategray":"#778899","lightslategrey":"#778899","lightsteelblue":"#b0c4de","lightyellow":"#ffffe0","lime":"#00ff00","limegreen":"#32cd32","linen":"#faf0e6","magenta":"#ff00ff","maroon":"#800000","mediumaquamarine":"#66cdaa","mediumblue":"#0000cd","mediumorchid":"#ba55d3","mediumpurple":"#9370db","mediumseagreen":"#3cb371","mediumslateblue":"#7b68ee","mediumspringgreen":"#00fa9a","mediumturquoise":"#48d1cc","mediumvioletred":"#c71585","midnightblue":"#191970","mintcream":"#f5fffa","mistyrose":"#ffe4e1","moccasin":"#ffe4b5","navajowhite":"#ffdead","navy":"#000080","oldlace":"#fdf5e6","olive":"#808000","olivedrab":"#6b8e23","orange":"#ffa500","orangered":"#ff4500","orchid":"#da70d6","palegoldenrod":"#eee8aa","palegreen":"#98fb98","paleturquoise":"#afeeee","palevioletred":"#db7093","papayawhip":"#ffefd5","peachpuff":"#ffdab9","peru":"#cd853f","pink":"#ffc0cb","plum":"#dda0dd","powderblue":"#b0e0e6","purple":"#800080","rebeccapurple":"#663399","red":"#ff0000","rosybrown":"#bc8f8f","royalblue":"#4169e1","saddlebrown":"#8b4513","salmon":"#fa8072","sandybrown":"#f4a460","seagreen":"#2e8b57","seashell":"#fff5ee","sienna":"#a0522d","silver":"#c0c0c0","skyblue":"#87ceeb","slateblue":"#6a5acd","slategray":"#708090","slategrey":"#708090","snow":"#fffafa","springgreen":"#00ff7f","steelblue":"#4682b4","tan":"#d2b48c","teal":"#008080","thistle":"#d8bfd8","tomato":"#ff6347","turquoise":"#40e0d0","violet":"#ee82ee","wheat":"#f5deb3","white":"#ffffff","whitesmoke":"#f5f5f5","yellow":"#ffff00","yellowgreen":"#9acd32"};
 BUILDERS["color"]=function(body){
-  body.innerHTML='<div class="row"><div><label class="flabel">HEX or CSS color name (e.g. red)</label><input type="text" class="mono" id="hex" value="#0e7a5f" /></div><div style="flex:0 1 110px"><label class="flabel">Picker</label><input type="color" id="picker" value="#0e7a5f" /></div></div>'+
+  body.innerHTML='<div class="row"><div><label class="flabel">HEX, rgb(), hsl(), or CSS color name (e.g. red)</label><input type="text" class="mono" id="hex" value="#0e7a5f" /></div><div style="flex:0 1 110px"><label class="flabel">Picker</label><input type="color" id="picker" value="#0e7a5f" /></div></div>'+
   '<div class="swatch" id="swatch"></div><div id="vals"></div>'+
   '<div class="btnrow"><button class="btn secondary" id="cpRgb" type="button">Copy RGB</button><button class="btn secondary" id="cpHsl" type="button">Copy HSL</button><button class="btn secondary" id="cpCss" type="button">Copy CSS</button></div><div id="st"></div>';
-  var cur={r:14,g:122,b:95};
+  var cur={r:14,g:122,b:95,a:1}; var colorValid=true;
+  function parseColorInput(v){
+    var named=NAMED_COLORS[v.toLowerCase()];
+    if(named)v=named;
+    var m=/^#?([0-9a-f]{8})$/i.exec(v)||/^#?([0-9a-f]{6})$/i.exec(v)||
+          /^#?([0-9a-f]{4})$/i.exec(v)||/^#?([0-9a-f]{3})$/i.exec(v);
+    if(m){
+      var h=m[1];
+      if(h.length===3||h.length===4)h=h.split("").map(function(c){return c+c}).join("");
+      return {r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),
+              b:parseInt(h.slice(4,6),16),
+              a:h.length===8?parseInt(h.slice(6,8),16)/255:1};
+    }
+    function chan(x){return x.slice(-1)==="%"?Math.round(parseFloat(x)*255/100):Math.round(parseFloat(x))}
+    function alpha(x){if(x===undefined)return 1; var a=x.slice(-1)==="%"?parseFloat(x)/100:parseFloat(x);
+      return isNaN(a)?null:Math.min(1,Math.max(0,a))}
+    var rm=/^rgba?\(\s*([0-9.]+%?)[\s,]+([0-9.]+%?)[\s,]+([0-9.]+%?)(?:\s*[,/]\s*([0-9.]+%?))?\s*\)$/i.exec(v);
+    if(rm){
+      var rr=chan(rm[1]),gg=chan(rm[2]),bb=chan(rm[3]),aa=alpha(rm[4]);
+      if(aa===null||[rr,gg,bb].some(function(x){return isNaN(x)||x<0||x>255}))return null;
+      return {r:rr,g:gg,b:bb,a:aa};
+    }
+    var hm=/^hsla?\(\s*(-?[0-9.]+)(?:deg)?[\s,]+([0-9.]+)%[\s,]+([0-9.]+)%(?:\s*[,/]\s*([0-9.]+%?))?\s*\)$/i.exec(v);
+    if(hm){
+      var hh=((parseFloat(hm[1])%360)+360)%360,ss=Math.min(100,Math.max(0,parseFloat(hm[2])))/100,
+          ll=Math.min(100,Math.max(0,parseFloat(hm[3])))/100,ha=alpha(hm[4]);
+      if(ha===null||isNaN(hh))return null;
+      var c=(1-Math.abs(2*ll-1))*ss,x=c*(1-Math.abs((hh/60)%2-1)),mm=ll-c/2,rgb;
+      if(hh<60)rgb=[c,x,0];else if(hh<120)rgb=[x,c,0];else if(hh<180)rgb=[0,c,x];
+      else if(hh<240)rgb=[0,x,c];else if(hh<300)rgb=[x,0,c];else rgb=[c,0,x];
+      return {r:Math.round((rgb[0]+mm)*255),g:Math.round((rgb[1]+mm)*255),
+              b:Math.round((rgb[2]+mm)*255),a:ha};
+    }
+    return null;
+  }
   function render(){
-    var hexStr="#"+[cur.r,cur.g,bHex(cur.b)].map(function(x){return Number(x).toString(16).padStart(2,"0")}).join("");
-    function bHex(b){return b}
+    var hexStr="#"+[cur.r,cur.g,cur.b].map(function(x){return Number(x).toString(16).padStart(2,"0")}).join("");
+    var a=(cur.a===undefined?1:cur.a);
+    var hexOut=a<1?hexStr+Math.round(a*255).toString(16).padStart(2,"0"):hexStr;
     var r=cur.r/255,g=cur.g/255,b=cur.b/255,max=Math.max(r,g,b),min=Math.min(r,g,b),l=(max+min)/2,h=0,s=0;
     if(max!==min){var dd=max-min; s=l>0.5?dd/(2-max-min):dd/(max+min);
       if(max===r)h=(g-b)/dd+(g<b?6:0); else if(max===g)h=(b-r)/dd+2; else h=(r-g)/dd+4; h*=60}
-    cur.h=Math.round(h); cur.s=Math.round(s*100); cur.l=Math.round(l*100); cur.hex=hexStr;
-    $("#swatch").style.background=hexStr; $("#picker").value=hexStr;
-    if(document.activeElement!==$("#hex"))$("#hex").value=hexStr;
-    $("#vals").innerHTML='<div class="kv"><div class="cell"><div class="k">HEX</div><div class="v">'+hexStr+'</div></div><div class="cell"><div class="k">RGB</div><div class="v">rgb('+cur.r+", "+cur.g+", "+cur.b+')</div></div><div class="cell"><div class="k">HSL</div><div class="v">hsl('+cur.h+", "+cur.s+"%, "+cur.l+'%)</div></div></div>';
+    cur.h=Math.round(h); cur.s=Math.round(s*100); cur.l=Math.round(l*100); cur.hex=hexOut; colorValid=true;
+    var rgbStr=a<1?"rgba("+cur.r+", "+cur.g+", "+cur.b+", "+Math.round(a*100)/100+")"
+                  :"rgb("+cur.r+", "+cur.g+", "+cur.b+")";
+    var hslStr=a<1?"hsla("+cur.h+", "+cur.s+"%, "+cur.l+"%, "+Math.round(a*100)/100+")"
+                  :"hsl("+cur.h+", "+cur.s+"%, "+cur.l+"%)";
+    cur.rgbStr=rgbStr; cur.hslStr=hslStr;
+    $("#swatch").style.background=rgbStr; $("#picker").value=hexStr;
+    if(document.activeElement!==$("#hex"))$("#hex").value=hexOut;
+    $("#vals").innerHTML='<div class="kv"><div class="cell"><div class="k">HEX</div><div class="v">'+hexOut+'</div></div><div class="cell"><div class="k">RGB</div><div class="v">'+rgbStr+'</div></div><div class="cell"><div class="k">HSL</div><div class="v">'+hslStr+'</div></div></div>';
   }
   $("#hex",body).addEventListener("input",function(){
-    var v=$("#hex").value.trim();
-    var named=NAMED_COLORS[v.toLowerCase()];
-    if(named)v=named;
-    var m=/^#?([0-9a-f]{6})$/i.exec(v)||/^#?([0-9a-f]{3})$/i.exec(v);
-    if(!m){$("#st").innerHTML=statusBox("err","Invalid color — enter a HEX value like #0e7a5f or a CSS color name like red");return}
-    $("#st").innerHTML=""; var h=m[1]; if(h.length===3)h=h.split("").map(function(c){return c+c}).join("");
-    cur.r=parseInt(h.slice(0,2),16); cur.g=parseInt(h.slice(2,4),16); cur.b=parseInt(h.slice(4,6),16); render();
+    var parsed=parseColorInput($("#hex").value.trim());
+    if(!parsed){colorValid=false;$("#vals").innerHTML="";$("#swatch").style.background="transparent";
+      $("#st").innerHTML=statusBox("err","Invalid color \u2014 enter HEX like #0e7a5f or #0e7a5f80, rgb(14, 122, 95), hsl(163, 79%, 27%), or a CSS color name like red");return}
+    $("#st").innerHTML=""; cur.r=parsed.r; cur.g=parsed.g; cur.b=parsed.b; cur.a=parsed.a; render();
   });
-  $("#picker",body).addEventListener("input",function(){var h=$("#picker").value; cur.r=parseInt(h.slice(1,3),16); cur.g=parseInt(h.slice(3,5),16); cur.b=parseInt(h.slice(5,7),16); render()});
-  $("#cpRgb",body).onclick=function(e){copyText("rgb("+cur.r+", "+cur.g+", "+cur.b+")",e.target)};
-  $("#cpHsl",body).onclick=function(e){copyText("hsl("+cur.h+", "+cur.s+"%, "+cur.l+"%)",e.target)};
-  $("#cpCss",body).onclick=function(e){copyText("color: "+cur.hex+";",e.target)};
+  $("#picker",body).addEventListener("input",function(){var h=$("#picker").value; $("#st").innerHTML=""; cur.r=parseInt(h.slice(1,3),16); cur.g=parseInt(h.slice(3,5),16); cur.b=parseInt(h.slice(5,7),16); cur.a=1; render()});
+  $("#cpRgb",body).onclick=function(e){copyText(colorValid?cur.rgbStr:"",e.target)};
+  $("#cpHsl",body).onclick=function(e){copyText(colorValid?cur.hslStr:"",e.target)};
+  $("#cpCss",body).onclick=function(e){copyText(colorValid?"color: "+cur.hex+";":"",e.target)};
   render();
 };
 var UNITS={
@@ -2547,6 +3133,8 @@ BUILDERS["email-valid"]=function(body){
     chk("Local part is 1–64 characters",local.length>=1&&local.length<=64);
     chk("Local part has no consecutive or leading/trailing dots",!/^\.|\.\.|\.$/.test(local));
     chk("Domain contains a dot and a TLD of 2+ letters",/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(domain));
+    chk("Domain labels are 1\u201363 characters and do not start or end with a hyphen",
+      domain.length>0&&domain.split(".").every(function(l){return l.length>=1&&l.length<=63&&!/^-|-$/.test(l)}));
     chk("Only allowed characters",/^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~@-]+$/.test(v));
     chk("Total length ≤ 254 characters",v.length<=254);
     var allOk=checks.every(function(c){return c.ok});
@@ -2586,7 +3174,7 @@ var GITIGNORE_TEMPLATES={
 BUILDERS["gitignore"]=function(body){
   var checks=Object.keys(GITIGNORE_TEMPLATES).map(function(k){return '<label class="checkline"><input type="checkbox" class="gt" value="'+esc(k)+'"'+(k==="Node"||k==="General"?" checked":"")+" /> "+esc(k)+"</label>"}).join("");
   body.innerHTML='<div style="columns:2;column-gap:24px">'+checks+'</div>'+
-  '<div class="btnrow"><button class="btn" id="run" type="button">Generate file</button><button class="btn secondary" id="cp" type="button">Copy</button><button class="btn secondary" id="dl" type="button">Download .gitignore</button></div><div id="st"></div>'+outPre("out")+
+  '<div class="btnrow"><button class="btn" id="run" type="button">Generate file</button><button class="btn secondary" id="dl" type="button">Download .gitignore</button></div><div id="st"></div>'+outPre("out")+
   '<p style="color:var(--muted);font-size:.9rem">Templates are based on the official github/gitignore repository (CC0-1.0 license).</p>';
   $("#run",body).onclick=function(){
     var sel=[]; body.querySelectorAll(".gt:checked").forEach(function(c){sel.push(c.value)});
@@ -2594,7 +3182,6 @@ BUILDERS["gitignore"]=function(body){
     setOut("out",sel.map(function(k){return GITIGNORE_TEMPLATES[k]}).join("\n"));
     $("#st").innerHTML=statusBox("ok","Generated from "+sel.length+" templates ✓");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
   $("#dl",body).onclick=function(){download(".gitignore",$("#out").textContent)};
   $("#run",body).click();
 };
@@ -2758,7 +3345,7 @@ BUILDERS["sql-mock"]=function(body){
   var TYPES=["name","email","int","date","uuid","boolean"];
   body.innerHTML='<div class="row"><div><label class="flabel">Table name</label><input type="text" class="mono" id="tname" value="users" /></div>'+
   '<div><label class="flabel">Dialect</label><select id="dialect"><option value="standard">Standard SQL</option><option value="postgres">PostgreSQL</option><option value="mysql">MySQL</option><option value="sqlite">SQLite</option></select></div></div>'+
-  '<label class="flabel">Columns</label><table class="data"><thead><tr><th>Column name</th><th>Type</th><th></th></tr></thead><tbody id="cols"></tbody></table>'+
+  '<label class="flabel">Columns</label><table class="data"><thead><tr><th scope="col">Column name</th><th scope="col">Type</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead><tbody id="cols"></tbody></table>'+
   '<div class="btnrow"><button class="btn secondary" id="addCol" type="button">Add column</button></div>'+
   '<div class="row"><div><label class="flabel">Number of rows</label><input type="number" id="rows" value="10" min="1" max="1000" /></div>'+
   '<div><label class="flabel">Seed (optional — same seed gives the same rows)</label><input type="number" id="seed" value="42" /></div></div>'+
@@ -2770,9 +3357,17 @@ BUILDERS["sql-mock"]=function(body){
     var options=TYPES.map(function(t){
       return '<option value="'+t+'"'+(t===type?" selected":"")+'>'+t+'</option>';
     }).join("");
-    tr.innerHTML='<td><input type="text" class="mono cname" value="'+esc(name)+'" /></td>'+
-      '<td><select class="ctype">'+options+'</select></td>'+
+    tr.innerHTML='<td><input type="text" class="mono cname" value="'+esc(name)+'" aria-label="Column name" /></td>'+
+      '<td><select class="ctype" aria-label="Column type">'+options+'</select></td>'+
       '<td style="width:52px"><button class="btn secondary removeCol" type="button" aria-label="Remove column">×</button></td>';
+    function syncColLabels(){
+      var n=tr.querySelector(".cname").value.trim();
+      tr.querySelector(".cname").setAttribute("aria-label",n?"Column name: "+n:"Column name");
+      tr.querySelector(".ctype").setAttribute("aria-label",n?"Type for column "+n:"Column type");
+      tr.querySelector(".removeCol").setAttribute("aria-label",n?"Remove column "+n:"Remove column");
+    }
+    tr.querySelector(".cname").addEventListener("input",syncColLabels);
+    syncColLabels();
     tr.querySelector(".removeCol").onclick=function(){tr.remove()};
     $("#cols",body).appendChild(tr);
   }
@@ -3135,21 +3730,8 @@ BUILDERS["cron-builder"]=function(body){
     parts=normalized;
     currentValid=true; currentError="";
     $("#st",body).innerHTML=clampMessage?statusBox("err",clampMessage):statusBox("ok","Valid expression ✓");
-    var phrases=parts.map(function(p,idx){return cronDescribeField(p,CRON_FIELDS[idx])});
-    var human="Runs at: "+phrases.join(", ")+".";
-    if(parts[0]!=="*"&&parts[1]!=="*"&&/^\d+$/.test(parts[0])&&/^\d+$/.test(parts[1]))
-      human="Runs at "+String(parts[1]).padStart(2,"0")+":"+String(parts[0]).padStart(2,"0")+" — "+phrases[2]+", "+phrases[3]+", "+phrases[4]+".";
-    $("#desc",body).innerHTML='<div class="kv"><div class="cell"><div class="k">Plain-language explanation</div><div style="font-weight:700">'+esc(human)+'</div></div></div>';
-    var runs=[],d=new Date(); d.setSeconds(0,0); d.setMinutes(d.getMinutes()+1);
-    var limit=370*24*60;
-    for(var step=0;step<limit&&runs.length<5;step++){
-      var ok=cronFieldMatches(parts[0],d.getMinutes(),CRON_FIELDS[0])&&cronFieldMatches(parts[1],d.getHours(),CRON_FIELDS[1])&&
-             cronFieldMatches(parts[2],d.getDate(),CRON_FIELDS[2])&&cronFieldMatches(parts[3],d.getMonth()+1,CRON_FIELDS[3])&&
-             cronFieldMatches(parts[4],d.getDay(),CRON_FIELDS[4]);
-      if(ok)runs.push(new Date(d));
-      d.setMinutes(d.getMinutes()+1);
-    }
-    $("#next",body).innerHTML=runs.length?'<label class="flabel">Next five runs (your device time)</label><table class="data">'+runs.map(function(r,idx){return "<tr><td>"+(idx+1)+'</td><td class="mono">'+esc(r.toLocaleString())+"</td></tr>"}).join("")+"</table>":statusBox("warn","No run found within the next year.");
+    $("#desc",body).innerHTML='<div class="kv"><div class="cell"><div class="k">Plain-language explanation</div><div style="font-weight:700">'+esc(cronHuman(parts))+'</div></div></div>';
+    $("#next",body).innerHTML=cronNextHtml(parts);
   }
   function setChecks(i,expr){
     var values=checkValues(i);
@@ -3735,7 +4317,7 @@ function htmlMinify(src){
 BUILDERS["html-beautify"]=function(body){
   ioPanel(body,"in",'<div class="card"><h1>Title</h1><p>Some <strong>bold</strong> text.</p><ul><li>One</li><li>Two</li></ul></div>',"out",
    '<button class="btn" id="run" type="button">Format HTML</button>'+bbIndentSelect()+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="min" type="button">Minify to one line</button>');
   bbNote(body,"Lightweight built-in formatter — it indents block elements and preserves the content of <pre>, <\script>, <style> and <textarea> verbatim. It is not Prettier and does not sort attributes or validate HTML.");
   $("#run",body).onclick=function(){
@@ -3750,7 +4332,6 @@ BUILDERS["html-beautify"]=function(body){
     if(!src.trim()){bbErr(body,"Please enter some HTML to format.");return}
     setOut("out",htmlMinify(src));$("#st",body).innerHTML=statusBox("ok","Minified ✓");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
 };
 
 /* ----- 42. CSS Beautifier ----- */
@@ -3881,7 +4462,7 @@ BUILDERS["css-beautify"]=function(body){
   ioPanel(body,"in",".card{color:#333;margin:0 auto}.card h1{font-size:2rem;color:#111}","out",
    '<button class="btn" id="run" type="button">Format CSS</button>'+bbIndentSelect()+
    '<label class="checkline" style="flex:0 1 auto"><input type="checkbox" id="blank" checked> Blank line between rules</label>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="min" type="button">Minify to one line</button>');
   bbNote(body,"Lightweight built-in formatter — it lays out selectors, declarations and at-rules one per line. It is not Prettier and does not sort properties, resolve variables, or validate selectors.");
   $("#run",body).onclick=function(){
@@ -3896,7 +4477,6 @@ BUILDERS["css-beautify"]=function(body){
     if(!src.trim()){bbErr(body,"Please enter some CSS to format.");return}
     setOut("out",cssMinify(src));$("#st",body).innerHTML=statusBox("ok","Minified ✓");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
 };
 
 /* ----- 43. Markdown to HTML ----- */
@@ -3908,6 +4488,9 @@ BUILDERS["md-html"]=function(body){
   bbNote(body,"Rendered with marked 12.0.2 (MIT). The preview is sanitized for safe display; the copied and downloaded HTML is the raw marked output. Raw HTML inside Markdown is passed through by marked.");
   function render(){
     var src=$("#in",body).value;
+    var tooBig=sizeError(src,SIZE_LIMITS.markdown,"The Markdown input");
+    if(tooBig){var prev0=$("#prev",body);prev0.innerHTML="";prev0.dataset.html="";
+      $("#st",body).innerHTML=statusBox("err",tooBig);return}
     var hasMarked=!!(window.marked&&marked.parse);
     var html;
     if(hasMarked){
@@ -3931,7 +4514,7 @@ BUILDERS["md-html"]=function(body){
     prev.dataset.html=html;
     $("#st",body).innerHTML=hasMarked?"":statusBox("ok","Preview uses the built-in fallback renderer (marked library not loaded).");
   }
-  $("#in",body).addEventListener("input",render);render();
+  $("#in",body).addEventListener("input",debounce(render,200));render();
   $("#cp",body).onclick=function(e){copyText($("#prev",body).dataset.html||"",e.target)};
   $("#dl",body).onclick=function(){download("output.html",$("#prev",body).dataset.html||"","text/html")};
 };
@@ -3965,7 +4548,7 @@ BUILDERS["md-table"]=function(body){
   '<label class="flabel">Delimiter</label><select id="delim"><option value="," selected>Comma (,)</option><option value="tab">Tab</option><option value=";">Semicolon (;)</option></select>'+
   '<label class="checkline"><input type="checkbox" id="csvHeader" checked> First row is a header</label>'+
   '<div class="btnrow"><button class="btn" id="convert" type="button">Convert to table</button>'+
-  '<button class="btn secondary" id="cp" type="button">Copy output</button></div>'+
+  '</div>'+
   '<div id="st"></div>'+outPre("out");
   var gridCols=0,gridRows=0;
   $("#create",body).onclick=function(){
@@ -4005,7 +4588,6 @@ BUILDERS["md-table"]=function(body){
     setOut("out",mdTableBuild(rows,$("#align",body).value));
     $("#st",body).innerHTML=statusBox("ok","Converted ✓");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
 };
 
 /* ----- 45. README Generator ----- */
@@ -4052,7 +4634,7 @@ BUILDERS["readme-gen"]=function(body){
   '<label class="checkline"><input type="checkbox" id="incUsage" checked> Include usage section</label>'+
   '<label class="checkline"><input type="checkbox" id="incContrib"> Include contributing section</label>'+
   '<div class="btnrow"><button class="btn" id="run" type="button">Generate README</button>'+
-  '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+  ''+
   '<button class="btn secondary" id="dl" type="button">Download README.md</button></div>'+
   '<div id="st"></div>'+outPre("out");
   function syncBadge(){
@@ -4075,7 +4657,6 @@ BUILDERS["readme-gen"]=function(body){
     }));
     $("#st",body).innerHTML=statusBox("ok","README generated ✓");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
   $("#dl",body).onclick=function(){download("README.md",$("#out",body).textContent,"text/markdown")};
 };
 
@@ -4123,7 +4704,7 @@ BUILDERS["toc"]=function(body){
    '<label class="shrink" style="flex:0 1 auto">Maximum depth <select id="maxD" style="width:auto;display:inline-block">'+depthOpts(3)+"</select></label>"+
    '<label class="shrink" style="flex:0 1 auto">Bullet style <select id="bullet" style="width:auto;display:inline-block"><option value="-" selected>-</option><option value="*">*</option></select></label>'+
    '<label class="checkline" style="flex:0 1 auto"><input type="checkbox" id="links" checked> Include links</label>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>');
+   '');
   bbNote(body,"Anchor links use GitHub-style slugs (lowercase, spaces become hyphens). Duplicate headings get -1, -2 suffixes, matching GitHub behavior.");
   $("#run",body).onclick=function(){
     var src=$("#in",body).value;
@@ -4134,7 +4715,6 @@ BUILDERS["toc"]=function(body){
     if(r.error){bbErr(body,r.error);return}
     setOut("out",r.out);$("#st",body).innerHTML=statusBox("ok","Table of contents generated ✓");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
 };
 
 /* ----- 47. Markdown Linter ----- */
@@ -4231,7 +4811,7 @@ BUILDERS["md-lint"]=function(body){
    '<button class="btn" id="run" type="button">Lint Markdown</button>'+
    '<label class="shrink" style="flex:0 1 auto">Maximum line length <select id="maxLen" style="width:auto;display:inline-block"><option value="80">80</option><option value="100">100</option><option value="120" selected>120</option></select></label>'+
    '<label class="checkline" style="flex:0 1 auto"><input type="checkbox" id="reqH1" checked> Require first line to be a top-level heading</label>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>');
+   '');
   bbNote(body,"A lightweight built-in checker for the most common Markdown style problems. It is not markdownlint — it covers a subset of rules and does not auto-fix anything.");
   $("#run",body).onclick=function(){
     var src=$("#in",body).value;
@@ -4240,7 +4820,6 @@ BUILDERS["md-lint"]=function(body){
     setOut("out",issues.join("\n"));
     $("#st",body).innerHTML=statusBox("ok",issues.length?"Found "+issues.length+" issue(s).":"No issues found ✓");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
 };
 
 /* ----- 48. HTML Sanitizer ----- */
@@ -4250,7 +4829,7 @@ BUILDERS["html-sanitize"]=function(body){
    '<label class="shrink" style="flex:0 1 auto">Profile <select id="profile" style="width:auto;display:inline-block"><option value="default" selected>Default (DOMPurify allowlist)</option><option value="strict">Strict (text formatting only)</option><option value="text">Text only (strip all tags)</option></select></label>'+
    '<label class="checkline" style="flex:0 1 auto"><input type="checkbox" id="allowLinks" checked> Allow links</label>'+
    '<label class="checkline" style="flex:0 1 auto"><input type="checkbox" id="allowImages" checked> Allow images</label>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>');
+   '');
   body.insertAdjacentHTML("beforeend",'<label class="flabel">Sanitized preview</label><div class="mdpreview" id="safePrev"></div>');
   bbNote(body,"Sanitized with DOMPurify 3.5.1 (Apache-2.0). This is a client-side helper — it is not a substitute for server-side sanitization of untrusted content.");
   $("#run",body).onclick=function(){
@@ -4286,7 +4865,6 @@ BUILDERS["html-sanitize"]=function(body){
       $("#st",body).innerHTML=statusBox("ok","Sanitized ✓");
     }
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
 };
 
 /* ----- 49. Meta Tag Generator ----- */
@@ -4328,7 +4906,7 @@ BUILDERS["meta-gen"]=function(body){
   '<label class="flabel">Author</label><input type="text" id="author" placeholder="Your name">'+
   '<label class="flabel">Language</label><input type="text" id="language" value="en" placeholder="en">'+
   '<div class="btnrow"><button class="btn" id="run" type="button">Generate meta tags</button>'+
-  '<button class="btn secondary" id="cp" type="button">Copy output</button></div>'+
+  '</div>'+
   '<div id="st"></div>'+outPre("out");
   var themeTouched=false;
   $("#themeColor",body).addEventListener("input",function(){themeTouched=true});
@@ -4358,7 +4936,6 @@ BUILDERS["meta-gen"]=function(body){
       $("#st",body).innerHTML=statusBox("ok","Meta tags generated ✓");
     }
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
 };
 
 /* ----- 50. GraphQL Formatter ----- */
@@ -4721,7 +5298,7 @@ function gqlFormat(src,unit){
 BUILDERS["graphql-format"]=function(body){
   ioPanel(body,"in","query GetUser($id:ID!){user(id:$id){id name email posts{title}}}","out",
    '<button class="btn" id="run" type="button">Format GraphQL</button>'+bbIndentSelect()+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="min" type="button">Minify to one line</button>');
   bbNote(body,"Lightweight built-in formatter for queries, mutations, subscriptions, fragments and simple schema definitions. It is not Prettier and does not validate against a schema or resolve fragments.");
   $("#run",body).onclick=function(){
@@ -4736,7 +5313,6 @@ BUILDERS["graphql-format"]=function(body){
     if(!src.trim()){bbErr(body,"Please enter some GraphQL to format.");return}
     setOut("out",gqlMinify(src));$("#st",body).innerHTML=statusBox("ok","Minified ✓");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
 };
 /* ---------- Wave 2 Batch A: JSON / Data / SQL (tools 51-60) ---------- */
 function baErr(body,msg){$("#st",body).innerHTML=statusBox("err",msg);setOut("out","")}
@@ -4759,7 +5335,7 @@ function baIndentSelect(extra){
   return '<label class="shrink" style="flex:0 1 auto">Indent <select id="ind" style="width:auto;display:inline-block"><option value="2" selected>2</option><option value="4">4</option><option value="tab">Tab</option>'+(extra||"")+"</select></label>";
 }
 function baWireCopyDownload(body,file,type){
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
+  /* Copy is the corner button on the output block; this wires Download. */
   var dl=$("#dl",body);
   if(dl)dl.onclick=function(){download(file,$("#out",body).textContent,type)};
 }
@@ -4768,7 +5344,7 @@ function baWireCopyDownload(body,file,type){
 BUILDERS["json-xml"]=function(body){
   ioPanel(body,"in",'{"catalog":{"book":[{"@_id":"bk101","title":"XML Guide","price":44.95},{"@_id":"bk102","title":"JSON Guide","price":39.95}]}}',"out",
    '<button class="btn" id="run" type="button">Convert to XML</button>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="dl" type="button">Download .xml</button>');
   baOptions(body,
    '<label class="shrink" style="flex:0 1 auto">Root element <input type="text" id="root" class="mono" value="root" placeholder="root" style="width:130px;display:inline-block" /></label>'+
@@ -4912,7 +5488,7 @@ function baXmlStructureError(text){
 BUILDERS["xml-json"]=function(body){
   ioPanel(body,"in",'<catalog>\n  <book id="bk101">\n    <title>XML Guide</title>\n    <price>44.95</price>\n  </book>\n</catalog>',"out",
    '<button class="btn" id="run" type="button">Convert to JSON</button>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="dl" type="button">Download .json</button>');
   baOptions(body,
    baIndentSelect()+
@@ -5380,7 +5956,7 @@ function baSingular(s){
 BUILDERS["json-ts"]=function(body){
   ioPanel(body,"in",'{"id":1,"name":"Ada","email":"ada@example.com","active":true,"tags":["admin","dev"],"address":{"city":"Cairo","zip":"11511"},"manager":null}',"out",
    '<button class="btn" id="run" type="button">Generate TypeScript</button>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="dl" type="button">Download .ts</button>');
   baOptions(body,
    '<label class="shrink" style="flex:0 1 auto">Root interface name <input type="text" id="rootName" class="mono" value="Root" placeholder="Root" style="width:130px;display:inline-block" /></label>'+
@@ -5545,7 +6121,7 @@ function baIsRealDateTimeString(s){
 BUILDERS["json-toml"]=function(body){
   ioPanel(body,"in",'{"title":"Example","owner":{"name":"Ada","age":36},"ports":[8000,8001],"debug":true,"tags":["a","b"]}',"out",
    '<button class="btn" id="run" type="button">Convert to TOML</button>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="dl" type="button">Download .toml</button>');
   baOptions(body,
    baCheckLine("dates",'Convert ISO-8601 strings to TOML dates (e.g. "2026-01-02T03:04:05Z" → 2026-01-02T03:04:05Z)',true)+
@@ -5637,7 +6213,7 @@ BUILDERS["json-toml"]=function(body){
 BUILDERS["toml-json"]=function(body){
   ioPanel(body,"in",'title = "Example"\nports = [ 8000, 8001 ]\ndebug = true\n\n[owner]\nname = "Ada"\nage = 36',"out",
    '<button class="btn" id="run" type="button">Convert to JSON</button>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="dl" type="button">Download .json</button>');
   baOptions(body,
    baIndentSelect()+
@@ -5731,7 +6307,7 @@ function baSqlString(s){return "'"+String(s).replace(/'/g,"''")+"'"}
 BUILDERS["json-sql"]=function(body){
   ioPanel(body,"in",'[{"id":1,"name":"Ada","age":36,"active":true},{"id":2,"name":"Bob","age":28,"active":false}]',"out",
    '<button class="btn" id="run" type="button">Convert to SQL</button>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="dl" type="button">Download .sql</button>');
   baSqlOptions(body);
   baNote(body,"Strings are escaped by doubling single quotes. Nested objects and arrays are stored as JSON text. Nothing is executed — the output is SQL text for you to run.");
@@ -5831,7 +6407,7 @@ function baCsvUnclosedQuoteRow(text){
 BUILDERS["csv-sql"]=function(body){
   ioPanel(body,"in","id,name,age,active\n1,Ada,36,true\n2,Bob,28,false","out",
    '<button class="btn" id="run" type="button">Convert to SQL</button>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="dl" type="button">Download .sql</button>');
   baSqlOptions(body,
    baCheckLine("header","First row is a header",true)+
@@ -5983,7 +6559,7 @@ function baSqlMinify(src,removeComments,uppercase){
 BUILDERS["sql-minify"]=function(body){
   ioPanel(body,"in","SELECT  id,  name\nFROM    users\n-- active only\nWHERE   active = 1   AND   age > 18;","out",
    '<button class="btn" id="run" type="button">Minify SQL</button>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>');
+   '');
   baOptions(body,
    baCheckLine("comments","Remove comments",true)+
    baCheckLine("upper","Uppercase keywords (SELECT, FROM, WHERE, …)",false));
@@ -6002,7 +6578,6 @@ BUILDERS["sql-minify"]=function(body){
       $("#st",body).innerHTML=statusBox("ok",summary);
     }
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
 };
 
 /* ----- 60. API Response Formatter ----- */
@@ -6169,7 +6744,7 @@ BUILDERS["case-converter"]=function(body){
     var html='<table class="data" id="cases"><thead><tr><th>Case</th><th>Result</th><th>Copy</th></tr></thead><tbody>';
     rows.forEach(function(r,i){
       html+='<tr><td>'+esc(r[0])+'</td><td class="mono">'+esc(r[1])+'</td>'+
-      '<td><button class="btn secondary" type="button" data-copy="'+i+'" style="padding:4px 12px;min-height:2rem">Copy</button></td></tr>';
+      '<td><button class="btn secondary" type="button" data-copy="'+i+'" aria-label="Copy '+esc(r[0])+' result" style="padding:4px 12px;min-height:2.75rem">Copy</button></td></tr>';
     });
     html+='</tbody></table>';
     $("#tbl",body).innerHTML=html;
@@ -6193,9 +6768,16 @@ BUILDERS["slug-generator"]=function(body){
   '<div><label class="flabel">Max length</label><input type="number" id="maxlen" value="80" min="10" max="200" /></div>'+
   '<div class="shrink"><label class="checkline"><input type="checkbox" id="lower" checked /> Lowercase</label></div></div>'+
   '<div class="btnrow"><button class="btn" id="run" type="button">Generate slug</button>'+
-  '<button class="btn secondary" id="cp" type="button">Copy</button></div>'+
+  '</div>'+
   '<div id="st"></div>'+outPre("out")+'<p class="note" id="len"></p>';
   var MAP={"ß":"ss","æ":"ae","Æ":"ae","ø":"o","Ø":"o","đ":"d","Đ":"d","ł":"l","Ł":"l","þ":"th","Þ":"th","ð":"d","Ð":"d","œ":"oe","Œ":"oe"};
+  /* Basic Arabic transliteration (letter-by-letter; short vowels are
+     usually unwritten in Arabic, so this is approximate). */
+  var AR={"ا":"a","أ":"a","إ":"i","آ":"a","ب":"b","پ":"p","ت":"t","ث":"th","ج":"j","چ":"ch",
+  "ح":"h","خ":"kh","د":"d","ذ":"dh","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d",
+  "ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ڤ":"v","ق":"q","ك":"k","گ":"g","ل":"l",
+  "م":"m","ن":"n","ه":"h","ة":"a","و":"w","ؤ":"w","ي":"y","ى":"a","ئ":"y","ء":"",
+  "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"};
   function fail(msg){$("#st",body).innerHTML=statusBox("err",msg);setOut("out","");$("#len",body).textContent=""}
   $("#run",body).onclick=function(){
     var s=$("#in",body).value;
@@ -6204,7 +6786,9 @@ BUILDERS["slug-generator"]=function(body){
     var maxlen=parseFloat($("#maxlen",body).value);
     if(isNaN(maxlen))maxlen=80;
     maxlen=Math.min(200,Math.max(10,Math.floor(maxlen)));
+    var hasCjk=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(s);
     var t=s.replace(/[ßæÆøØđĐłŁþÞðÐœŒ]/g,function(c){return MAP[c]});
+    t=t.replace(/[\u0600-\u06ff]/g,function(c){return AR[c]!==undefined?AR[c]:""});
     t=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
     if(lower)t=t.toLowerCase();
     t=t.replace(lower?/[^a-z0-9]+/g:/[^A-Za-z0-9]+/g,sep);
@@ -6213,12 +6797,15 @@ BUILDERS["slug-generator"]=function(body){
     if(t.length>maxlen){
       t=t.slice(0,maxlen).replace(new RegExp(escSep+"+$"),"");
     }
-    if(!t){fail("The text contains no letters or digits to build a slug from.");return}
-    $("#st",body).innerHTML="";
+    if(!t){fail(hasCjk
+      ?"Could not build a slug: Chinese, Japanese, and Korean characters are not transliterated by this tool yet (Arabic and accented Latin are). Enter Latin letters or digits instead."
+      :"The text contains no letters or digits to build a slug from.");return}
+    $("#st",body).innerHTML=hasCjk
+      ?statusBox("warn","Slug generated, but Chinese/Japanese/Korean characters were dropped \u2014 this tool does not transliterate them yet.")
+      :"";
     setOut("out",t);
     $("#len",body).textContent="Length: "+t.length+" characters";
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
 };
 
 /* ----- 63. URL Encoder / Decoder ----- */
@@ -6230,7 +6817,7 @@ BUILDERS["url-encoder"]=function(body){
    '<option value="form">Encode form data (application/x-www-form-urlencoded)</option></select></label>'+
    '<button class="btn" id="enc" type="button">Encode</button>'+
    '<button class="btn" id="dec" type="button">Decode</button>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="swap" type="button">Swap</button>');
   body.insertAdjacentHTML("beforeend",'<p class="note">Encoding uses the browser\'s built-in encodeURIComponent / encodeURI — the same rules as JavaScript.</p>');
   function fail(msg){$("#st",body).innerHTML=statusBox("err",msg);setOut("out","")}
@@ -6262,7 +6849,6 @@ BUILDERS["url-encoder"]=function(body){
       fail("Invalid percent-encoding — the input contains a malformed % sequence (URI malformed).");
     }
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
   $("#swap",body).onclick=function(){
     var out=$("#out",body).textContent;
     if(!out)return;
@@ -6280,7 +6866,7 @@ BUILDERS["curl-converter"]=function(body){
   '<div class="row"><div><label class="flabel">Output language</label>'+
   '<select id="lang"><option value="js">JavaScript (fetch)</option><option value="py">Python (requests)</option></select></div>'+
   '<div class="shrink"><button class="btn" id="run" type="button">Convert</button></div>'+
-  '<div class="shrink"><button class="btn secondary" id="cp" type="button">Copy output</button></div></div>'+
+  '</div>'+
   '<div id="st"></div><div id="warn"></div>'+outPre("out")+
   '<p class="note">Conversion runs entirely in your browser. Only common curl flags are supported — see the warnings above for anything that was skipped. '+
   'Basic auth from -u is emitted as an Authorization header in both languages. The Python output is a starting point — check string escaping for exotic characters.</p>';
@@ -6579,7 +7165,6 @@ BUILDERS["curl-converter"]=function(body){
     render();
   };
   $("#lang",body).onchange=render;
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
 };
 
 /* ----- 65. HTTP Status Codes ----- */
@@ -6587,7 +7172,7 @@ BUILDERS["http-status"]=function(body){
   var HTTP_CODES=[{"c": 100, "n": "Continue", "m": "The server received the request headers and the client should continue sending the body.", "k": 1}, {"c": 101, "n": "Switching Protocols", "m": "The server agrees to switch protocols, e.g. to WebSocket, as requested by the client.", "k": 1}, {"c": 102, "n": "Processing", "m": "The server received the request and is still processing it; no response is ready yet.", "k": 1}, {"c": 103, "n": "Early Hints", "m": "Preliminary headers sent before the final response, so the client can preload resources early.", "k": 1}, {"c": 200, "n": "OK", "m": "The request succeeded.", "k": 2}, {"c": 201, "n": "Created", "m": "The request succeeded and a new resource was created.", "k": 2}, {"c": 202, "n": "Accepted", "m": "The request was accepted for processing, but processing is not complete.", "k": 2}, {"c": 203, "n": "Non-Authoritative Information", "m": "The request succeeded, but the response was modified by a proxy and may differ from the origin server.", "k": 2}, {"c": 204, "n": "No Content", "m": "The request succeeded, but there is no content to return.", "k": 2}, {"c": 205, "n": "Reset Content", "m": "The request succeeded; the client should reset the document view that caused the request.", "k": 2}, {"c": 206, "n": "Partial Content", "m": "The server is returning part of the resource, as requested with a Range header.", "k": 2}, {"c": 207, "n": "Multi-Status", "m": "Multiple independent operations returned their own statuses, e.g. in a WebDAV response.", "k": 2}, {"c": 208, "n": "Already Reported", "m": "The members of a DAV binding were already listed in an earlier part of the response.", "k": 2}, {"c": 226, "n": "IM Used", "m": "The server fulfilled a GET request and the response is a representation of applying instance manipulations to the current instance.", "k": 2}, {"c": 300, "n": "Multiple Choices", "m": "The resource has several representations; the client should choose one.", "k": 3}, {"c": 301, "n": "Moved Permanently", "m": "The resource moved permanently to a new URL; update bookmarks and links.", "k": 3}, {"c": 302, "n": "Found", "m": "The resource is temporarily at a different URL.", "k": 3}, {"c": 303, "n": "See Other", "m": "The response is at another URL; fetch it with a GET request.", "k": 3}, {"c": 304, "n": "Not Modified", "m": "The cached version is still fresh; the server sends no body.", "k": 3}, {"c": 305, "n": "Use Proxy", "m": "Deprecated — the resource must be accessed through the given proxy.", "k": 3}, {"c": 306, "n": "(Unused)", "m": "Reserved and unused — no standard meaning is assigned to this code.", "k": 3}, {"c": 307, "n": "Temporary Redirect", "m": "The resource is temporarily at a different URL; repeat the request with the same method.", "k": 3}, {"c": 308, "n": "Permanent Redirect", "m": "The resource moved permanently to a new URL; repeat the request with the same method.", "k": 3}, {"c": 400, "n": "Bad Request", "m": "The server cannot process the request because it is malformed.", "k": 4}, {"c": 401, "n": "Unauthorized", "m": "Authentication is required; the client must log in first.", "k": 4}, {"c": 402, "n": "Payment Required", "m": "Reserved for future use, e.g. digital payment systems.", "k": 4}, {"c": 403, "n": "Forbidden", "m": "The server understood the request but refuses to authorize it.", "k": 4}, {"c": 404, "n": "Not Found", "m": "The server cannot find the requested resource.", "k": 4}, {"c": 405, "n": "Method Not Allowed", "m": "The resource does not support the HTTP method used, e.g. POST on a read-only URL.", "k": 4}, {"c": 406, "n": "Not Acceptable", "m": "The server cannot produce a response matching the client's Accept headers.", "k": 4}, {"c": 407, "n": "Proxy Authentication Required", "m": "The client must authenticate with the proxy first.", "k": 4}, {"c": 408, "n": "Request Timeout", "m": "The server timed out waiting for the request.", "k": 4}, {"c": 409, "n": "Conflict", "m": "The request conflicts with the current state of the resource.", "k": 4}, {"c": 410, "n": "Gone", "m": "The resource was intentionally removed and will not return.", "k": 4}, {"c": 411, "n": "Length Required", "m": "The request is missing a Content-Length header.", "k": 4}, {"c": 412, "n": "Precondition Failed", "m": "A precondition in the request headers (e.g. If-Match) evaluated to false.", "k": 4}, {"c": 413, "n": "Content Too Large", "m": "The request body is larger than the server is willing to accept.", "k": 4}, {"c": 414, "n": "URI Too Long", "m": "The request URI is longer than the server is willing to interpret.", "k": 4}, {"c": 415, "n": "Unsupported Media Type", "m": "The request body uses a media type the server does not support.", "k": 4}, {"c": 416, "n": "Range Not Satisfiable", "m": "The requested byte range cannot be satisfied.", "k": 4}, {"c": 417, "n": "Expectation Failed", "m": "The server cannot meet the requirements of the Expect header.", "k": 4}, {"c": 418, "n": "I'm a Teapot", "m": "A joke code from RFC 2324 — the server refuses to brew coffee because it is a teapot.", "k": 4}, {"c": 421, "n": "Misdirected Request", "m": "The request was sent to a server that cannot produce a response for it.", "k": 4}, {"c": 422, "n": "Unprocessable Content", "m": "The server understood the request, but its content has semantic errors.", "k": 4}, {"c": 423, "n": "Locked", "m": "The resource is locked.", "k": 4}, {"c": 424, "n": "Failed Dependency", "m": "The request failed because an earlier request it depended on failed.", "k": 4}, {"c": 425, "n": "Too Early", "m": "The server refuses to process a request that might be replayed (Early-Data).", "k": 4}, {"c": 426, "n": "Upgrade Required", "m": "The client must switch to a different protocol, e.g. TLS.", "k": 4}, {"c": 428, "n": "Precondition Required", "m": "The server requires the request to be conditional (e.g. If-Match).", "k": 4}, {"c": 429, "n": "Too Many Requests", "m": "The client sent too many requests in a given time; slow down and retry later.", "k": 4}, {"c": 431, "n": "Request Header Fields Too Large", "m": "The request headers are too large to process.", "k": 4}, {"c": 451, "n": "Unavailable For Legal Reasons", "m": "The resource is unavailable for legal reasons, e.g. a court order or censorship.", "k": 4}, {"c": 500, "n": "Internal Server Error", "m": "The server hit an unexpected condition and could not complete the request.", "k": 5}, {"c": 501, "n": "Not Implemented", "m": "The server does not support the functionality required to fulfil the request.", "k": 5}, {"c": 502, "n": "Bad Gateway", "m": "The server received an invalid response from an upstream server.", "k": 5}, {"c": 503, "n": "Service Unavailable", "m": "The server is temporarily unable to handle the request, e.g. overloaded or in maintenance.", "k": 5}, {"c": 504, "n": "Gateway Timeout", "m": "An upstream server did not respond in time.", "k": 5}, {"c": 505, "n": "HTTP Version Not Supported", "m": "The server does not support the HTTP version used in the request.", "k": 5}, {"c": 506, "n": "Variant Also Negotiates", "m": "The server has an internal configuration error in content negotiation.", "k": 5}, {"c": 507, "n": "Insufficient Storage", "m": "The server cannot store the representation needed to complete the request.", "k": 5}, {"c": 508, "n": "Loop Detected", "m": "The server detected an infinite loop while processing the request.", "k": 5}, {"c": 511, "n": "Network Authentication Required", "m": "The client must authenticate to gain network access, e.g. a captive portal.", "k": 5}];
   body.innerHTML='<label class="flabel">Search</label>'+
   '<input type="search" id="q" placeholder="Search codes, names, or meanings… (e.g. 404, not found, redirect)" '+
-  'style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font-size:.95rem" />'+
+  'style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:9px;background:var(--bg);color:var(--text);font-size:.95rem" />'+
   '<div class="chips" id="filters" role="group" aria-label="Status code classes" style="margin-top:12px"></div>'+
   '<p id="count" style="color:var(--muted)"></p>'+
   '<table class="data"><thead><tr><th>Code</th><th>Name</th><th>Meaning</th><th>Copy</th></tr></thead><tbody id="rows"></tbody></table>'+
@@ -6628,14 +7213,14 @@ BUILDERS["http-status"]=function(body){
     var html="";
     list.forEach(function(c){
       html+='<tr style="'+tint(c.k)+'"><td class="mono"><strong>'+c.c+'</strong></td><td>'+esc(c.n)+'</td><td>'+esc(c.m)+'</td>'+
-      '<td><button class="btn secondary" type="button" data-copy="'+esc(c.c+" "+c.n)+'" style="padding:4px 12px;min-height:2rem">Copy</button></td></tr>';
+      '<td><button class="btn secondary" type="button" data-copy="'+esc(c.c+" "+c.n)+'" aria-label="Copy '+esc(c.c+" "+c.n)+'" style="padding:4px 12px;min-height:2.75rem">Copy</button></td></tr>';
     });
     $("#rows",body).innerHTML=html;
     Array.prototype.forEach.call($("#rows",body).querySelectorAll("[data-copy]"),function(btn){
       btn.onclick=function(){copyText(btn.getAttribute("data-copy"),btn)};
     });
   }
-  $("#q",body).addEventListener("input",render);
+  $("#q",body).addEventListener("input",debounce(render,150));
   render();
 };
 
@@ -6700,7 +7285,7 @@ BUILDERS["lorem-ipsum"]=function(body){
   '<label class="checkline"><input type="checkbox" id="classic" checked /> Start with the classic opening ("Lorem ipsum dolor sit amet…")</label>'+
   '<label class="checkline"><input type="checkbox" id="html" /> Wrap paragraphs in HTML &lt;p&gt; tags</label>'+
   '<div class="btnrow"><button class="btn" id="run" type="button">Generate</button>'+
-  '<button class="btn secondary" id="cp" type="button">Copy</button></div>'+
+  '</div>'+
   '<div id="st"></div>'+outPre("out");
   function randInt(n){
     var limit=Math.floor(4294967296/n)*n,a=new Uint32Array(1);
@@ -6763,7 +7348,6 @@ BUILDERS["lorem-ipsum"]=function(body){
     $("#st",body).innerHTML="";
     setOut("out",out);
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
   $("#run",body).click();
 };
 
@@ -6771,7 +7355,7 @@ BUILDERS["lorem-ipsum"]=function(body){
 BUILDERS["qr-reader"]=function(body){
   var camSupported=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
   body.innerHTML='<label class="flabel">Choose an image file (PNG, JPG, GIF, WebP, …)</label>'+
-  '<input type="file" id="file" accept="image/*" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font-size:.95rem" />'+
+  '<input type="file" id="file" accept="image/*" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:9px;background:var(--bg);color:var(--text);font-size:.95rem" />'+
   '<div class="btnrow">'+
   (camSupported?'<button class="btn secondary" id="camBtn" type="button">Use camera instead</button>':"")+
   '<button class="btn secondary hidden" id="stopCam" type="button">Stop camera</button>'+
@@ -6781,7 +7365,7 @@ BUILDERS["qr-reader"]=function(body){
   '<canvas id="preview" class="hidden" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:10px;margin-top:12px"></canvas>'+
   '<div id="result" class="hidden"><label class="flabel">Decoded text</label>'+outPre("out")+
   '<p class="note" id="corners"></p>'+
-  '<div class="btnrow"><button class="btn secondary" id="cp" type="button">Copy</button></div></div>'+
+  '<div class="btnrow"></div></div>'+
   '<p class="note">Your image never leaves your device — decoding runs locally with jsQR. Only the first QR code in an image is decoded.</p>';
   var canvas=$("#preview",body),ctx=canvas.getContext("2d");
   var loadedImage=null,loadedW=0,loadedH=0;
@@ -6872,7 +7456,6 @@ BUILDERS["qr-reader"]=function(body){
     drawLoaded();
     decodeCanvas();
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
 
   function stopCamera(){
     if(scanTimer){clearInterval(scanTimer);scanTimer=null}
@@ -6931,7 +7514,7 @@ BUILDERS["barcode-generator"]=function(body){
   '<option value="CODE39">Code 39 (A–Z, 0–9)</option></select></div>'+
   '<div><label class="flabel">Bar width</label><input type="number" id="width" value="2" min="1" max="4" /></div>'+
   '<div><label class="flabel">Height (px)</label><input type="number" id="height" value="100" min="10" max="200" /></div>'+
-  '<div><label class="flabel">Bar colour</label><input type="color" id="fg" value="#000000" /></div>'+
+  '<div><label class="flabel">Bar color</label><input type="color" id="fg" value="#000000" /></div>'+
   '<div><label class="flabel">Background</label><input type="color" id="bg" value="#ffffff" /></div></div>'+
   '<label class="checkline"><input type="checkbox" id="showval" checked /> Show value text under the barcode</label>'+
   '<label class="checkline"><input type="checkbox" id="showcheck" checked /> Show the computed check digit (EAN-13 / UPC-A only)</label>'+
@@ -7019,7 +7602,7 @@ BUILDERS["barcode-generator"]=function(body){
       return;
     }
     if(Math.abs(luminance(fg)-luminance(bg))<0.15){
-      $("#st",body).innerHTML=statusBox("warn","Warning: the bar and background colours are very close — the barcode may not scan.");
+      $("#st",body).innerHTML=statusBox("warn","Warning: the bar and background colors are very close — the barcode may not scan.");
     }else{
       $("#st",body).innerHTML=statusBox("ok","Barcode generated ✓");
     }
@@ -7182,17 +7765,19 @@ function bdNote(text){
 /* ----- 71. HMAC Generator ----- */
 function bdHmacCompute(key,msg,algo,hexMode,fmt){
   var bits={"SHA-1":160,"SHA-256":256,"SHA-384":384,"SHA-512":512}[algo];
-  var trimmed=String(key).trim();
-  if(!trimmed)return Promise.resolve({error:"Enter a secret key."});
+  /* The key is used exactly as typed — never trimmed. Leading or trailing
+     spaces are part of the secret and change the MAC. */
+  var exactKey=String(key);
+  if(exactKey==="")return Promise.resolve({error:"Enter a secret key."});
   var keyBytes;
   if(hexMode){
-    if(trimmed.length%2!==0||!/^[0-9a-fA-F]+$/.test(trimmed)){
-      return Promise.resolve({error:"Key is not valid hexadecimal — use pairs of hex digits (0-9, a-f)."});
+    if(exactKey.length%2!==0||!/^[0-9a-fA-F]+$/.test(exactKey)){
+      return Promise.resolve({error:"Key is not valid hexadecimal — use pairs of hex digits (0-9, a-f) with no spaces."});
     }
-    keyBytes=bdHexToBytes(trimmed);
+    keyBytes=bdHexToBytes(exactKey);
   }else{
     /* Non-ASCII keys and messages are UTF-8 encoded. */
-    keyBytes=new TextEncoder().encode(trimmed);
+    keyBytes=new TextEncoder().encode(exactKey);
   }
   if(!crypto.subtle)return Promise.resolve({error:"WebCrypto is not available in this browser context."});
   return crypto.subtle.importKey("raw",keyBytes,{name:"HMAC",hash:algo},false,["sign"])
@@ -7208,7 +7793,8 @@ BUILDERS["hmac"]=function(body){
   body.innerHTML='<label class="flabel">Message</label>'+
   '<textarea id="msg" placeholder="The quick brown fox jumps over the lazy dog" spellcheck="false" style="min-height:90px"></textarea>'+
   '<label class="flabel">Secret key</label>'+
-  '<input type="text" class="mono" id="key" placeholder="Enter a secret key (hex example: 001122…ff)" spellcheck="false" />'+
+  '<div class="row"><div style="flex:1"><input type="password" class="mono" id="key" placeholder="Enter a secret key (hex example: 001122…ff)" spellcheck="false" autocomplete="off" /></div>'+
+  '<div class="shrink"><button class="btn secondary" id="showKey" type="button" aria-label="Show key" aria-pressed="false">Show</button></div></div>'+
   '<label class="checkline"><input type="checkbox" id="keyHex" /> Key is hexadecimal</label>'+
   '<div class="row"><div><label class="flabel">Algorithm</label><select id="algo">'+
   '<option value="SHA-256" selected>SHA-256</option><option value="SHA-384">SHA-384</option>'+
@@ -7217,9 +7803,17 @@ BUILDERS["hmac"]=function(body){
   '<option value="hex" selected>Hex</option><option value="base64">Base64</option></select></div></div>'+
   '<div class="btnrow"><button class="btn" id="run" type="button">Generate HMAC</button>'+
   '<button class="btn secondary" id="randKey" type="button">Generate random key</button>'+
-  '<button class="btn secondary" id="cp" type="button">Copy</button></div>'+
+  '</div>'+
   '<div id="st"></div>'+outPre("out")+
-  bdNote("HMAC-MD5 is not available in the WebCrypto API, so this tool does not offer it. The key and message never leave your browser.");
+  bdNote("HMAC-MD5 is not available in the WebCrypto API, so this tool does not offer it. The key is used exactly as typed, including any leading or trailing spaces. The key and message never leave your browser.");
+  $("#showKey",body).onclick=function(){
+    var inp=$("#key",body),show=inp.type==="password";
+    inp.type=show?"text":"password";
+    var b=$("#showKey",body);
+    b.textContent=show?"Hide":"Show";
+    b.setAttribute("aria-pressed",show?"true":"false");
+    b.setAttribute("aria-label",show?"Hide key":"Show key");
+  };
   $("#randKey",body).onclick=function(){
     $("#key",body).value=hexOf(randBytes(32));
     $("#keyHex",body).checked=true;
@@ -7236,7 +7830,6 @@ BUILDERS["hmac"]=function(body){
       setOut("out","");
     });
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
 };
 
 /* ----- 72. AES Encryption Demo ----- */
@@ -7385,17 +7978,19 @@ function bdCardCheck(raw){
     {label:"Contains only digits (spaces and hyphens allowed)",ok:true},
     {label:"Length is 13–19 digits",ok:len>=13&&len<=19},
     {label:"Luhn check digit is correct",ok:luhn},
-    {label:"Card brand recognized",ok:brand!=="Unknown"}
+    {label:"Card brand recognized",ok:brand!=="Unknown"},
+    {label:"Not a placeholder (repeated digit or leading zero)",ok:!/^(\d)\1+$/.test(digits)&&digits[0]!=="0"}
   ];
   var result={digits:digits,brand:brand,length:len,luhn:luhn,formatted:formatted,checks:checks};
   if(len<13||len>19){result.error="Card number must be 13 to 19 digits long.";return result}
+  if(/^(\d)\1+$/.test(digits)||digits[0]==="0"){result.error="Invalid card number — a repeated-digit or leading-zero number is a placeholder, not a plausible card number.";return result}
   if(!luhn){result.error="Invalid card number — the check digit (Luhn) does not match.";return result}
   result.valid=true;
   return result;
 }
 BUILDERS["cc-valid"]=function(body){
   body.innerHTML='<label class="flabel">Card number</label>'+
-  '<div class="row"><div><input type="text" class="mono" id="in" placeholder="4111 1111 1111 1111" spellcheck="false" /></div>'+
+  '<div class="row"><div><input type="text" class="mono" id="in" placeholder="4111 1111 1111 1111" spellcheck="false" autocomplete="off" inputmode="numeric" /></div>'+
   '<div class="shrink"><button class="btn" id="run" type="button">Validate</button></div></div>'+
   '<div id="res"></div>'+
   bdNote("Format check only — a valid format does not mean the card is real, active, or has funds. Never enter a real card number into a tool you do not trust; this check runs locally and nothing is uploaded.");
@@ -7454,7 +8049,29 @@ function bdIbanCheck(raw){
   if(!IBAN_LENGTHS[cc]){
     return {error:"Unknown country code '"+cc+"' — the country is not in the IBAN registry used by this tool.",fatal:true};
   }
-  /* Length + mod-97 only; per-country BBAN structure is not validated. */
+  /* BBAN structure (the part after country + check digits) for the
+     countries with a fixed letter/digit pattern in the IBAN registry.
+     Countries not listed get length + mod-97 only, and the checks list
+     says so. Patterns are anchored; lengths already checked above. */
+  var IBAN_BBAN={DE:/^\d{18}$/,GB:/^[A-Z]{4}\d{14}$/,FR:/^\d{10}[A-Z0-9]{11}\d{2}$/,
+  ES:/^\d{20}$/,IT:/^[A-Z]\d{10}[A-Z0-9]{12}$/,NL:/^[A-Z]{4}\d{10}$/,
+  CH:/^\d{5}[A-Z0-9]{12}$/,BE:/^\d{12}$/,AT:/^\d{16}$/,PL:/^\d{24}$/,EG:/^\d{25}$/,
+  SA:/^\d{2}[A-Z0-9]{18}$/,AE:/^\d{19}$/,TR:/^\d{6}[A-Z0-9]{16}$/,IE:/^[A-Z]{4}\d{14}$/,
+  PT:/^\d{21}$/,GR:/^\d{7}[A-Z0-9]{16}$/,CZ:/^\d{20}$/,HU:/^\d{24}$/,
+  RO:/^[A-Z]{4}[A-Z0-9]{16}$/,SE:/^\d{20}$/,NO:/^\d{11}$/,DK:/^\d{14}$/,FI:/^\d{14}$/,
+  LU:/^\d{3}[A-Z0-9]{13}$/,MT:/^[A-Z]{4}\d{5}[A-Z0-9]{18}$/,CY:/^\d{8}[A-Z0-9]{16}$/,
+  HR:/^\d{17}$/,SK:/^\d{20}$/,SI:/^\d{15}$/,BG:/^[A-Z]{4}\d{6}[A-Z0-9]{8}$/,
+  LT:/^\d{16}$/,LV:/^[A-Z]{4}[A-Z0-9]{13}$/,EE:/^\d{16}$/,IS:/^\d{22}$/,
+  LI:/^\d{5}[A-Z0-9]{12}$/,MC:/^\d{10}[A-Z0-9]{11}\d{2}$/,SM:/^[A-Z]\d{10}[A-Z0-9]{12}$/,
+  AD:/^\d{8}[A-Z0-9]{12}$/,GI:/^[A-Z]{4}[A-Z0-9]{15}$/,QA:/^[A-Z]{4}[A-Z0-9]{21}$/,
+  KW:/^[A-Z]{4}[A-Z0-9]{22}$/,BH:/^[A-Z]{4}[A-Z0-9]{14}$/,JO:/^[A-Z]{4}\d{4}[A-Z0-9]{18}$/,
+  IL:/^\d{19}$/,PK:/^[A-Z]{4}[A-Z0-9]{16}$/,UA:/^\d{6}[A-Z0-9]{19}$/,
+  KZ:/^\d{3}[A-Z0-9]{13}$/,AZ:/^[A-Z]{4}[A-Z0-9]{20}$/,GE:/^[A-Z]{2}\d{16}$/,
+  MD:/^[A-Z]{2}[A-Z0-9]{18}$/,AL:/^\d{8}[A-Z0-9]{16}$/,RS:/^\d{18}$/,ME:/^\d{18}$/,
+  MK:/^\d{3}[A-Z0-9]{10}\d{2}$/,BA:/^\d{16}$/,XK:/^\d{16}$/,TN:/^\d{20}$/};
+  var bbanPattern=IBAN_BBAN[cc]||null;
+  var bbanOk=bbanPattern?bbanPattern.test(normalized.slice(4)):null;
+  var checkDigitsOk=/^\d{2}$/.test(normalized.slice(2,4));
   var rearranged=normalized.slice(4)+normalized.slice(0,4);
   var rem=0,i,ch,digits;
   for(i=0;i<rearranged.length;i++){
@@ -7473,11 +8090,22 @@ function bdIbanCheck(raw){
       {label:"Contains only letters and digits",ok:true},
       {label:"Country code is in the IBAN registry",ok:true},
       {label:"Length matches the country ("+expected+" characters)",ok:normalized.length===expected},
+      {label:"Check digits are numeric",ok:checkDigitsOk},
+      {label:bbanOk===null?"BBAN structure (not checked for this country \u2014 length and checksum only)"
+                           :"BBAN structure matches the country format",ok:bbanOk!==false},
       {label:"Check digits are correct (mod-97 = 1)",ok:rem===1}
     ]
   };
   if(normalized.length!==expected){
     result.error="IBANs from "+result.country+" are "+expected+" characters long — this one has "+normalized.length+".";
+    return result;
+  }
+  if(!checkDigitsOk){
+    result.error="Invalid IBAN — the two check digits after the country code must be numbers.";
+    return result;
+  }
+  if(bbanOk===false){
+    result.error="Invalid IBAN — the account part (BBAN) does not match the "+result.country+" format of letters and digits.";
     return result;
   }
   if(rem!==1){
@@ -7672,7 +8300,7 @@ function bdCrackTime(entropy,rate){
 }
 function bdPasswordAnalyze(pw){
   var hasLower=/[a-z]/.test(pw),hasUpper=/[A-Z]/.test(pw);
-  var hasDigit=/[0-9]/.test(pw),hasSymbol=/[^A-Za-z0-9]/.test(pw);
+  var hasDigit=/[0-9]/.test(pw),hasSymbol=/[^A-Za-z0-9\s]/.test(pw); /* a space is a separator, not a symbol */
   var normalized=bdLeetNormalize(pw);
   /* Leet-normalized exact match for word passwords; raw exact match for
      all-digit PINs (digits normalize to letters, so "12345678" would
@@ -7694,10 +8322,11 @@ function bdPasswordAnalyze(pw){
   if(commonExact){
     entropy=0;reason="This is one of the most common passwords.";
   }else if(passphrase){
-    /* 11 bits per word assumes an attacker wordlist of about 2,048 words. */
+    /* 12.9 bits per word = a Diceware-style list of 7,776 words
+       (log2(7776) \u2248 12.92), assuming words chosen at random. */
     var digitCount=(pw.match(/[0-9]/g)||[]).length;
     var symbolCount=(pw.match(/[^A-Za-z0-9\s]/g)||[]).length;
-    entropy=words.length*11+digitCount*(Math.log(10)/Math.log(2))+symbolCount*5;
+    entropy=words.length*12.9+digitCount*(Math.log(10)/Math.log(2))+symbolCount*5;
   }else if(pw.length>0&&pw.split("").every(function(c){return c===pw[0]})){
     entropy=0;reason="All characters are identical.";
   }else{
@@ -7755,14 +8384,17 @@ function bdPasswordAnalyze(pw){
 BUILDERS["password-strength"]=function(body){
   body.innerHTML='<label class="flabel">Password</label>'+
   '<div class="row"><div><input type="password" class="mono" id="in" placeholder="Type a password to check…" spellcheck="false" autocomplete="off" /></div>'+
-  '<div class="shrink"><button class="btn secondary" id="toggle" type="button">Show</button></div></div>'+
+  '<div class="shrink"><button class="btn secondary" id="toggle" type="button" aria-label="Show password" aria-pressed="false">Show</button></div></div>'+
   '<div id="st"></div><div id="meterBox"></div><div id="res"></div>'+
-  bdNote("Checked locally in your browser — the password is never sent anywhere and never stored. This is an estimate, not a guarantee: a password can be strong here and still be unsafe if it was leaked before or is reused elsewhere.");
+  bdNote("Checked locally in your browser — the password is never sent anywhere and never stored. Model: passphrases are scored at about 12.9 bits per word (random words from a 7,776-word list); other passwords by character-pool size minus pattern penalties. This is an estimate, not a guarantee: a password can be strong here and still be unsafe if it was leaked before or is reused elsewhere.");
   $("#toggle",body).onclick=function(){
     var input=$("#in",body);
     var show=input.type==="password";
     input.type=show?"text":"password";
-    $("#toggle",body).textContent=show?"Hide":"Show";
+    var tbtn=$("#toggle",body);
+    tbtn.textContent=show?"Hide":"Show";
+    tbtn.setAttribute("aria-pressed",show?"true":"false");
+    tbtn.setAttribute("aria-label",show?"Hide password":"Show password");
   };
   function render(){
     var pw=$("#in",body).value;
@@ -7790,7 +8422,7 @@ BUILDERS["password-strength"]=function(body){
           r.suggestions.map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+"</ul>"
         :"");
   }
-  $("#in",body).addEventListener("input",render);
+  $("#in",body).addEventListener("input",debounce(render,150));
   render();
 };
 
@@ -8274,7 +8906,7 @@ BUILDERS["subnet-calc"]=function(body){
     var usable,first,last;
     if(prefix<=30){usable=total-2;first=ipStr((network+1)>>>0);last=ipStr((broadcast-1)>>>0)}
     else if(prefix===31){usable=2;first=ipStr(network);last=ipStr(broadcast)}
-    else{usable=0;first="— (none)";last="— (none)"}
+    else{usable=1;first=ipStr(network);last=ipStr(network)} /* /32 host route: the single address itself */
     var f=oct[0],cls;
     if(f===0)cls='— (0.0.0.0/8, "this network")';
     else if(f<=126)cls="A";
@@ -8304,6 +8936,8 @@ BUILDERS["subnet-calc"]=function(body){
       ["IP class",cls],
       ["Type",type]
     ];
+    if(prefix===32)pairs.push(["Note","/32 is a host route: one usable address, no network/broadcast pair."]);
+    else if(prefix===31)pairs.push(["Note","/31 point-to-point link (RFC 3021): both addresses are usable; no network/broadcast reservation."]);
     $("#kvOut",body).innerHTML=bdKv(pairs);
     var binText="IP:        "+binStr(ip)+"\nMask:      "+binStr(mask)+"\nNetwork:   "+binStr(network)+"\nBroadcast: "+binStr(broadcast);
     setOut("out",binText);
@@ -8382,7 +9016,7 @@ BUILDERS["xml-format"]=function(body){
   ioPanel(body,"in",'<catalog>\n  <book id="bk101">\n    <title>XML Guide</title>\n    <price>44.95</price>\n  </book>\n</catalog>',"out",
    '<button class="btn" id="run" type="button">Format & validate</button>'+
    '<label class="shrink" style="flex:0 1 auto">Indent <select id="ind" style="width:auto;display:inline-block"><option value="2">2</option><option value="4">4</option><option value="tab">Tab</option></select></label>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="dl" type="button">Download .xml</button>');
   body.insertAdjacentHTML("beforeend",bdNote("Lightweight built-in formatter — checks well-formedness only, not XSD/DTD. Comments, CDATA sections, and processing instructions are preserved; the XML declaration is kept when present."));
   function escText(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
@@ -8462,7 +9096,6 @@ BUILDERS["xml-format"]=function(body){
     var label=indVal==="tab"?"tab":indVal+"-space";
     $("#st",body).innerHTML=statusBox("ok","Valid XML ✓ — formatted ("+label+" indent).");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
   $("#dl",body).onclick=function(){download("output.xml",$("#out",body).textContent,"text/xml")};
 };
 
@@ -8476,13 +9109,13 @@ BUILDERS["ssh-keygen"]=function(body){
   '<div class="shrink"><button class="btn" id="gen" type="button">Generate key pair</button></div></div>'+
   '<div id="st"></div>'+
   '<label class="flabel">Public key (OpenSSH authorized_keys format)</label>'+outPre("outPub")+
-  '<div class="btnrow"><button class="btn secondary" id="cpPub" type="button">Copy</button>'+
+  '<div class="btnrow">'+
   '<button class="btn secondary" id="dlPub" type="button">Download .pub</button></div>'+
   '<label class="flabel">Private key (PEM, PKCS#8, unencrypted)</label>'+outPre("outPriv")+
-  '<div class="btnrow"><button class="btn secondary" id="cpPriv" type="button">Copy</button>'+
+  '<div class="btnrow">'+
   '<button class="btn secondary" id="dlPriv" type="button">Download private key</button></div>'+
   '<label class="flabel">Fingerprint (SHA-256)</label>'+outPre("outFp")+
-  '<div class="btnrow"><button class="btn secondary" id="cpFp" type="button">Copy</button></div>'+
+  '<div class="btnrow"></div>'+
   bdNote("Keys are generated locally in your browser and never leave it.")+
   bdNote("The private key is unencrypted (PKCS#8) — store it safely and never share it.")+
   bdNote("Ed25519 needs a modern browser with WebCrypto Ed25519 support — if it fails, try RSA or ECDSA.");
@@ -8592,9 +9225,6 @@ BUILDERS["ssh-keygen"]=function(body){
     return "id_ed25519";
   }
   $("#gen",body).onclick=generate;
-  $("#cpPub",body).onclick=function(e){copyText($("#outPub",body).textContent,e.target)};
-  $("#cpPriv",body).onclick=function(e){copyText($("#outPriv",body).textContent,e.target)};
-  $("#cpFp",body).onclick=function(e){copyText($("#outFp",body).textContent,e.target)};
   $("#dlPub",body).onclick=function(){
     var t=$("#outPub",body).textContent; if(t)download(fileBase()+".pub",t+"\n","text/plain");
   };
@@ -8612,12 +9242,13 @@ BUILDERS["html-entities"]=function(body){
    '<label class="shrink" style="flex:0 1 auto">Encode as <select id="style" style="width:auto;display:inline-block">'+
    '<option value="named">Named entities</option><option value="dec">Decimal numeric (&amp;#65;)</option>'+
    '<option value="hex">Hexadecimal numeric (&amp;#x41;)</option></select></label>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="dl" type="button">Download .txt</button>');
   body.insertAdjacentHTML("beforeend",bdNote('Named encoding uses the common named entities below; characters without a named entity fall back to decimal numeric. Decoding requires the trailing ";" — "&amp" without it is an error.'));
   var ENC={"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&apos;","\u00a0":"&nbsp;","\u00a1":"&iexcl;","\u00a2":"&cent;","\u00a3":"&pound;","\u00a4":"&curren;","\u00a5":"&yen;","\u00a6":"&brvbar;","\u00a7":"&sect;","\u00a8":"&uml;","\u00a9":"&copy;","\u00aa":"&ordf;","\u00ab":"&laquo;","\u00ac":"&not;","\u00ad":"&shy;","\u00ae":"&reg;","\u00af":"&macr;","\u00b0":"&deg;","\u00b1":"&plusmn;","\u00b4":"&acute;","\u00b5":"&micro;","\u00b6":"&para;","\u00b7":"&middot;","\u00b8":"&cedil;","\u00ba":"&ordm;","\u00bb":"&raquo;","\u00bf":"&iquest;","\u00c0":"&Agrave;","\u00c1":"&Aacute;","\u00c2":"&Acirc;","\u00c3":"&Atilde;","\u00c4":"&Auml;","\u00c5":"&Aring;","\u00c6":"&AElig;","\u00c7":"&Ccedil;","\u00c8":"&Egrave;","\u00c9":"&Eacute;","\u00ca":"&Ecirc;","\u00cb":"&Euml;","\u00cc":"&Igrave;","\u00cd":"&Iacute;","\u00ce":"&Icirc;","\u00cf":"&Iuml;","\u00d0":"&ETH;","\u00d1":"&Ntilde;","\u00d2":"&Ograve;","\u00d3":"&Oacute;","\u00d4":"&Ocirc;","\u00d5":"&Otilde;","\u00d6":"&Ouml;","\u00d7":"&times;","\u00d8":"&Oslash;","\u00d9":"&Ugrave;","\u00da":"&Uacute;","\u00db":"&Ucirc;","\u00dc":"&Uuml;","\u00dd":"&Yacute;","\u00de":"&THORN;","\u00df":"&szlig;","\u00e0":"&agrave;","\u00e1":"&aacute;","\u00e2":"&acirc;","\u00e3":"&atilde;","\u00e4":"&auml;","\u00e5":"&aring;","\u00e6":"&aelig;","\u00e7":"&ccedil;","\u00e8":"&egrave;","\u00e9":"&eacute;","\u00ea":"&ecirc;","\u00eb":"&euml;","\u00ec":"&igrave;","\u00ed":"&iacute;","\u00ee":"&icirc;","\u00ef":"&iuml;","\u00f0":"&eth;","\u00f1":"&ntilde;","\u00f2":"&ograve;","\u00f3":"&oacute;","\u00f4":"&ocirc;","\u00f5":"&otilde;","\u00f6":"&ouml;","\u00f7":"&divide;","\u00f8":"&oslash;","\u00f9":"&ugrave;","\u00fa":"&uacute;","\u00fb":"&ucirc;","\u00fc":"&uuml;","\u00fd":"&yacute;","\u00fe":"&thorn;","\u00ff":"&yuml;","\u20ac":"&euro;","\u201a":"&sbquo;","\u0192":"&fnof;","\u201e":"&bdquo;","\u2026":"&hellip;","\u2020":"&dagger;","\u2021":"&Dagger;","\u2030":"&permil;","\u2039":"&lsaquo;","\u203a":"&rsaquo;","\u0152":"&OElig;","\u0153":"&oelig;","\u0160":"&Scaron;","\u0161":"&scaron;","\u0178":"&Yuml;","\u2018":"&lsquo;","\u2019":"&rsquo;","\u201c":"&ldquo;","\u201d":"&rdquo;","\u2022":"&bull;","\u2013":"&ndash;","\u2014":"&mdash;","\u02dc":"&tilde;","\u2122":"&trade;","\u2190":"&larr;","\u2191":"&uarr;","\u2192":"&rarr;","\u2193":"&darr;","\u2194":"&harr;","\u21b5":"&crarr;","\u2200":"&forall;","\u2202":"&part;","\u2203":"&exist;","\u2205":"&empty;","\u2207":"&nabla;","\u2208":"&isin;","\u2209":"&notin;","\u220b":"&ni;","\u220f":"&prod;","\u2211":"&sum;","\u2212":"&minus;","\u2217":"&lowast;","\u221a":"&radic;","\u221d":"&prop;","\u221e":"&infin;","\u2220":"&ang;","\u2227":"&and;","\u2228":"&or;","\u2229":"&cap;","\u222a":"&cup;","\u222b":"&int;","\u223c":"&sim;","\u2245":"&cong;","\u2248":"&asymp;","\u2260":"&ne;","\u2261":"&equiv;","\u2264":"&le;","\u2265":"&ge;","\u2282":"&sub;","\u2283":"&sup;","\u2284":"&nsub;","\u2286":"&sube;","\u2287":"&supe;","\u2295":"&oplus;","\u2297":"&otimes;","\u22a5":"&perp;","\u22c5":"&sdot;","\u2308":"&lceil;","\u2309":"&rceil;","\u230a":"&lfloor;","\u230b":"&rfloor;","\u27e8":"&lang;","\u27e9":"&rang;","\u25ca":"&loz;","\u2660":"&spades;","\u2663":"&clubs;","\u2665":"&hearts;","\u2666":"&diams;","\u0391":"&Alpha;","\u0392":"&Beta;","\u0393":"&Gamma;","\u0394":"&Delta;","\u0395":"&Epsilon;","\u0396":"&Zeta;","\u0397":"&Eta;","\u0398":"&Theta;","\u0399":"&Iota;","\u039a":"&Kappa;","\u039b":"&Lambda;","\u039c":"&Mu;","\u039d":"&Nu;","\u039e":"&Xi;","\u039f":"&Omicron;","\u03a0":"&Pi;","\u03a1":"&Rho;","\u03a3":"&Sigma;","\u03a4":"&Tau;","\u03a5":"&Upsilon;","\u03a6":"&Phi;","\u03a7":"&Chi;","\u03a8":"&Psi;","\u03a9":"&Omega;","\u03b1":"&alpha;","\u03b2":"&beta;","\u03b3":"&gamma;","\u03b4":"&delta;","\u03b5":"&epsilon;","\u03b6":"&zeta;","\u03b7":"&eta;","\u03b8":"&theta;","\u03b9":"&iota;","\u03ba":"&kappa;","\u03bb":"&lambda;","\u03bc":"&mu;","\u03bd":"&nu;","\u03be":"&xi;","\u03bf":"&omicron;","\u03c0":"&pi;","\u03c1":"&rho;","\u03c2":"&sigmaf;","\u03c3":"&sigma;","\u03c4":"&tau;","\u03c5":"&upsilon;","\u03c6":"&phi;","\u03c7":"&chi;","\u03c8":"&psi;","\u03c9":"&omega;","\u03d1":"&thetasym;","\u03d2":"&upsih;","\u03d6":"&piv;"};
   var DEC={};
   Object.keys(ENC).forEach(function(ch){DEC[ENC[ch].slice(1,-1)]=ch});
+  DEC["Tab"]="\t"; DEC["NewLine"]="\n"; /* HTML5 named entities; decode-only, encoding keeps literal tab/newline */
   var ESSENTIALS={"&":1,"<":1,">":1,'"':1,"'":1};
   function guard(){
     var input=$("#in",body).value;
@@ -8670,7 +9301,6 @@ BUILDERS["html-entities"]=function(body){
     setOut("out",out);
     $("#st",body).innerHTML=statusBox("ok","Decoded ✓");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
   $("#dl",body).onclick=function(){download("output.txt",$("#out",body).textContent,"text/plain")};
 };
 
@@ -8752,7 +9382,7 @@ BUILDERS["dotenv"]=function(body){
    '<button class="btn" id="run" type="button">Parse & validate</button>'+
    '<label class="shrink" style="flex:0 1 auto">Output format <select id="fmt" style="width:auto;display:inline-block">'+
    '<option value="json">JSON</option><option value="yaml">YAML</option><option value="shell">Shell export</option></select></label>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="dl" type="button">Download</button>');
   body.insertAdjacentHTML("beforeend",bdNote("Values stay in your browser — nothing is uploaded. Secret-like values are flagged below, never sent anywhere. Multiline values must use double quotes."));
   function unescapeDouble(s){
@@ -8858,7 +9488,6 @@ BUILDERS["dotenv"]=function(body){
     else
       $("#st",body).innerHTML=statusBox("ok","Parsed "+order.length+" variable(s) ✓");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
   $("#dl",body).onclick=function(){
     var fmt=$("#fmt",body).value;
     var name=fmt==="yaml"?"output.yaml":fmt==="shell"?"output.sh":"output.json";
@@ -9051,7 +9680,7 @@ BUILDERS["yaml-format"]=function(body){
   ioPanel(body,"in","title: Example\nowner:\n  name: Ada\n  age: 36\nports:\n  - 8000\n  - 8001\ndebug: true\ntags:\n  - a\n  - b","out",
    '<button class="btn" id="run" type="button">Format & validate</button>'+
    '<label class="shrink" style="flex:0 1 auto">Indent <select id="ind" style="width:auto;display:inline-block"><option value="2">2</option><option value="4">4</option></select></label>'+
-   '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+   ''+
    '<button class="btn secondary" id="dl" type="button">Download .yaml</button>');
   body.insertAdjacentHTML("beforeend",bdNote("Re-serializing drops comments and anchors — the output is the parsed data written back as YAML, not your original text. Formatting is parse + dump with js-yaml (2- or 4-space indent)."));
   $("#run",body).onclick=function(){
@@ -9074,7 +9703,6 @@ BUILDERS["yaml-format"]=function(body){
     setOut("out",jsyaml.dump(value,{indent:parseInt($("#ind",body).value,10)}));
     $("#st",body).innerHTML=statusBox("ok","Valid YAML ✓ — formatted.");
   };
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
   $("#dl",body).onclick=function(){download("output.yaml",$("#out",body).textContent,"text/plain")};
 };
 
@@ -9183,6 +9811,7 @@ BUILDERS["chmod"]=function(body){
     var v=$("#oct",body).value.trim();
     if(!/^[0-7]{3,4}$/.test(v)){
       $("#st",body).innerHTML=statusBox("err","Enter a valid octal mode — 3 or 4 digits, each 0–7 (for example 755).");
+      $("#kvOut",body).innerHTML="";lastOctal="";lastSymbolic="";
       return;
     }
     $("#st",body).innerHTML="";
@@ -9212,7 +9841,7 @@ BUILDERS["ulid"]=function(body){
   '<label class="checkline"><input type="checkbox" id="mono" /> '+
   "Monotonic — sort within the same millisecond (increments the random part instead of re-rolling it)</label>"+
   '<div class="btnrow"><button class="btn" id="gen" type="button">Generate ULID(s)</button>'+
-  '<button class="btn secondary" id="cp" type="button">Copy output</button>'+
+  ''+
   '<button class="btn secondary" id="dl" type="button">Download .txt</button></div>'+
   '<div id="st"></div>'+outPre("out")+
   '<h3 class="cat-title">Decode a ULID</h3>'+
@@ -9267,7 +9896,6 @@ BUILDERS["ulid"]=function(body){
     $("#st",body).innerHTML=statusBox("ok","Generated "+count+" ULID(s) ✓");
   }
   $("#gen",body).onclick=generate;
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
   $("#dl",body).onclick=function(){download("ulids.txt",$("#out",body).textContent,"text/plain")};
   $("#decBtn",body).onclick=function(){
     function fail(msg){$("#stDec",body).innerHTML=statusBox("err",msg);$("#decOut",body).innerHTML=""}
@@ -9283,6 +9911,8 @@ BUILDERS["ulid"]=function(body){
       if(idx<0)return fail('Invalid ULID — character "'+s.charAt(i)+'" at position '+i+" is not in the Crockford alphabet.");
       value=(value<<BigInt(5))|BigInt(idx);
     }
+    if(value>=(BigInt(1)<<BigInt(128)))
+      return fail("Invalid ULID \u2014 value overflow: a ULID is 128 bits, so the first character can be at most \u201C7\u201D (7ZZZZZZZZZZZZZZZZZZZZZZZZZ is the maximum).");
     var ms=Number(value>>BigInt(80));
     var randomHex=(value&MAX_RANDOM).toString(16).padStart(20,"0");
     var hex=value.toString(16).padStart(32,"0");
@@ -9409,8 +10039,8 @@ BUILDERS["bcrypt"]=function(body){
   encTabBar([["bcrypt","Bcrypt",true],["argon2","Argon2id",false]])+
   '<div id="panel-bcrypt">'+
   '<label class="flabel">Password</label>'+
-  '<div class="row"><div style="flex:1"><input type="password" class="mono" id="pw" placeholder="Type a password to hash…" spellcheck="false" /></div>'+
-  '<div class="shrink"><button class="btn secondary" id="showPw" type="button">Show</button></div></div>'+
+  '<div class="row"><div style="flex:1"><input type="password" class="mono" id="pw" placeholder="Type a password to hash…" spellcheck="false" autocomplete="off" /></div>'+
+  '<div class="shrink"><button class="btn secondary" id="showPw" type="button" aria-label="Show password" aria-pressed="false">Show</button></div></div>'+
   '<div class="row"><div><label class="flabel">Cost factor (log2 iterations)</label><select id="cost">'+
   '<option value="4">4 (fastest, testing only)</option><option value="5">5 (testing only)</option>'+
   '<option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>'+
@@ -9420,7 +10050,7 @@ BUILDERS["bcrypt"]=function(body){
   '<div id="st"></div><label class="flabel">Bcrypt hash</label>'+outPre("outHash")+
   '<div class="btnrow"><button class="btn secondary" id="cpHash" type="button">Copy hash</button></div>'+
   '<h3 class="cat-title">Verify</h3>'+
-  '<label class="flabel">Password</label><input type="password" class="mono" id="vpw" placeholder="Type the password to check…" spellcheck="false" />'+
+  '<label class="flabel">Password</label><input type="password" class="mono" id="vpw" placeholder="Type the password to check…" spellcheck="false" autocomplete="off" />'+
   '<label class="flabel">Bcrypt hash</label><input type="text" class="mono" id="vhash" placeholder="$2b$10$…" spellcheck="false" />'+
   '<div class="btnrow"><button class="btn" id="verify" type="button">Verify</button>'+
   '<button class="btn secondary" id="useHash" type="button">Use generated hash</button></div>'+
@@ -9429,14 +10059,14 @@ BUILDERS["bcrypt"]=function(body){
   '</div>'+
   '<div id="panel-argon2" class="hidden">'+
   '<label class="flabel">Password</label>'+
-  '<div class="row"><div style="flex:1"><input type="password" class="mono" id="a-pw" placeholder="Type a password to hash…" spellcheck="false" /></div>'+
-  '<div class="shrink"><button class="btn secondary" id="a-showPw" type="button">Show</button></div></div>'+
+  '<div class="row"><div style="flex:1"><input type="password" class="mono" id="a-pw" placeholder="Type a password to hash…" spellcheck="false" autocomplete="off" /></div>'+
+  '<div class="shrink"><button class="btn secondary" id="a-showPw" type="button" aria-label="Show Argon2id password" aria-pressed="false">Show</button></div></div>'+
   bdKv([["Memory","19 MiB (OWASP)"],["Iterations","2 (OWASP)"],["Parallelism","1 (OWASP)"],["Output length","32 bytes"],["Salt","16 random bytes"]])+
   '<div class="btnrow"><button class="btn" id="a-gen" type="button">Generate hash</button>'+
   '<button class="btn secondary" id="a-cp" type="button">Copy hash</button></div>'+
   '<div id="a-st"></div><label class="flabel">Argon2id hash (encoded)</label>'+outPre("a-out")+
   '<h3 class="cat-title">Verify</h3>'+
-  '<label class="flabel">Password</label><input type="password" class="mono" id="a-vpw" placeholder="Type the password to check…" spellcheck="false" />'+
+  '<label class="flabel">Password</label><input type="password" class="mono" id="a-vpw" placeholder="Type the password to check…" spellcheck="false" autocomplete="off" />'+
   '<label class="flabel">Argon2id encoded hash</label><input type="text" class="mono" id="a-vhash" placeholder="$argon2id$v=19$…" spellcheck="false" />'+
   '<div class="btnrow"><button class="btn" id="a-verify" type="button">Verify</button>'+
   '<button class="btn secondary" id="a-useHash" type="button">Use generated hash</button></div>'+
@@ -9447,7 +10077,11 @@ BUILDERS["bcrypt"]=function(body){
   function toggleShow(inputId,btn){
     var inp=$(inputId,body);
     inp.type=inp.type==="password"?"text":"password";
-    btn.textContent=inp.type==="password"?"Show":"Hide";
+    var shown=inp.type!=="password";
+    btn.textContent=shown?"Hide":"Show";
+    btn.setAttribute("aria-pressed",shown?"true":"false");
+    var lbl=btn.getAttribute("aria-label")||"";
+    btn.setAttribute("aria-label",(shown?"Hide":"Show")+lbl.replace(/^(Show|Hide)/,""));
   }
   $("#showPw",body).onclick=function(e){toggleShow("#pw",e.target)};
   $("#a-showPw",body).onclick=function(e){toggleShow("#a-pw",e.target)};
@@ -9526,16 +10160,16 @@ BUILDERS["aes-encrypt"]=function(body){
   encTabBar([["text","Text",true],["file","File",false]])+
   '<div id="panel-text">'+
   '<label class="flabel">Encryption password</label>'+
-  '<div class="row"><div style="flex:1"><input type="password" class="mono" id="pw" placeholder="Encryption password…" spellcheck="false" /></div>'+
-  '<div class="shrink"><button class="btn secondary" id="showPw" type="button">Show</button></div></div>'+
+  '<div class="row"><div style="flex:1"><input type="password" class="mono" id="pw" placeholder="Encryption password…" spellcheck="false" autocomplete="off" /></div>'+
+  '<div class="shrink"><button class="btn secondary" id="showPw" type="button" aria-label="Show password" aria-pressed="false">Show</button></div></div>'+
   '<label class="flabel">Plaintext</label><textarea id="plain" placeholder="Text to encrypt…" spellcheck="false" style="min-height:90px"></textarea>'+
   '<div class="btnrow"><button class="btn" id="encrypt" type="button">Encrypt</button>'+
   '<button class="btn secondary" id="cpCipher" type="button">Copy ciphertext</button></div>'+
   '<div id="st"></div><div id="encKv"></div><label class="flabel">Ciphertext (v1 envelope, Base64)</label>'+outPre("out")+
   '<h3 class="cat-title">Decrypt</h3>'+
   '<label class="flabel">Password</label>'+
-  '<div class="row"><div style="flex:1"><input type="password" class="mono" id="dpw" placeholder="Encryption password…" spellcheck="false" /></div>'+
-  '<div class="shrink"><button class="btn secondary" id="showDpw" type="button">Show</button></div></div>'+
+  '<div class="row"><div style="flex:1"><input type="password" class="mono" id="dpw" placeholder="Encryption password…" spellcheck="false" autocomplete="off" /></div>'+
+  '<div class="shrink"><button class="btn secondary" id="showDpw" type="button" aria-label="Show decryption password" aria-pressed="false">Show</button></div></div>'+
   '<label class="flabel">Envelope (Base64)</label><textarea id="env" placeholder="Paste a v1 envelope (Base64)…" spellcheck="false" style="min-height:70px"></textarea>'+
   '<div class="btnrow"><button class="btn" id="decrypt" type="button">Decrypt</button>'+
   '<button class="btn secondary" id="cpPlain" type="button">Copy decrypted text</button></div>'+
@@ -9545,8 +10179,8 @@ BUILDERS["aes-encrypt"]=function(body){
   '<div id="panel-file" class="hidden">'+
   '<label class="flabel">File (max 100 MB)</label><input type="file" id="file" /><div id="finfo"></div>'+
   '<label class="flabel">Encryption password</label>'+
-  '<div class="row"><div style="flex:1"><input type="password" class="mono" id="fpw" placeholder="Encryption password…" spellcheck="false" /></div>'+
-  '<div class="shrink"><button class="btn secondary" id="showFpw" type="button">Show</button></div></div>'+
+  '<div class="row"><div style="flex:1"><input type="password" class="mono" id="fpw" placeholder="Encryption password…" spellcheck="false" autocomplete="off" /></div>'+
+  '<div class="shrink"><button class="btn secondary" id="showFpw" type="button" aria-label="Show file encryption password" aria-pressed="false">Show</button></div></div>'+
   '<div class="btnrow"><button class="btn" id="encFile" type="button">Encrypt file</button>'+
   '<button class="btn" id="decFile" type="button">Decrypt file</button></div>'+
   '<div id="fst"></div>'+
@@ -9556,7 +10190,11 @@ BUILDERS["aes-encrypt"]=function(body){
   function toggleShow(inputId,btn){
     var inp=$(inputId,body);
     inp.type=inp.type==="password"?"text":"password";
-    btn.textContent=inp.type==="password"?"Show":"Hide";
+    var shown=inp.type!=="password";
+    btn.textContent=shown?"Hide":"Show";
+    btn.setAttribute("aria-pressed",shown?"true":"false");
+    var lbl=btn.getAttribute("aria-label")||"";
+    btn.setAttribute("aria-label",(shown?"Hide":"Show")+lbl.replace(/^(Show|Hide)/,""));
   }
   $("#showPw",body).onclick=function(e){toggleShow("#pw",e.target)};
   $("#showDpw",body).onclick=function(e){toggleShow("#dpw",e.target)};
@@ -9680,7 +10318,8 @@ BUILDERS["aes-encrypt"]=function(body){
 BUILDERS["totp"]=function(body){
   body.innerHTML=statusBox("warn","TEST SECRETS ONLY — never paste a real 2FA secret here. Anyone who can see the secret can generate your codes. This tool only generates codes; it cannot log you in anywhere.")+
   '<label class="flabel">Secret (Base32)</label>'+
-  '<div class="row"><div style="flex:1"><input type="text" class="mono" id="secret" placeholder="Base32 secret (e.g. JBSWY3DPEHPK3PXP)" spellcheck="false" /></div>'+
+  '<div class="row"><div style="flex:1"><input type="password" class="mono" id="secret" placeholder="Base32 secret (e.g. JBSWY3DPEHPK3PXP)" spellcheck="false" autocomplete="off" /></div>'+
+  '<div class="shrink"><button class="btn secondary" id="showSecret" type="button" aria-label="Show secret" aria-pressed="false">Show</button></div>'+
   '<div class="shrink"><button class="btn secondary" id="genSecret" type="button">Generate new secret</button></div></div>'+
   '<div class="row"><div><label class="flabel">Issuer</label><input type="text" class="mono" id="issuer" value="Developer Tools" spellcheck="false" /></div>'+
   '<div><label class="flabel">Account</label><input type="text" class="mono" id="account" value="demo" spellcheck="false" /></div></div>'+
@@ -9717,8 +10356,17 @@ BUILDERS["totp"]=function(body){
     }
     return new Uint8Array(out);
   }
+  var secretEl=$("#secret",body);
+  $("#showSecret",body).onclick=function(){
+    var show=secretEl.type==="password";
+    secretEl.type=show?"text":"password";
+    var b=$("#showSecret",body);
+    b.textContent=show?"Hide":"Show";
+    b.setAttribute("aria-pressed",show?"true":"false");
+    b.setAttribute("aria-label",show?"Hide secret":"Show secret");
+  };
   function secretBytes(){
-    var raw=$("#secret",body).value.trim();
+    var raw=secretEl.value.trim();
     if(!raw)return {error:"Enter a Base32 secret, or generate a new one."};
     if(w3TooLarge(raw))return {error:W3_TOO_LARGE};
     var bytes=b32decode(raw);
@@ -9745,12 +10393,21 @@ BUILDERS["totp"]=function(body){
   var refreshSeq=0; /* Only the latest refresh may write the outputs —
     hotp() is async, so an older refresh resolving late must not overwrite
     a newer one (e.g. right after the secret or the clock changes). */
+  var shownErr=null;
   function refresh(){
     var mySeq=++refreshSeq;
+    /* Tool switched away: our elements are detached. Check the captured
+       secret element, not a fresh query \u2014 the next tool may reuse the
+       same ids (#out) and a query would find ITS element instead. */
+    if(!document.contains(secretEl)){clearInterval(timer);return}
     var outEl=$("#out",body);
-    if(!outEl||!document.contains(outEl)){clearInterval(timer);return}
     var s=secretBytes();
-    if(s.error){setOut("out","");$("#countdown",body).textContent="";$("#neighbors",body).textContent="";return}
+    if(s.error){
+      setOut("out","");$("#countdown",body).textContent="";$("#neighbors",body).textContent="";
+      if(shownErr!==s.error){shownErr=s.error;$("#st",body).innerHTML=statusBox("err",s.error)}
+      return;
+    }
+    if(shownErr){shownErr=null;$("#st",body).innerHTML=""}
     var algo=$("#algo",body).value,digits=parseInt($("#digits",body).value,10);
     var cc=currentCounter(),now=Math.floor(Date.now()/1000);
     var remain=cc.period-(now%cc.period);
@@ -9768,11 +10425,11 @@ BUILDERS["totp"]=function(body){
   }
   var timer=setInterval(refresh,1000);
   ["secret","algo","digits","period"].forEach(function(id){
-    $("#"+id,body).addEventListener("input",refresh);
+    $("#"+id,body).addEventListener("input",debounce(refresh,200));
     $("#"+id,body).addEventListener("change",refresh);
   });
   $("#genSecret",body).onclick=function(){
-    $("#secret",body).value=b32encode(randBytes(20));
+    secretEl.value=b32encode(randBytes(20));
     $("#qrbox",body).innerHTML="";$("#qrUrl",body).innerHTML="";
     refresh();
   };
@@ -9824,13 +10481,13 @@ BUILDERS["rsa-keygen"]=function(body){
   '<div class="shrink"><button class="btn" id="gen" type="button">Generate key pair</button></div></div>'+
   '<div id="st"></div>'+
   '<label class="flabel">Public key (PEM, SPKI)</label>'+outPre("outPub")+
-  '<div class="btnrow"><button class="btn secondary" id="cpPub" type="button">Copy</button>'+
+  '<div class="btnrow">'+
   '<button class="btn secondary" id="dlPub" type="button">Download public-key.pem</button></div>'+
   '<label class="flabel">Private key (PEM, PKCS#8, unencrypted)</label>'+outPre("outPriv")+
-  '<div class="btnrow"><button class="btn secondary" id="cpPriv" type="button">Copy</button>'+
+  '<div class="btnrow">'+
   '<button class="btn secondary" id="dlPriv" type="button">Download private-key.pem</button></div>'+
   '<label class="flabel">Public key (JWK)</label>'+outPre("outJwk")+
-  '<div class="btnrow"><button class="btn secondary" id="cpJwk" type="button">Copy</button></div>'+
+  '<div class="btnrow"></div>'+
   '<div id="infoKv"></div>'+
   '<h3 class="cat-title">Encrypt</h3>'+
   '<label class="flabel">Public key (PEM or JWK)</label><textarea id="encPub" placeholder="Paste a public key (PEM or JWK)…" spellcheck="false" style="min-height:70px"></textarea>'+
@@ -9899,9 +10556,6 @@ BUILDERS["rsa-keygen"]=function(body){
     }).then(function(){btn.disabled=false;btn.textContent="Generate key pair"});
   }
   $("#gen",body).onclick=generate;
-  $("#cpPub",body).onclick=function(e){copyText($("#outPub",body).textContent,e.target)};
-  $("#cpPriv",body).onclick=function(e){copyText($("#outPriv",body).textContent,e.target)};
-  $("#cpJwk",body).onclick=function(e){copyText($("#outJwk",body).textContent,e.target)};
   $("#dlPub",body).onclick=function(){download("public-key.pem",$("#outPub",body).textContent,"application/x-pem-file")};
   $("#dlPriv",body).onclick=function(){download("private-key.pem",$("#outPriv",body).textContent,"application/x-pem-file")};
   $("#cpCipher",body).onclick=function(e){copyText($("#encOut",body).textContent,e.target)};
@@ -9962,7 +10616,7 @@ BUILDERS["file-hasher"]=function(body){
   '<div class="shrink"><button class="btn" id="run" type="button">Compute hash</button></div></div>'+
   '<div class="meter"><i id="meterBar"></i></div><div id="st"></div>'+
   '<label class="flabel">Hash</label>'+outPre("out")+
-  '<div class="btnrow"><button class="btn secondary" id="cp" type="button">Copy</button></div>'+
+  '<div class="btnrow"></div>'+
   '<div id="infoKv"></div>'+
   '<h3 class="cat-title">Compare with an expected hash</h3>'+
   '<label class="flabel">Expected hash (hex or Base64)</label><input type="text" class="mono" id="expected" placeholder="Paste the expected hash (hex or base64)…" spellcheck="false" />'+
@@ -9978,7 +10632,6 @@ BUILDERS["file-hasher"]=function(body){
     $("#finfo",body).innerHTML=f?bdKv([["File",f.name],["Size",f.size.toLocaleString()+" bytes"]]):"";
     lastHex="";lastB64="";setOut("out","");
   });
-  $("#cp",body).onclick=function(e){copyText($("#out",body).textContent,e.target)};
   $("#cpSri",body).onclick=function(e){copyText($("#sriOut",body).textContent,e.target)};
   function renderSri(){
     var show=$("#sri",body).checked;

@@ -11,7 +11,7 @@ Guidance for AI agents working in this repository. Read this before changing any
 - Homepage `index.html` is a single self-contained file that works offline (`file://` keeps hash routing).
 - Each tool also has a static page at `/<tool-id>/index.html` (97 pages) sharing `assets/app.css` and `assets/app.js`, with unique title/meta/canonical/OG/JSON-LD, an H1, About/How-to/Privacy content, FAQs with FAQPage JSON-LD, and related-tool links.
 - Clean URLs only: `/jwt/`, never `/jwt/#jwt`. Legacy `/#jwt` redirects via `location.replace`. Clean-URL mode is gated to http(s) on developertools.cloud / www / localhost.
-- `sitemap.xml` lists 98 URLs (homepage + 97 tools). Keep it in sync when tools change.
+- `sitemap.xml` lists 102 URLs (homepage + 97 tools + /privacy/ /about/ /contact/ /terms/). Keep it in sync when tools change.
 - Tabs order: All (default) → Most Popular → Encryption → remaining categories.
 
 ## Hard rules
@@ -29,6 +29,6 @@ Guidance for AI agents working in this repository. Read this before changing any
 ## How to verify
 
 - Headless/jsdom load of homepage and changed tool pages with zero errors (note: `crypto.subtle` errors under jsdom are jsdom-only; real browsers on HTTPS are fine).
-- Live checks after Pages redeploy: changed pages serve the new content, canonicals correct, no broken internal links, sitemap still lists 98 URLs.
+- Live checks after Pages redeploy: changed pages serve the new content, canonicals correct, no broken internal links, sitemap still lists 102 URLs.
 - A cached fetch can be stale — distinguish cache from real state before concluding a deploy failed.
 - Verify the remote head before pushing; an expired approval card means nothing was pushed, not that the work failed.

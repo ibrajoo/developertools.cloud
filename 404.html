@@ -3,9 +3,15 @@
 <head>
 <meta charset="utf-8" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="light dark" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10161b" />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
 <title>Page not found — Developer Tools</title>
 <meta name="description" content="That page doesn't exist. Browse 97 free developer tools that run entirely in your browser." />
 <style>
@@ -16,10 +22,13 @@ h1{font-size:4rem;margin:0 0 8px}
 p{opacity:.75;line-height:1.6}
 a.btn{display:inline-block;margin:16px 6px 0;padding:12px 22px;border-radius:10px;background:#0f766e;color:#fff;text-decoration:none;font-weight:600}
 a.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#fff;color:#17222b;border:2px solid #647686;border-radius:10px;padding:10px 16px;font-weight:700}
+.skip-link:focus{top:12px}
 </style>
 </head>
 <body>
-<main>
+<a class="skip-link" href="#main">Skip to main content</a>
+<main id="main" tabindex="-1">
 <h1>404</h1>
 <p>That page doesn't exist — maybe the link was mistyped, or the tool moved.</p>
 <p>All 97 tools are still here, running entirely in your browser. No sign-up, no uploads, no tracking.</p>
