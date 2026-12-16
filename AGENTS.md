@@ -22,6 +22,7 @@ Guidance for AI agents working in this repository. Read this before changing any
 - Encryption exclusions: no PGP, BIP39, DES, 3DES, RC4, ECB, or CBC tools. State honest limits: AES password loss is irreversible; X.509 "valid" means format/dates only; MD5/SHA-1 are not for security; lightweight formatters are not Prettier/Terser.
 - `og:image` / `twitter:image` point to `https://developertools.cloud/og-image.png`. It must stay PNG — SVG share images do not render on X/Facebook/WhatsApp/Discord.
 - BreadcrumbList JSON-LD uses `"item"`, not `"url"`, for each step's link (Google requirement).
+- **CSP hashes:** `index.html` carries a Content-Security-Policy meta whose `script-src` allowlists each inline script by `sha256-…` hash. Any edit to an inline script in `index.html` — even one character — requires recomputing that script's hash (base64 SHA-256 of the exact bytes between the script tags, no trimming) and updating the CSP meta in the same push, or the browser blocks the script and the homepage renders empty (this happened 2026-12-16). Tool pages and `404.html` load external `assets/app.js` (`'self'`) and have no inline-script hashes, so edits there do not affect CSP.
 - The push route (`push-files`) is **text-only**: binary files pushed through it are stored as literal text and corrupt. Never push PNG/ICO/binary through it.
 - The GitHub App integration cannot create repositories and cannot create `.github/workflows/` files (403, no workflows permission). The owner creates repos and uploads binaries manually via the web UI.
 
