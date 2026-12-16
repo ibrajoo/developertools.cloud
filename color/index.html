@@ -3,23 +3,28 @@
 <head>
 <meta charset="utf-8" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="description" content="Convert colors between HEX, CSS color names, RGB, and HSL. Free online tool that runs entirely in your browser — no sign-up and no data uploads." />
+<meta name="description" content="Convert a color between HEX, RGB, and HSL. Type a HEX value with or without the hash, in three- or six-digit form." />
 <meta name="robots" content="index, follow" />
-<meta name="theme-color" content="#10161b" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10161b" />
 <link rel="canonical" href="https://developertools.cloud/color/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="developertools.cloud" />
-<meta property="og:title" content="Color Converter Online — Free, No Uploads | developertools.cloud" />
-<meta property="og:description" content="Convert colors between HEX, CSS color names, RGB, and HSL. Free online tool that runs entirely in your browser — no sign-up and no data uploads." />
+<meta property="og:title" content="Color Converter Online | developertools.cloud" />
+<meta property="og:description" content="Convert a color between HEX, RGB, and HSL. Type a HEX value with or without the hash, in three- or six-digit form." />
 <meta property="og:url" content="https://developertools.cloud/color/" />
 <meta property="og:image" content="https://developertools.cloud/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="developertools.cloud — 97 free developer tools that run entirely in your browser" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Color Converter Online — Free, No Uploads | developertools.cloud" />
-<meta name="twitter:description" content="Convert colors between HEX, CSS color names, RGB, and HSL. Free online tool that runs entirely in your browser — no sign-up and no data uploads." />
+<meta name="twitter:title" content="Color Converter Online | developertools.cloud" />
+<meta name="twitter:description" content="Convert a color between HEX, RGB, and HSL. Type a HEX value with or without the hash, in three- or six-digit form." />
 <meta name="twitter:image" content="https://developertools.cloud/og-image.png" />
+<meta name="twitter:image:alt" content="developertools.cloud — 97 free developer tools that run entirely in your browser" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -30,7 +35,7 @@
       "url": "https://developertools.cloud/color/",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Any",
-      "description": "Convert colors between HEX, CSS color names, RGB, and HSL. Free online tool that runs entirely in your browser — no sign-up and no data uploads.",
+      "description": "Convert a color between HEX, RGB, and HSL. Type a HEX value with or without the hash, in three- or six-digit form.",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -50,7 +55,7 @@
           "@type": "ListItem",
           "position": 2,
           "name": "Time, Color & Units",
-          "item": "https://developertools.cloud/"
+          "item": "https://developertools.cloud/?cat=6"
         },
         {
           "@type": "ListItem",
@@ -68,7 +73,7 @@
           "name": "Can I type an RGB or HSL value to convert it?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Not directly. Input accepts HEX, CSS colour names, or the visual picker, and outputs HEX, RGB, and HSL. If you start from RGB, convert each channel to hex first, or nudge the picker until the displayed RGB matches your target values."
+            "text": "Not directly. Input accepts HEX, CSS color names, or the visual picker, and outputs HEX, RGB, and HSL. If you start from RGB, convert each channel to hex first, or nudge the picker until the displayed RGB matches your target values."
           }
         },
         {
@@ -76,7 +81,7 @@
           "name": "Does it support transparency or alpha?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Colours here are opaque, with no alpha channel in input or output. For translucent overlays, take the RGB values from this tool and write rgba() or hsla() yourself, adding the alpha your design needs between 0 and 1."
+            "text": "No. Colors here are opaque, with no alpha channel in input or output. For translucent overlays, take the RGB values from this tool and write rgba() or hsla() yourself, adding the alpha your design needs between 0 and 1."
           }
         },
         {
@@ -84,15 +89,15 @@
           "name": "Why use HSL instead of HEX in CSS?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "HSL separates hue from saturation and lightness, so creating a hover state or a tint is one number change instead of a new colour pick. HEX remains compact and universal for exact brand values. Many teams define palette colours in HSL and export HEX for handoff."
+            "text": "HSL separates hue from saturation and lightness, so creating a hover state or a tint is one number change instead of a new color pick. HEX remains compact and universal for exact brand values. Many teams define palette colors in HSL and export HEX for handoff."
           }
         },
         {
           "@type": "Question",
-          "name": "Are three-digit HEX codes and colour names accepted?",
+          "name": "Are three-digit HEX codes and color names accepted?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. A shorthand like #0f8 expands by doubling each digit, the leading hash is optional, and any standard CSS colour name works, from red to rebeccapurple. Invalid input shows an error rather than silently keeping the previous colour."
+            "text": "Yes. A shorthand like #0f8 expands by doubling each digit, the leading hash is optional, and any standard CSS color name works, from red to rebeccapurple. Invalid input shows an error rather than silently keeping the previous color."
           }
         }
       ]
@@ -100,25 +105,29 @@
   ]
 }
 </script>
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%2310161b%27%2F%3E%3Cpath%20d%3D%27M16%2020l12%2012-12%2012%27%20fill%3D%27none%27%20stroke%3D%27%233ec79f%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M34%2044h14%27%20stroke%3D%27%233ec79f%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E" />
-<link rel="apple-touch-icon" href="/favicon.svg" />
-<title>Color Converter Online — Free, No Uploads | developertools.cloud</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<title>Color Converter Online | developertools.cloud</title>
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/app.css" />
 </head>
 <body data-tool="color">
+<a class="skip-link" href="#main">Skip to main content</a>
 <div class="wrap">
   <header class="top">
     <p class="brandcrumb"><a href="/">developertools.cloud</a> &rsaquo; Time, Color &amp; Units</p>
     <h1>Color Converter</h1>
     <p>Convert colors between HEX, CSS color names, RGB, and HSL. Free, runs entirely in your browser — no server, and no data ever uploaded.</p>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
+  <noscript><p class="noscript-note">This tool runs entirely in your browser and needs JavaScript to work. The description, examples, and FAQs on this page are readable without it, and the <a href="/">full catalogue</a> lists all 97 tools.</p></noscript>
 
   <div id="homeView" class="hidden">
     <div class="chips" id="catChips" role="group" aria-label="Tool categories"></div>
     <div id="catalog"></div>
-    <p class="noresults hidden" id="noResults">No tool matches your search.</p>
+    <p class="noresults hidden" id="noResults" aria-live="polite">No tool matches your search.</p>
   </div>
 
   <div id="toolView">
@@ -136,45 +145,52 @@
 
     <article class="panel static-page hidden" id="page-privacy">
       <h2>Privacy Policy</h2>
-      <p class="updated">Last updated: December 8, 2026</p>
-      <p>This policy explains how <span>developertools.cloud</span> handles your data while you use the developer tools available on it.</p>
+      <p class="updated">Last updated: December 16, 2026</p>
+      <p>This policy explains how developertools.cloud handles your data while you use the developer tools available on it.</p>
       <h3>The tools and your data</h3>
       <ul>
         <li>All tools run entirely in your browser, and all processing happens locally on your device.</li>
         <li>No files or text you enter into the tools are uploaded to any server.</li>
         <li>No account or sign-up is required to use any tool.</li>
-        <li>The site itself collects no personal data about its visitors.</li>
       </ul>
-      <h3>Cookies and tracking</h3>
-      <p>This site sets no cookies, uses no tracking or analytics, and collects no data about its visitors. The only thing stored in your browser is your light/dark theme choice, if you set one — and after the page loads, no data leaves your device.</p>
+      <h3>Libraries loaded on demand</h3>
+      <p>Apart from the page itself and its shared script and style files, the only files this site ever fetches are a few same-origin library files from its own /assets/ folder. Eight tools load one the first time you open them: JSON to YAML, YAML to JSON, YAML Formatter, .env Parser, QR Code Reader, Barcode Generator, Bcrypt Generator, and X.509 Certificate Decoder. Those requests contain none of your tool input — they only download code that then runs locally, like everything else here.</p>
+      <h3>Cookies, tracking, and storage</h3>
+      <p>This site sets no cookies and uses no tracking or analytics. The only value stored in your browser is your light/dark theme choice, if you set one (localStorage key “dt-theme”). Nothing you type into a tool is stored.</p>
+      <h3>Hosting logs</h3>
+      <p>The site is hosted on GitHub Pages, served through the Fastly content delivery network. Like any web host, GitHub and Fastly necessarily see each request and may log standard server-log data: your IP address, browser user agent, the requested URL, and the time. We do not use those logs to track or profile visitors. One related detail: if you search from a tool page, the search term appears in the homepage URL (for example /?q=json), which the host may log like any URL. Tool input itself never goes into a URL.</p>
       <h3>Contact</h3>
       <p>For any question about this policy, email us at: <a href="mailto:contact@developertools.cloud">contact@developertools.cloud</a></p>
     </article>
 
     <article class="panel static-page hidden" id="page-about">
       <h2>About</h2>
-      <p><span>developertools.cloud</span> is a free library of online developer tools, bringing the everyday tools a developer needs together in one fast, simple place.</p>
-      <p>The library currently includes 97 tools covering JSON formatting, data conversion, encoding and hashing, data generation, regex testing, encryption, and more.</p>
-      <p>All tools run entirely in your browser, so your data is never uploaded to a server. Use is completely free: no sign-up, no accounts, no paywalls. The library is built for developers everywhere in the world.</p>
+      <p>developertools.cloud is a free library of online developer tools, bringing the everyday tools a developer needs together in one fast, simple place.</p>
+      <p>The library includes 97 tools across JSON and data conversion, text and code formatting, encoding and hashing, generators, SQL and databases, documents, time, color and units, and validation — including encryption tools such as AES, bcrypt, and JWT decoding and verification.</p>
+      <p>All tools run entirely in your browser, so your data is never uploaded to a server. Use is completely free: no sign-up, no accounts, no paywalls. The site sets no cookies and uses no tracking or analytics.</p>
+      <p>The site is open source under the MIT License; the code is on <a href="https://github.com/ibrajoo/developertools.cloud" target="_blank" rel="noopener">GitHub</a>. For feedback or problem reports, see the <a href="/contact/" data-page-link="contact">contact page</a>.</p>
     </article>
 
     <article class="panel static-page hidden" id="page-contact">
       <h2>Contact Us</h2>
       <p>We would love to hear your feedback and suggestions, or a report of any problem with one of the tools.</p>
       <p>Email us at: <a href="mailto:contact@developertools.cloud">contact@developertools.cloud</a></p>
+      <p>If you are reporting a problem, it helps to name the tool, say what you entered (a small made-up example is best — please never send real secrets, tokens, or passwords), and describe what you expected versus what happened.</p>
+      <p>Bug reports and suggestions are also welcome on the <a href="https://github.com/ibrajoo/developertools.cloud" target="_blank" rel="noopener">GitHub repository</a>.</p>
     </article>
 
     <article class="panel static-page hidden" id="page-terms">
       <h2>Terms of Use</h2>
-      <p class="updated">Last updated: December 8, 2026</p>
-      <p>By using <span>developertools.cloud</span> and its tools, you agree to the following terms:</p>
+      <p class="updated">Last updated: December 16, 2026</p>
+      <p>By using developertools.cloud and its tools, you agree to the following terms:</p>
       <ul>
         <li>The tools are free for everyone to use.</li>
         <li>The tools are provided "as is" without any warranty of any kind, express or implied.</li>
-        <li>The site is not responsible for any results or output produced by using the tools; always verify output before relying on it.</li>
+        <li>The site is not responsible for any results or output produced by using the tools; always verify output before relying on it, especially for security-sensitive work such as encryption, hashing, and token verification.</li>
         <li>Using the tools for any unlawful purpose is prohibited.</li>
         <li>The site, its tools, and these terms may change over time without prior notice.</li>
       </ul>
+      <p>The site's code is open source under the MIT License, available on <a href="https://github.com/ibrajoo/developertools.cloud" target="_blank" rel="noopener">GitHub</a>.</p>
       <p>For any question about these terms, email us at: <a href="mailto:contact@developertools.cloud">contact@developertools.cloud</a></p>
     </article>
   </div>
@@ -182,8 +198,8 @@
 
   <section class="panel seo-section" aria-label="About this tool">
     <h2>About the Color Converter</h2>
-    <p>Convert a colour between HEX, RGB, and HSL. Type a HEX value with or without the hash, in three- or six-digit form, or type any of the 148 standard CSS colour names such as rebeccapurple or tomato. A colour picker and a large swatch stay in sync, and buttons copy the RGB value, the HSL value, or a ready-to-paste CSS color declaration.</p>
-    <p>Designers and developers use it to move a brand colour from a design tool into CSS, or to get an HSL version they can lighten and darken by adjusting one number. Input is HEX, names, or the picker only; there is no field for typing RGB or HSL values, and alpha transparency is not supported, so rgba colours need handling elsewhere.</p>
+    <p>Convert a color between HEX, RGB, and HSL. Type a HEX value with or without the hash, in three- or six-digit form, or type any of the 148 standard CSS color names such as rebeccapurple or tomato. A color picker and a large swatch stay in sync, and buttons copy the RGB value, the HSL value, or a ready-to-paste CSS color declaration.</p>
+    <p>Designers and developers use it to move a brand color from a design tool into CSS, or to get an HSL version they can lighten and darken by adjusting one number. Input is HEX, names, or the picker only; there is no field for typing RGB or HSL values, and alpha transparency is not supported, so rgba colors need handling elsewhere.</p>
     <h3>Example</h3>
     <p>This deep teal-green converts to RGB channel values and an HSL hue of 165 degrees at 27 percent lightness.</p>
     <p class="seo-ex-label">Input</p>
@@ -194,24 +210,24 @@ RGB: rgb(14, 122, 95)
 HSL: hsl(165, 79%, 27%)</code></pre>
     <h3>Common use cases</h3>
     <ul>
-        <li>Turn a brand HEX colour into RGB for a design document</li>
+        <li>Turn a brand HEX color into RGB for a design document</li>
         <li>Get an HSL version to create lighter and darker shades</li>
-        <li>Look up the HEX value of a CSS colour name</li>
+        <li>Look up the HEX value of a CSS color name</li>
         <li>Copy a ready-made CSS color declaration for a stylesheet</li>
     </ul>
     <h3>How to use</h3>
-    <p>Type a HEX value or CSS colour name, or drag the colour picker, and watch the swatch plus HEX, RGB, and HSL values update. Use Copy RGB, Copy HSL, or Copy CSS to grab the format your stylesheet needs.</p>
+    <p>Type a HEX value or CSS color name, or drag the color picker, and watch the swatch plus HEX, RGB, and HSL values update. Use Copy RGB, Copy HSL, or Copy CSS to grab the format your stylesheet needs.</p>
     <h3>Privacy</h3>
     <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
     <h2>Frequently asked questions</h2>
     <h3>Can I type an RGB or HSL value to convert it?</h3>
-    <p>Not directly. Input accepts HEX, CSS colour names, or the visual picker, and outputs HEX, RGB, and HSL. If you start from RGB, convert each channel to hex first, or nudge the picker until the displayed RGB matches your target values.</p>
+    <p>Not directly. Input accepts HEX, CSS color names, or the visual picker, and outputs HEX, RGB, and HSL. If you start from RGB, convert each channel to hex first, or nudge the picker until the displayed RGB matches your target values.</p>
     <h3>Does it support transparency or alpha?</h3>
-    <p>No. Colours here are opaque, with no alpha channel in input or output. For translucent overlays, take the RGB values from this tool and write rgba() or hsla() yourself, adding the alpha your design needs between 0 and 1.</p>
+    <p>No. Colors here are opaque, with no alpha channel in input or output. For translucent overlays, take the RGB values from this tool and write rgba() or hsla() yourself, adding the alpha your design needs between 0 and 1.</p>
     <h3>Why use HSL instead of HEX in CSS?</h3>
-    <p>HSL separates hue from saturation and lightness, so creating a hover state or a tint is one number change instead of a new colour pick. HEX remains compact and universal for exact brand values. Many teams define palette colours in HSL and export HEX for handoff.</p>
-    <h3>Are three-digit HEX codes and colour names accepted?</h3>
-    <p>Yes. A shorthand like #0f8 expands by doubling each digit, the leading hash is optional, and any standard CSS colour name works, from red to rebeccapurple. Invalid input shows an error rather than silently keeping the previous colour.</p>
+    <p>HSL separates hue from saturation and lightness, so creating a hover state or a tint is one number change instead of a new color pick. HEX remains compact and universal for exact brand values. Many teams define palette colors in HSL and export HEX for handoff.</p>
+    <h3>Are three-digit HEX codes and color names accepted?</h3>
+    <p>Yes. A shorthand like #0f8 expands by doubling each digit, the leading hash is optional, and any standard CSS color name works, from red to rebeccapurple. Invalid input shows an error rather than silently keeping the previous color.</p>
     <h3>Related tools</h3>
     <ul>
         <li><a href="/unit/">Unit Converter</a> — Convert length, weight, temperature, area, speed, and data units.</li>
@@ -226,16 +242,17 @@ HSL: hsl(165, 79%, 27%)</code></pre>
 
   </main>
   <footer>
-    <p>Each card names the tool's reference library and license, or marks it as a built-in implementation with no external library, and all processing happens locally on your device. Two warnings from the research: never use real JWT secrets in demo browser tools, and MD5 is for file-integrity checks only, not security. The crypto-js library is deprecated and unmaintained — the hashing tools here use native WebCrypto and noble-hashes as the recommended alternative. QR reading uses jsQR (Apache-2.0) and barcode generation uses JsBarcode (MIT). The encryption tools use native WebCrypto, bcrypt.js (BSD-3-Clause), argon2-browser (MIT), @peculiar/x509 (MIT), and @noble/hashes (MIT) — all vendored locally, nothing fetched at runtime.</p>
+    <p><strong>developertools.cloud</strong> — 97 free developer tools that run entirely in your browser. No sign-up, no uploads, no tracking.</p>
     <nav class="footernav" aria-label="Site pages">
-      <a href="#privacy">Privacy Policy</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact Us</a>
-      <a href="#terms">Terms of Use</a>
+      <a href="/privacy/" data-page-link="privacy">Privacy Policy</a>
+      <a href="/about/" data-page-link="about">About</a>
+      <a href="/contact/" data-page-link="contact">Contact Us</a>
+      <a href="/terms/" data-page-link="terms">Terms of Use</a>
       <a href="https://github.com/ibrajoo/developertools.cloud" target="_blank" rel="noopener">Open source (MIT)</a>
     </nav>
+    <p class="copyright">© 2026 developertools.cloud. Open source under the MIT License.</p>
   </footer>
 </div>
-<script src="/assets/app.js"></script>
+<script src="/assets/app.js" defer></script>
 </body>
 </html>
