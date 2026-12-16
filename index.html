@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-29K9fH1oeiTpoGcW51BvXawvCKpc221pIxaAalKubRU=' 'sha256-UBRv5Nb8PQmIxMtixwfZnQirNf6fphDPJdIdGa18YEM=' 'sha256-T90DLlQ1wzCEOSPllStfdJTzFbQt/t1DNYa7X2yidgQ=' 'sha256-jqXiICgognHl/eLbnE4MAeTV+vHA1PnHmIy+Kp5iEVQ=' 'sha256-TO6W+zyg6A4gFYXXX+ZSuygzD8RLTahRtJoeMceSnm0=' 'sha256-i+udmApMhu7rK08lsQs5rwE3IPFzaFTV5cYfGxrlrAk=' 'sha256-8wkLJJpq4MwwS+V5t1No1VN9cEvaEBMso/aDWdgyZfg=' 'sha256-sofbtmipwk8rtls/jP/yB2wuo1A8lDVnY0HD9IvwmIE=' 'sha256-s3xs6goTKnj1LFM2/hI05NKijWT+tb+8EoRL5W0yOtE=' 'sha256-+C4UZ9SFTjHTW5QzeBLJPqK1ed5n2x1ZS0V/OjPlBAo=' 'sha256-SKr5DpOzkK0AsW4jDheGLtLjOC3zLUy+8gU1hdhb+10=' 'sha256-cbuoYj+yw6FjYMKDtltJC09ZkGXCRlULgIJHsef8izI=' 'sha256-2QgybS8HpmMOdRle9mZ44HcccqBQouT0QClFx1BITDI=' 'sha256-4TRjD6bHOfKiUXMmX7ywQfrjFI9XrbBj45eAyX70Apc=' 'sha256-GFnr6ufODz9lTdJg5E28mtA5U/9tTGgu+zB9cqtTsGE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-29K9fH1oeiTpoGcW51BvXawvCKpc221pIxaAalKubRU=' 'sha256-UBRv5Nb8PQmIxMtixwfZnQirNf6fphDPJdIdGa18YEM=' 'sha256-T90DLlQ1wzCEOSPllStfdJTzFbQt/t1DNYa7X2yidgQ=' 'sha256-jqXiICgognHl/eLbnE4MAeTV+vHA1PnHmIy+Kp5iEVQ=' 'sha256-TO6W+zyg6A4gFYXXX+ZSuygzD8RLTahRtJoeMceSnm0=' 'sha256-i+udmApMhu7rK08lsQs5rwE3IPFzaFTV5cYfGxrlrAk=' 'sha256-8wkLJJpq4MwwS+V5t1No1VN9cEvaEBMso/aDWdgyZfg=' 'sha256-sofbtmipwk8rtls/jP/yB2wuo1A8lDVnY0HD9IvwmIE=' 'sha256-s3xs6goTKnj1LFM2/hI05NKijWT+tb+8EoRL5W0yOtE=' 'sha256-Me0236pG+zuplcXvgPQRKOwFpe6earYPOcyOG1Bgr8k=' 'sha256-SKr5DpOzkK0AsW4jDheGLtLjOC3zLUy+8gU1hdhb+10=' 'sha256-cbuoYj+yw6FjYMKDtltJC09ZkGXCRlULgIJHsef8izI=' 'sha256-2QgybS8HpmMOdRle9mZ44HcccqBQouT0QClFx1BITDI=' 'sha256-4TRjD6bHOfKiUXMmX7ywQfrjFI9XrbBj45eAyX70Apc=' 'sha256-GFnr6ufODz9lTdJg5E28mtA5U/9tTGgu+zB9cqtTsGE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="97 free developer tools that run entirely in your browser: JSON formatter, Base64 encoder, JWT decoder, regex tester, UUID and password generators, SQL formatter, encryption tools and more. No sign-up, no uploads, no tracking." />
@@ -962,6 +962,9 @@ header.top p{margin:0;color:var(--muted);max-width:70ch}
 .card .tname{font-weight:700;font-size:1rem;margin:2px 0;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace}
 .card .tdesc{font-size:.87rem;color:var(--muted);margin:0}
 .card .lic{font-size:.75rem;color:var(--muted);margin-top:8px;display:block}
+.card-main{display:block;width:100%;text-align:left;text-decoration:none;color:inherit;background:none;border:0;padding:0;cursor:pointer;font:inherit}
+.card .repo-link{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.card .repo-link:hover{color:var(--accent)}
 .hidden{display:none !important}
 /* tool view */
 .backbtn{background:none;border:1px solid var(--border);border-radius:var(--radius-m);padding:7px 14px;cursor:pointer;color:var(--text);font:inherit;background:var(--surface)}
@@ -1678,35 +1681,44 @@ function initToolPageExtras(){
 }
 /* ---------- catalog rendering ---------- */
 var activeCat=-1; /* -1 = All (default), -2 = Most Popular, -3 = Encryption, 0.. = CATS index */
+var expandAll=false; /* true only after an explicit All click: opens every category fold */
 /* clean URLs on the live site; hash routing for file:// and previews */
 var CLEAN_URL=/^https?:$/.test(location.protocol)&&/^(www\.)?developertools\.cloud$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 var PAGE_TOOL=document.body?document.body.getAttribute("data-tool")||"":"";
 function makeCard(t){
-  var b=document.createElement(CLEAN_URL?"a":"button"); b.className="card";
-  if(CLEAN_URL)b.href="/"+t.id+"/"; else b.type="button";
-  b.innerHTML='<div class="tname">'+esc(t.name)+'</div><p class="tdesc">'+esc(t.desc)+'</p><span class="lic">'+(t.repo?esc(t.lic)+' · GitHub '+icon('external'):'Built-in · No external library')+'</span>';
-  if(!CLEAN_URL)b.onclick=function(){openTool(t.id)};
+  var b=document.createElement("div"); b.className="card";
+  var main=document.createElement(CLEAN_URL?"a":"button"); main.className="card-main";
+  if(CLEAN_URL)main.href="/"+t.id+"/"; else {main.type="button"; main.onclick=function(){openTool(t.id)}}
+  main.innerHTML='<div class="tname">'+esc(t.name)+'</div><p class="tdesc">'+esc(t.desc)+'</p>';
+  b.appendChild(main);
+  var lic=document.createElement("span"); lic.className="lic";
+  if(t.repo){
+    lic.innerHTML=esc(t.lic)+' · <a class="repo-link" href="'+esc(t.repo)+'" target="_blank" rel="noopener noreferrer">GitHub '+icon('external')+'</a>';
+  } else {
+    lic.textContent='Built-in · No external library';
+  }
+  b.appendChild(lic);
   return b;
 }
 function renderChips(){
   var box=$("#catChips"); box.innerHTML="";
   var all=document.createElement("button"); all.className="chip"; all.type="button"; all.textContent="All ("+TOOLS.length+")";
   all.setAttribute("aria-pressed",activeCat===-1?"true":"false");
-  all.onclick=function(){activeCat=-1;renderChips();renderCatalog()};
+  all.onclick=function(){activeCat=-1;expandAll=true;renderChips();renderCatalog()};
   box.appendChild(all);
   var pop=document.createElement("button"); pop.className="chip"; pop.type="button"; pop.textContent="Most Popular ("+POPULAR.length+")";
   pop.setAttribute("aria-pressed",activeCat===-2?"true":"false");
-  pop.onclick=function(){activeCat=(activeCat===-2?-1:-2);renderChips();renderCatalog()};
+  pop.onclick=function(){activeCat=(activeCat===-2?-1:-2);expandAll=false;renderChips();renderCatalog()};
   box.appendChild(pop);
   var enc=document.createElement("button"); enc.className="chip"; enc.type="button"; enc.textContent="Encryption ("+ENCRYPTION.length+")";
   enc.setAttribute("aria-pressed",activeCat===-3?"true":"false");
-  enc.onclick=function(){activeCat=(activeCat===-3?-1:-3);renderChips();renderCatalog()};
+  enc.onclick=function(){activeCat=(activeCat===-3?-1:-3);expandAll=false;renderChips();renderCatalog()};
   box.appendChild(enc);
   CATS.forEach(function(c,i){
     var count=TOOLS.filter(function(t){return t.cat===i}).length; if(!count)return;
     var b=document.createElement("button"); b.className="chip"; b.type="button";
     b.textContent=c+" ("+count+")"; b.setAttribute("aria-pressed",activeCat===i?"true":"false");
-    b.onclick=function(){activeCat=(activeCat===i?-1:i);renderChips();renderCatalog()};
+    b.onclick=function(){activeCat=(activeCat===i?-1:i);expandAll=false;renderChips();renderCatalog()};
     box.appendChild(b);
   });
 }
@@ -1721,7 +1733,7 @@ function renderCatalog(){
     list.forEach(function(t){g.appendChild(makeCard(t))});
     if(!q){
       var d=document.createElement("details"); d.className="cat-fold";
-      if(sectionCount===1)d.open=true;
+      if(sectionCount===1||expandAll)d.open=true;
       var s=document.createElement("summary"); s.className="cat-title"; s.textContent=title+" ("+list.length+")";
       d.appendChild(s); d.appendChild(g); cat.appendChild(d);
     } else {

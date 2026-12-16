@@ -1279,35 +1279,44 @@ function initToolPageExtras(){
 }
 /* ---------- catalog rendering ---------- */
 var activeCat=-1; /* -1 = All (default), -2 = Most Popular, -3 = Encryption, 0.. = CATS index */
+var expandAll=false; /* true only after an explicit All click: opens every category fold */
 /* clean URLs on the live site; hash routing for file:// and previews */
 var CLEAN_URL=/^https?:$/.test(location.protocol)&&/^(www\.)?developertools\.cloud$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 var PAGE_TOOL=document.body?document.body.getAttribute("data-tool")||"":"";
 function makeCard(t){
-  var b=document.createElement(CLEAN_URL?"a":"button"); b.className="card";
-  if(CLEAN_URL)b.href="/"+t.id+"/"; else b.type="button";
-  b.innerHTML='<div class="tname">'+esc(t.name)+'</div><p class="tdesc">'+esc(t.desc)+'</p><span class="lic">'+(t.repo?esc(t.lic)+' · GitHub '+icon('external'):'Built-in · No external library')+'</span>';
-  if(!CLEAN_URL)b.onclick=function(){openTool(t.id)};
+  var b=document.createElement("div"); b.className="card";
+  var main=document.createElement(CLEAN_URL?"a":"button"); main.className="card-main";
+  if(CLEAN_URL)main.href="/"+t.id+"/"; else {main.type="button"; main.onclick=function(){openTool(t.id)}}
+  main.innerHTML='<div class="tname">'+esc(t.name)+'</div><p class="tdesc">'+esc(t.desc)+'</p>';
+  b.appendChild(main);
+  var lic=document.createElement("span"); lic.className="lic";
+  if(t.repo){
+    lic.innerHTML=esc(t.lic)+' · <a class="repo-link" href="'+esc(t.repo)+'" target="_blank" rel="noopener noreferrer">GitHub '+icon('external')+'</a>';
+  } else {
+    lic.textContent='Built-in · No external library';
+  }
+  b.appendChild(lic);
   return b;
 }
 function renderChips(){
   var box=$("#catChips"); box.innerHTML="";
   var all=document.createElement("button"); all.className="chip"; all.type="button"; all.textContent="All ("+TOOLS.length+")";
   all.setAttribute("aria-pressed",activeCat===-1?"true":"false");
-  all.onclick=function(){activeCat=-1;renderChips();renderCatalog()};
+  all.onclick=function(){activeCat=-1;expandAll=true;renderChips();renderCatalog()};
   box.appendChild(all);
   var pop=document.createElement("button"); pop.className="chip"; pop.type="button"; pop.textContent="Most Popular ("+POPULAR.length+")";
   pop.setAttribute("aria-pressed",activeCat===-2?"true":"false");
-  pop.onclick=function(){activeCat=(activeCat===-2?-1:-2);renderChips();renderCatalog()};
+  pop.onclick=function(){activeCat=(activeCat===-2?-1:-2);expandAll=false;renderChips();renderCatalog()};
   box.appendChild(pop);
   var enc=document.createElement("button"); enc.className="chip"; enc.type="button"; enc.textContent="Encryption ("+ENCRYPTION.length+")";
   enc.setAttribute("aria-pressed",activeCat===-3?"true":"false");
-  enc.onclick=function(){activeCat=(activeCat===-3?-1:-3);renderChips();renderCatalog()};
+  enc.onclick=function(){activeCat=(activeCat===-3?-1:-3);expandAll=false;renderChips();renderCatalog()};
   box.appendChild(enc);
   CATS.forEach(function(c,i){
     var count=TOOLS.filter(function(t){return t.cat===i}).length; if(!count)return;
     var b=document.createElement("button"); b.className="chip"; b.type="button";
     b.textContent=c+" ("+count+")"; b.setAttribute("aria-pressed",activeCat===i?"true":"false");
-    b.onclick=function(){activeCat=(activeCat===i?-1:i);renderChips();renderCatalog()};
+    b.onclick=function(){activeCat=(activeCat===i?-1:i);expandAll=false;renderChips();renderCatalog()};
     box.appendChild(b);
   });
 }
@@ -1322,7 +1331,7 @@ function renderCatalog(){
     list.forEach(function(t){g.appendChild(makeCard(t))});
     if(!q){
       var d=document.createElement("details"); d.className="cat-fold";
-      if(sectionCount===1)d.open=true;
+      if(sectionCount===1||expandAll)d.open=true;
       var s=document.createElement("summary"); s.className="cat-title"; s.textContent=title+" ("+list.length+")";
       d.appendChild(s); d.appendChild(g); cat.appendChild(d);
     } else {
