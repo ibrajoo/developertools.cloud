@@ -1291,7 +1291,7 @@ function makeCard(t){
   b.appendChild(lic);
   return b;
 }
-var chipsExpanded=false; /* category chips: All + first 5, rest behind Show more */
+var chipsExpanded=false; /* category chips: All + first 4, rest behind Show more */
 function renderChips(){
   var box=$("#catChips"); box.innerHTML="";
   var entries=[
@@ -1302,7 +1302,7 @@ function renderChips(){
     var count=TOOLS.filter(function(t){return t.cat===i}).length; if(!count)return;
     entries.push({label:c+" ("+count+")",value:i});
   });
-  var visible=chipsExpanded?entries:entries.slice(0,5);
+  var visible=chipsExpanded?entries:entries.slice(0,4);
   if(!chipsExpanded&&activeCat>=0&&!visible.some(function(e){return e.value===activeCat})){
     var sel=entries.filter(function(e){return e.value===activeCat})[0];
     if(sel)visible=visible.concat([sel]); /* deep-linked/selected category stays visible */
@@ -1317,9 +1317,9 @@ function renderChips(){
     b.onclick=function(){activeCat=(activeCat===e.value?-1:e.value);expandAll=false;renderChips();renderCatalog()};
     box.appendChild(b);
   });
-  if(entries.length>5){
+  if(entries.length>4){
     var more=document.createElement("button"); more.className="chip chip-more"; more.type="button";
-    more.textContent=chipsExpanded?"Show less":"Show more ("+(entries.length-5)+")";
+    more.textContent=chipsExpanded?"Show less":"Show more ("+(entries.length-4)+")";
     more.setAttribute("aria-expanded",chipsExpanded?"true":"false");
     more.setAttribute("aria-controls","catChips");
     more.onclick=function(){chipsExpanded=!chipsExpanded;renderChips();
