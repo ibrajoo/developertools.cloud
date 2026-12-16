@@ -156,3 +156,11 @@ header.top h1 a:hover,header.top h1 a:focus-visible{color:var(--accent);text-dec
 select{max-width:100%}
 @media (max-width:640px){table.data{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
 @media (max-width:640px){.row>.shrink{flex:1 1 100%}}
+
+
+.searchbar{position:sticky;top:0;z-index:20;padding:10px 0;background:var(--bg)}
+details.cat-fold{border-bottom:1px solid var(--border)}
+details.cat-fold>summary{cursor:pointer;list-style:none;padding:6px 0}
+details.cat-fold>summary::-webkit-details-marker{display:none}
+details.cat-fold>summary::after{content:" \25B8";color:var(--muted)}
+details.cat-fold[open]>summary::after{content:" \25BE"}

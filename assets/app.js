@@ -1259,12 +1259,20 @@ function renderCatalog(){
   var q=($("#searchInput").value||"").trim().toLowerCase();
   var cat=$("#catalog"); cat.innerHTML=""; var any=false;
   function matches(t){return !q||t.name.toLowerCase().indexOf(q)>-1||t.desc.toLowerCase().indexOf(q)>-1}
+  var sectionCount=0;
   function section(title,list){
-    if(!list.length)return; any=true;
-    var h=document.createElement("h3"); h.className="cat-title"; h.textContent=title; cat.appendChild(h);
+    if(!list.length)return; any=true; sectionCount++;
     var g=document.createElement("div"); g.className="grid";
     list.forEach(function(t){g.appendChild(makeCard(t))});
-    cat.appendChild(g);
+    if(!q){
+      var d=document.createElement("details"); d.className="cat-fold";
+      if(sectionCount===1)d.open=true;
+      var s=document.createElement("summary"); s.className="cat-title"; s.textContent=title+" ("+list.length+")";
+      d.appendChild(s); d.appendChild(g); cat.appendChild(d);
+    } else {
+      var h=document.createElement("h3"); h.className="cat-title"; h.textContent=title; cat.appendChild(h);
+      cat.appendChild(g);
+    }
   }
   if(activeCat===-2){
     section("Most Popular",POPULAR.map(function(id){
