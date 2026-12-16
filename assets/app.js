@@ -853,9 +853,23 @@ window.smolToml=module.exports;})();
 function $(s,r){return (r||document).querySelector(s)}
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
-function copyText(t,btn){navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){if(btn){var o=btn.textContent;btn.textContent="Copied ✓";setTimeout(function(){btn.textContent=o},1400)}})}
+function copyText(t,btn){navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){if(btn){var o=btn.innerHTML;btn.innerHTML=icon("check")+"Copied";setTimeout(function(){btn.innerHTML=o},1400)}})}
 function download(name,content,type){var b=new Blob([content],{type:type||"text/plain;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
-function statusBox(kind,msg){return '<div class="status show '+kind+'">'+esc(msg)+"</div>"}
+
+/* consistent inline SVG icons (stroke style, currentColor) */
+var ICON_PATHS={
+ search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+ copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ x:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+ warn:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+ moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ external:'<path d="M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
+ back:'<path d="m12 19-7-7 7-7M19 12H5"/>'
+};
+function icon(name){return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+ICON_PATHS[name]+'</svg>'}
+function statusBox(kind,msg){var ic=kind==="ok"?"check":kind==="warn"?"warn":kind==="err"?"x":"";msg=String(msg).replace(/[\u2713\u2717]/g,"").replace(/\s{2,}/g," ").trim();return '<div class="status show '+kind+'">'+(ic?icon(ic):"")+'<span>'+esc(msg)+"</span></div>"}
 
 /* ---------- lazy single-purpose libraries ----------
    Loaded same-origin from assets/lib-*.js on first use of their tool,
@@ -1142,17 +1156,28 @@ function currentTheme(){
 function applyTheme(theme){
   document.documentElement.setAttribute("data-theme",theme);
   var btn=$("#themeToggle");
-  if(btn){btn.textContent=theme==="dark"?"☀ Light":"☾ Dark";
+  if(btn){btn.innerHTML=theme==="dark"?icon("sun")+"Light":icon("moon")+"Dark";
     btn.setAttribute("aria-pressed",theme==="dark"?"true":"false");
     btn.setAttribute("aria-label","Switch to "+(theme==="dark"?"light":"dark")+" mode");}
+}
+
+function decorateChrome(){
+  document.querySelectorAll(".backbtn").forEach(function(b){
+    if(b.innerHTML.indexOf("<svg")===-1)b.innerHTML=icon("back")+esc(b.textContent.replace(/^\u2190\s*/,""));
+  });
+  var sb=document.querySelector(".searchbar");
+  if(sb&&!sb.querySelector(".searchicon")){
+    var sp=document.createElement("span"); sp.innerHTML=icon("search").replace('class="icon"','class="icon searchicon"');
+    sb.insertBefore(sp.firstChild,sb.firstChild);
+  }
 }
 function initHeader(){
   var header=$("header.top"); if(!header||$("#headSearch"))return;
   var row=document.createElement("div"); row.className="headrow";
-  row.innerHTML='<div class="headsearch"><input type="search" id="headSearch" placeholder="Search tools…  ( / )" aria-label="Search tools" autocomplete="off" />'+
+  row.innerHTML='<div class="headsearch">'+icon("search").replace('class="icon"','class="icon searchicon"')+'<input type="search" id="headSearch" placeholder="Search tools…  ( / )" aria-label="Search tools" autocomplete="off" />'+
     '<div class="headsuggest hidden" id="headSuggest" role="listbox" aria-label="Matching tools"></div></div>'+
-    '<button class="btn secondary themebtn" id="themeToggle" type="button">☾ Dark</button>';
-  header.appendChild(row);
+    '<button class="btn secondary themebtn" id="themeToggle" type="button">'+icon("moon")+'Dark</button>';
+  header.appendChild(row); decorateChrome();
   applyTheme(currentTheme());
   $("#themeToggle").addEventListener("click",function(){
     var next=currentTheme()==="dark"?"light":"dark";
@@ -1210,10 +1235,10 @@ function addCopyButtons(root){
     var wrap=document.createElement("div"); wrap.className="outwrap";
     pre.parentNode.insertBefore(wrap,pre); wrap.appendChild(pre);
     var btn=document.createElement("button"); btn.type="button"; btn.className="copybtn";
-    btn.textContent="Copy"; btn.setAttribute("aria-label","Copy output");
+    btn.innerHTML=icon("copy")+"Copy"; btn.setAttribute("aria-label","Copy output");
     btn.addEventListener("click",function(){
       var text=pre.textContent;
-      if(!text){btn.textContent="Nothing yet";setTimeout(function(){btn.textContent="Copy"},1200);return}
+      if(!text){btn.textContent="Nothing yet";setTimeout(function(){btn.innerHTML=icon("copy")+"Copy"},1200);return}
       copyText(text,btn);
     });
     wrap.appendChild(btn);
@@ -1260,7 +1285,7 @@ var PAGE_TOOL=document.body?document.body.getAttribute("data-tool")||"":"";
 function makeCard(t){
   var b=document.createElement(CLEAN_URL?"a":"button"); b.className="card";
   if(CLEAN_URL)b.href="/"+t.id+"/"; else b.type="button";
-  b.innerHTML='<div class="tname">'+esc(t.name)+'</div><p class="tdesc">'+esc(t.desc)+'</p><span class="lic">'+(t.repo?esc(t.lic)+' · GitHub ↗':'Built-in · No external library')+'</span>';
+  b.innerHTML='<div class="tname">'+esc(t.name)+'</div><p class="tdesc">'+esc(t.desc)+'</p><span class="lic">'+(t.repo?esc(t.lic)+' · GitHub '+icon('external'):'Built-in · No external library')+'</span>';
   if(!CLEAN_URL)b.onclick=function(){openTool(t.id)};
   return b;
 }

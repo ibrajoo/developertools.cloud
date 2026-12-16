@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-UBRv5Nb8PQmIxMtixwfZnQirNf6fphDPJdIdGa18YEM=' 'sha256-T90DLlQ1wzCEOSPllStfdJTzFbQt/t1DNYa7X2yidgQ=' 'sha256-jqXiICgognHl/eLbnE4MAeTV+vHA1PnHmIy+Kp5iEVQ=' 'sha256-TO6W+zyg6A4gFYXXX+ZSuygzD8RLTahRtJoeMceSnm0=' 'sha256-i+udmApMhu7rK08lsQs5rwE3IPFzaFTV5cYfGxrlrAk=' 'sha256-8wkLJJpq4MwwS+V5t1No1VN9cEvaEBMso/aDWdgyZfg=' 'sha256-sofbtmipwk8rtls/jP/yB2wuo1A8lDVnY0HD9IvwmIE=' 'sha256-Xnx/yhZOgirSRdW2UrSLYakQJVqUDVqURZUFYo0lAiY=' 'sha256-Clctw+iejymvb9ECYwFJ6lRRzKBs9lhrEHf/tNVlFxw=' 'sha256-SKr5DpOzkK0AsW4jDheGLtLjOC3zLUy+8gU1hdhb+10=' 'sha256-cbuoYj+yw6FjYMKDtltJC09ZkGXCRlULgIJHsef8izI=' 'sha256-2QgybS8HpmMOdRle9mZ44HcccqBQouT0QClFx1BITDI=' 'sha256-4TRjD6bHOfKiUXMmX7ywQfrjFI9XrbBj45eAyX70Apc=' 'sha256-eSSAn0oeEa8PhGKVJCPcWLZgqavuN9on88Fuu4pM/fY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-29K9fH1oeiTpoGcW51BvXawvCKpc221pIxaAalKubRU=' 'sha256-UBRv5Nb8PQmIxMtixwfZnQirNf6fphDPJdIdGa18YEM=' 'sha256-T90DLlQ1wzCEOSPllStfdJTzFbQt/t1DNYa7X2yidgQ=' 'sha256-jqXiICgognHl/eLbnE4MAeTV+vHA1PnHmIy+Kp5iEVQ=' 'sha256-TO6W+zyg6A4gFYXXX+ZSuygzD8RLTahRtJoeMceSnm0=' 'sha256-i+udmApMhu7rK08lsQs5rwE3IPFzaFTV5cYfGxrlrAk=' 'sha256-8wkLJJpq4MwwS+V5t1No1VN9cEvaEBMso/aDWdgyZfg=' 'sha256-sofbtmipwk8rtls/jP/yB2wuo1A8lDVnY0HD9IvwmIE=' 'sha256-s3xs6goTKnj1LFM2/hI05NKijWT+tb+8EoRL5W0yOtE=' 'sha256-+C4UZ9SFTjHTW5QzeBLJPqK1ed5n2x1ZS0V/OjPlBAo=' 'sha256-SKr5DpOzkK0AsW4jDheGLtLjOC3zLUy+8gU1hdhb+10=' 'sha256-cbuoYj+yw6FjYMKDtltJC09ZkGXCRlULgIJHsef8izI=' 'sha256-2QgybS8HpmMOdRle9mZ44HcccqBQouT0QClFx1BITDI=' 'sha256-4TRjD6bHOfKiUXMmX7ywQfrjFI9XrbBj45eAyX70Apc=' 'sha256-GFnr6ufODz9lTdJg5E28mtA5U/9tTGgu+zB9cqtTsGE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="97 free developer tools that run entirely in your browser: JSON formatter, Base64 encoder, JWT decoder, regex tester, UUID and password generators, SQL formatter, encryption tools and more. No sign-up, no uploads, no tracking." />
@@ -925,6 +925,7 @@ window.smolToml=module.exports;})();
   --warn:#8a5a00; --warn-soft:#fdf3d7; --code-bg:#0f1a22; --code-text:#d7e6ee;
   --add-bg:#e2f2ec; --del-bg:#fbeae9;
   --shadow:0 1px 3px rgba(20,35,45,.08);
+  --radius-xs:4px; --radius-s:8px; --radius-m:10px; --radius-l:14px; --radius-pill:999px;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -946,16 +947,16 @@ header.top{padding:28px 0 8px}
 header.top h1{font-size:1.65rem;margin:0 0 4px;font-weight:800}
 header.top p{margin:0;color:var(--muted);max-width:70ch}
 .domain-note{margin-top:10px;font-size:.9rem;color:var(--muted)}
-.domain-note code{font-family:ui-monospace,Consolas,monospace;background:var(--surface2);padding:1px 7px;border-radius:6px;color:var(--text)}
+.domain-note code{font-family:ui-monospace,Consolas,monospace;background:var(--surface2);padding:1px 7px;border-radius:var(--radius-xs);color:var(--text)}
 .searchbar{margin:18px 0 10px;display:flex;gap:10px;flex-wrap:wrap}
-.searchbar input[type="search"]{flex:1 1 260px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:1rem}
+.searchbar input[type="search"]{flex:1 1 260px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-m);background:var(--surface);color:var(--text);font-size:1rem}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
-.chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem;min-height:2.25rem}
+.chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius-pill);padding:6px 14px;cursor:pointer;font-size:.9rem;min-height:2.25rem}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 @media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{color:#08130e}}
 .cat-title{font-size:1.05rem;font-weight:700;margin:22px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
-.card{display:block;text-decoration:none;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;box-shadow:var(--shadow);width:100%;font:inherit;color:inherit}
+.card{display:block;text-decoration:none;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:14px;cursor:pointer;box-shadow:var(--shadow);width:100%;font:inherit;color:inherit}
 .card:hover{border-color:var(--accent)}
 .card 
 .card .tname{font-weight:700;font-size:1rem;margin:2px 0;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace}
@@ -963,12 +964,12 @@ header.top p{margin:0;color:var(--muted);max-width:70ch}
 .card .lic{font-size:.75rem;color:var(--muted);margin-top:8px;display:block}
 .hidden{display:none !important}
 /* tool view */
-.backbtn{background:none;border:1px solid var(--border);border-radius:9px;padding:7px 14px;cursor:pointer;color:var(--text);font:inherit;background:var(--surface)}
+.backbtn{background:none;border:1px solid var(--border);border-radius:var(--radius-m);padding:7px 14px;cursor:pointer;color:var(--text);font:inherit;background:var(--surface)}
 .toolhead{margin:14px 0 4px}
 .toolhead h2{margin:0;font-size:1.4rem;text-align:left;font-family:ui-monospace,Consolas,monospace}
 .toolhead .sub{color:var(--muted);margin:2px 0 0}
 .srclink{font-size:.85rem}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-top:14px;box-shadow:var(--shadow)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:18px;margin-top:14px;box-shadow:var(--shadow)}
 #toolBody{min-height:var(--panel-h,420px)}
 @media (min-width:900px){#toolBody{min-height:var(--panel-h-d,var(--panel-h,420px))}}
 .srclink{min-height:1.2em}
@@ -978,20 +979,20 @@ header.top p{margin:0;color:var(--muted);max-width:70ch}
 label.flabel{display:block;font-weight:600;margin:12px 0 5px;font-size:.95rem}
 label.flabel:first-child{margin-top:0}
 textarea,input[type="text"],input[type="number"],input[type="password"],input[type="datetime-local"],input[type="date"],select,input[type="color"]{
-  width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font-size:.95rem}
+  width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-m);background:var(--bg);color:var(--text);font-size:.95rem}
 textarea{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;min-height:130px;resize:vertical;line-height:1.5}
 input.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .row>*{flex:1 1 160px}
 .row>.shrink{flex:0 1 auto}
-.btn{background:var(--accent);color:#fff;border:none;border-radius:9px;padding:9px 18px;cursor:pointer;font:inherit;font-weight:600;min-height:2.5rem}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-m);padding:9px 18px;cursor:pointer;font:inherit;font-weight:600;min-height:2.5rem}
 @media (prefers-color-scheme: dark){.btn{color:#08130e}}
 .btn.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
 .btn:active{transform:translateY(1px)}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 pre.out:empty::before{content:"Output will appear here";color:var(--muted);font-family:inherit}
-pre.out{background:var(--code-bg);color:var(--code-text);border-radius:10px;padding:14px;overflow:auto;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:.88rem;line-height:1.55;white-space:pre-wrap;word-break:break-word;min-height:52px;margin:10px 0 0}
-.status{border-radius:9px;padding:9px 13px;margin-top:10px;font-size:.92rem;display:none}
+pre.out{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-m);padding:14px;overflow:auto;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:.88rem;line-height:1.55;white-space:pre-wrap;word-break:break-word;min-height:52px;margin:10px 0 0}
+.status{border-radius:var(--radius-m);padding:9px 13px;margin-top:10px;font-size:.92rem;display:none}
 .status.show{display:block}
 .status.ok{background:var(--ok-soft);color:var(--ok)}
 .status.err{background:var(--danger-soft);color:var(--danger)}
@@ -1004,28 +1005,28 @@ table.data th,table.data td{border:1px solid var(--border);padding:7px 10px;text
 table.data th{background:var(--surface2);font-weight:700}
 table.data td.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;word-break:break-all}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
-.kv .cell{background:var(--surface2);border-radius:10px;padding:10px 13px}
+.kv .cell{background:var(--surface2);border-radius:var(--radius-m);padding:10px 13px}
 .kv .k{font-size:.8rem;color:var(--muted)}
 .kv .v{font-weight:700;font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;word-break:break-all}
 .checkline{display:flex;align-items:center;gap:8px;padding:7px 0;cursor:pointer;min-height:2.25rem}
 .checkline input{width:19px;height:19px;accent-color:var(--accent)}
 input[type="range"]{width:100%;accent-color:var(--accent);min-height:2.25rem}
-.diffout{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;font-size:.87rem;border:1px solid var(--border);border-radius:10px;overflow:auto;margin-top:10px}
+.diffout{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;font-size:.87rem;border:1px solid var(--border);border-radius:var(--radius-m);overflow:auto;margin-top:10px}
 .diffout div{padding:2px 12px;white-space:pre-wrap;word-break:break-word}
 .diffout .add{background:var(--add-bg)}
 .diffout .del{background:var(--del-bg)}
 .diffout .same{color:var(--muted)}
-mark{background:#ffe58a;color:#222;border-radius:2px;padding:0 1px}
+mark{background:#ffe58a;color:#222;border-radius:var(--radius-xs);padding:0 1px}
 @media (prefers-color-scheme: dark){mark{background:#7a6414;color:#fff}}
-.mdpreview{border:1px solid var(--border);border-radius:10px;padding:6px 16px;margin-top:10px;background:var(--surface);overflow:auto}
-.mdpreview pre{background:var(--code-bg);color:var(--code-text);padding:12px;border-radius:8px;overflow:auto;direction:ltr;text-align:left}
+.mdpreview{border:1px solid var(--border);border-radius:var(--radius-m);padding:6px 16px;margin-top:10px;background:var(--surface);overflow:auto}
+.mdpreview pre{background:var(--code-bg);color:var(--code-text);padding:12px;border-radius:var(--radius-s);overflow:auto;direction:ltr;text-align:left}
 .mdpreview code{font-family:ui-monospace,Consolas,monospace}
 .mdpreview table{border-collapse:collapse;margin:10px 0}
 .mdpreview th,.mdpreview td{border:1px solid var(--border);padding:6px 10px;text-align:left}
-.swatch{height:74px;border-radius:10px;border:1px solid var(--border);margin-top:10px}
+.swatch{height:74px;border-radius:var(--radius-m);border:1px solid var(--border);margin-top:10px}
 .qrbox{text-align:center;margin-top:12px}
-.qrbox svg{max-width:260px;width:100%;height:auto;background:#fff;padding:10px;border-radius:10px}
-.meter{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:8px}
+.qrbox svg{max-width:260px;width:100%;height:auto;background:#fff;padding:10px;border-radius:var(--radius-m)}
+.meter{height:10px;background:var(--surface2);border-radius:var(--radius-pill);overflow:hidden;margin-top:8px}
 .meter>i{display:block;height:100%;background:var(--accent);width:0%}
 .note{color:var(--muted);font-size:.9rem}
 .mdgrid{display:grid;gap:6px;margin-top:10px}
@@ -1062,8 +1063,8 @@ select{max-width:100%}
 details.cat-fold{border-bottom:1px solid var(--border)}
 details.cat-fold>summary{cursor:pointer;list-style:none;padding:6px 0}
 details.cat-fold>summary::-webkit-details-marker{display:none}
-details.cat-fold>summary::after{content:" \25B8";color:var(--muted)}
-details.cat-fold[open]>summary::after{content:" \25BE"}
+details.cat-fold>summary::after{content:"";display:inline-block;width:.85em;height:.85em;margin-left:6px;vertical-align:-.12em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6b77' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s ease}
+details.cat-fold[open]>summary::after{transform:rotate(90deg)}
 
 /* --- UX fixes: header search, theme toggle, copy buttons, related box --- */
 :root[data-theme="dark"]{
@@ -1090,8 +1091,8 @@ details.cat-fold[open]>summary::after{content:" \25BE"}
 :root[data-theme="dark"] .panel,:root[data-theme="dark"] .card{border-color:var(--border)}
 .headrow{display:flex;gap:10px;align-items:flex-start;margin-top:14px}
 .headsearch{position:relative;flex:1 1 auto;max-width:520px}
-.headsearch input[type="search"]{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:1rem}
-.headsuggest{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+.headsearch input[type="search"]{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-m);background:var(--surface);color:var(--text);font-size:1rem}
+.headsuggest{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);box-shadow:var(--shadow);overflow:hidden}
 .headsuggest a{display:block;padding:9px 14px;color:var(--text);text-decoration:none;font-size:.95rem}
 .headsuggest a:hover,.headsuggest a:focus{background:var(--surface2)}
 .themebtn{flex:0 0 auto}
@@ -1100,7 +1101,7 @@ body[data-tool] header.top{padding-top:18px}
 body[data-tool] #backBtn{display:none}
 .outwrap{position:relative}
 .outwrap pre.out{margin-top:10px;padding-right:76px}
-.copybtn{position:absolute;top:18px;right:8px;z-index:5;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:3px 10px;font-size:.8rem;cursor:pointer;min-height:1.8rem}
+.copybtn{position:absolute;top:18px;right:8px;z-index:5;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-s);padding:3px 10px;font-size:.8rem;cursor:pointer;min-height:1.8rem}
 .copybtn:hover{border-color:var(--accent)}
 .related-box{margin-top:14px}
 .related-box h2{font-size:1.05rem;margin:0 0 8px}
@@ -1117,6 +1118,33 @@ body[data-tool] #backBtn{display:none}
 :root[data-theme="light"] .chip[aria-pressed="true"]{color:#fff}
 :root[data-theme="light"] .btn{color:#fff}
 :root[data-theme="light"] mark{background:#ffe58a;color:#222}
+
+/* --- visual polish: radius tokens, transitions, svg icons --- */
+body,.panel,.card,.chip,.btn,.backbtn,.copybtn,.themebtn,input,select,textarea,.headsuggest,.status,pre.out,.kv .cell{
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease,transform .15s ease}
+a{transition:color .15s ease}
+.card:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(20,35,45,.12)}
+.chip:hover{border-color:var(--accent)}
+.btn:hover{filter:brightness(1.07)}
+.backbtn:hover,.copybtn:hover{border-color:var(--accent)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+details.cat-fold>summary:hover{color:var(--accent)}
+.icon{width:1em;height:1em;flex:0 0 auto;vertical-align:-.12em}
+.btn .icon,.backbtn .icon,.copybtn .icon,.themebtn .icon{margin-right:6px}
+.card .lic .icon{width:.85em;height:.85em;margin-left:2px;vertical-align:-.05em}
+.status{display:none;align-items:flex-start;gap:8px}
+.status.show{display:flex}
+.status .icon{margin-top:.22em}
+.headsearch .searchicon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.headsearch input[type="search"]{padding-left:38px}
+.searchbar{position:relative}
+.searchbar .searchicon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;z-index:1}
+.searchbar input[type="search"]{padding-left:40px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important}
+  html{scroll-behavior:auto}
+}
+:root[data-theme] .btn.secondary{color:var(--text)}
 </style>
 </head>
 <body>
@@ -1223,9 +1251,23 @@ body[data-tool] #backBtn{display:none}
 function $(s,r){return (r||document).querySelector(s)}
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
-function copyText(t,btn){navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){if(btn){var o=btn.textContent;btn.textContent="Copied ✓";setTimeout(function(){btn.textContent=o},1400)}})}
+function copyText(t,btn){navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){if(btn){var o=btn.innerHTML;btn.innerHTML=icon("check")+"Copied";setTimeout(function(){btn.innerHTML=o},1400)}})}
 function download(name,content,type){var b=new Blob([content],{type:type||"text/plain;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
-function statusBox(kind,msg){return '<div class="status show '+kind+'">'+esc(msg)+"</div>"}
+
+/* consistent inline SVG icons (stroke style, currentColor) */
+var ICON_PATHS={
+ search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+ copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ x:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+ warn:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+ moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ external:'<path d="M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
+ back:'<path d="m12 19-7-7 7-7M19 12H5"/>'
+};
+function icon(name){return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+ICON_PATHS[name]+'</svg>'}
+function statusBox(kind,msg){var ic=kind==="ok"?"check":kind==="warn"?"warn":kind==="err"?"x":"";msg=String(msg).replace(/[\u2713\u2717]/g,"").replace(/\s{2,}/g," ").trim();return '<div class="status show '+kind+'">'+(ic?icon(ic):"")+'<span>'+esc(msg)+"</span></div>"}
 
 /* ---------- lazy single-purpose libraries ----------
    Loaded same-origin from assets/lib-*.js on first use of their tool,
@@ -1513,17 +1555,28 @@ function currentTheme(){
 function applyTheme(theme){
   document.documentElement.setAttribute("data-theme",theme);
   var btn=$("#themeToggle");
-  if(btn){btn.textContent=theme==="dark"?"☀ Light":"☾ Dark";
+  if(btn){btn.innerHTML=theme==="dark"?icon("sun")+"Light":icon("moon")+"Dark";
     btn.setAttribute("aria-pressed",theme==="dark"?"true":"false");
     btn.setAttribute("aria-label","Switch to "+(theme==="dark"?"light":"dark")+" mode");}
+}
+
+function decorateChrome(){
+  document.querySelectorAll(".backbtn").forEach(function(b){
+    if(b.innerHTML.indexOf("<svg")===-1)b.innerHTML=icon("back")+esc(b.textContent.replace(/^\u2190\s*/,""));
+  });
+  var sb=document.querySelector(".searchbar");
+  if(sb&&!sb.querySelector(".searchicon")){
+    var sp=document.createElement("span"); sp.innerHTML=icon("search").replace('class="icon"','class="icon searchicon"');
+    sb.insertBefore(sp.firstChild,sb.firstChild);
+  }
 }
 function initHeader(){
   var header=$("header.top"); if(!header||$("#headSearch"))return;
   var row=document.createElement("div"); row.className="headrow";
-  row.innerHTML='<div class="headsearch"><input type="search" id="headSearch" placeholder="Search tools…  ( / )" aria-label="Search tools" autocomplete="off" />'+
+  row.innerHTML='<div class="headsearch">'+icon("search").replace('class="icon"','class="icon searchicon"')+'<input type="search" id="headSearch" placeholder="Search tools…  ( / )" aria-label="Search tools" autocomplete="off" />'+
     '<div class="headsuggest hidden" id="headSuggest" role="listbox" aria-label="Matching tools"></div></div>'+
-    '<button class="btn secondary themebtn" id="themeToggle" type="button">☾ Dark</button>';
-  header.appendChild(row);
+    '<button class="btn secondary themebtn" id="themeToggle" type="button">'+icon("moon")+'Dark</button>';
+  header.appendChild(row); decorateChrome();
   applyTheme(currentTheme());
   $("#themeToggle").addEventListener("click",function(){
     var next=currentTheme()==="dark"?"light":"dark";
@@ -1581,10 +1634,10 @@ function addCopyButtons(root){
     var wrap=document.createElement("div"); wrap.className="outwrap";
     pre.parentNode.insertBefore(wrap,pre); wrap.appendChild(pre);
     var btn=document.createElement("button"); btn.type="button"; btn.className="copybtn";
-    btn.textContent="Copy"; btn.setAttribute("aria-label","Copy output");
+    btn.innerHTML=icon("copy")+"Copy"; btn.setAttribute("aria-label","Copy output");
     btn.addEventListener("click",function(){
       var text=pre.textContent;
-      if(!text){btn.textContent="Nothing yet";setTimeout(function(){btn.textContent="Copy"},1200);return}
+      if(!text){btn.textContent="Nothing yet";setTimeout(function(){btn.innerHTML=icon("copy")+"Copy"},1200);return}
       copyText(text,btn);
     });
     wrap.appendChild(btn);
@@ -1631,7 +1684,7 @@ var PAGE_TOOL=document.body?document.body.getAttribute("data-tool")||"":"";
 function makeCard(t){
   var b=document.createElement(CLEAN_URL?"a":"button"); b.className="card";
   if(CLEAN_URL)b.href="/"+t.id+"/"; else b.type="button";
-  b.innerHTML='<div class="tname">'+esc(t.name)+'</div><p class="tdesc">'+esc(t.desc)+'</p><span class="lic">'+(t.repo?esc(t.lic)+' · GitHub ↗':'Built-in · No external library')+'</span>';
+  b.innerHTML='<div class="tname">'+esc(t.name)+'</div><p class="tdesc">'+esc(t.desc)+'</p><span class="lic">'+(t.repo?esc(t.lic)+' · GitHub '+icon('external'):'Built-in · No external library')+'</span>';
   if(!CLEAN_URL)b.onclick=function(){openTool(t.id)};
   return b;
 }
@@ -2853,7 +2906,7 @@ BUILDERS["image-base64"]=function(body){
   '<div id="finfo" style="color:var(--muted);font-size:.92rem;margin-top:6px"></div>'+
   '<div class="btnrow"><button class="btn" id="run" type="button">Convert to Base64</button><button class="btn secondary" id="cp" type="button">Copy Base64</button><button class="btn secondary" id="dl" type="button">Download .txt</button></div>'+
   '<div id="st"></div>'+
-  '<div id="previewWrap" class="hidden" style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:12px;background:var(--surface2);text-align:center"><img id="preview" alt="Converted image preview" style="max-width:100%;max-height:320px" /></div>'+
+  '<div id="previewWrap" class="hidden" style="border:1px solid var(--border);border-radius:var(--radius-m);padding:12px;margin-top:12px;background:var(--surface2);text-align:center"><img id="preview" alt="Converted image preview" style="max-width:100%;max-height:320px" /></div>'+
   '<label class="flabel">Base64 data URL</label><textarea id="out" class="mono" style="min-height:120px" readonly spellcheck="false"></textarea>'+
   '<p style="color:var(--muted);font-size:.9rem">The file never leaves your device — it is read with the FileReader API and converted locally.</p>';
   var currentName="";
@@ -2913,7 +2966,7 @@ BUILDERS["base64-image"]=function(body){
   '<select id="mime"><option value="">Auto-detect</option><option value="image/png">image/png</option><option value="image/jpeg">image/jpeg</option><option value="image/gif">image/gif</option><option value="image/webp">image/webp</option><option value="image/svg+xml">image/svg+xml</option><option value="image/bmp">image/bmp</option><option value="image/x-icon">image/x-icon</option></select>'+
   '<div class="btnrow"><button class="btn" id="run" type="button">Decode &amp; show image</button><button class="btn secondary" id="sample" type="button">Try an example</button><button class="btn secondary" id="dl" type="button">Download image</button></div>'+
   '<div id="st"></div><div id="info"></div>'+
-  '<div id="previewWrap" class="hidden" style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:12px;background:var(--surface2);text-align:center"><img id="preview" alt="Decoded image preview" style="max-width:100%;max-height:320px" /></div>'+
+  '<div id="previewWrap" class="hidden" style="border:1px solid var(--border);border-radius:var(--radius-m);padding:12px;margin-top:12px;background:var(--surface2);text-align:center"><img id="preview" alt="Decoded image preview" style="max-width:100%;max-height:320px" /></div>'+
   '<p style="color:var(--muted);font-size:.9rem">The input never leaves your device — decoding happens locally in your browser.</p>';
   var decoded=null, objectUrl=null, decodeToken=0;
   var GARBAGE="The input is not a valid image. Paste a Base64-encoded image (PNG, JPEG, GIF, WebP, SVG, BMP, or ICO) or a data:image/... URL.";
@@ -3301,7 +3354,7 @@ BUILDERS["cron-builder"]=function(body){
           '<input type="number" class="num rangeTo" min="1" max="31" value="31" data-min="1" data-max="31" /></div></div></div>';
       }
     }
-    return '<div class="cron-field" data-field="'+i+'" style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:10px;background:var(--bg)">'+
+    return '<div class="cron-field" data-field="'+i+'" style="border:1px solid var(--border);border-radius:var(--radius-m);padding:12px;margin-top:10px;background:var(--bg)">'+
       '<label class="flabel">'+esc(cfg.label)+'</label><select class="mode">'+modeOptions+'</select>'+controls+'</div>';
   }).join("");
   body.innerHTML='<div class="btnrow" style="margin-top:0">'+
@@ -3311,7 +3364,7 @@ BUILDERS["cron-builder"]=function(body){
     '<button class="btn secondary preset" type="button" data-ex="0 9 * * 1-5">Weekdays at 9 AM</button>'+
     '<button class="btn secondary preset" type="button" data-ex="0 0 1 * *">First day of the month</button></div>'+
     '<label class="flabel">Cron expression</label>'+
-    '<div id="expr" class="mono" style="border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--surface2);font-size:1.1rem;font-weight:700;word-break:break-word"></div>'+
+    '<div id="expr" class="mono" style="border:1px solid var(--border);border-radius:var(--radius-m);padding:12px;background:var(--surface2);font-size:1.1rem;font-weight:700;word-break:break-word"></div>'+
     '<div id="st"></div><div id="desc"></div><div id="next"></div>'+
     cards+
     '<label class="flabel">Or paste an expression to edit it</label>'+
@@ -3538,7 +3591,7 @@ BUILDERS["flexbox"]=function(body){
   '<div class="row"><div><label class="flabel" id="gapLabel">Gap: 12px</label><input type="range" id="gap" min="0" max="40" value="12" /></div>'+
   '<div><label class="flabel" id="itemsLabel">Number of items: 3</label><input type="range" id="items" min="1" max="6" value="3" /></div>'+
   '<div style="flex:0 1 110px"><label class="flabel">Item color</label><input type="color" id="picker" value="#0e7a5f" /></div></div>'+
-  '<label class="flabel">Preview</label><div id="preview" style="border:1px solid var(--border);border-radius:10px;padding:12px;min-height:180px;background:var(--surface2)"></div>'+
+  '<label class="flabel">Preview</label><div id="preview" style="border:1px solid var(--border);border-radius:var(--radius-m);padding:12px;min-height:180px;background:var(--surface2)"></div>'+
   outPre("out")+
   '<div class="btnrow"><button class="btn secondary" id="cp" type="button">Copy CSS</button><button class="btn secondary" id="reset" type="button">Reset</button></div>';
   function update(){
@@ -3607,7 +3660,7 @@ BUILDERS["css-grid"]=function(body){
   '<div class="row"><div><label class="flabel">Column sizes</label><select id="sizes"><option value="equal" selected>Equal (1fr each)</option><option value="custom">Custom (first column 2fr)</option></select></div>'+
   '<div><label class="flabel">justify-items</label><select id="justify"><option value="stretch" selected>stretch</option><option value="start">start</option><option value="center">center</option><option value="end">end</option></select></div>'+
   '<div><label class="flabel">align-items</label><select id="align"><option value="stretch" selected>stretch</option><option value="start">start</option><option value="center">center</option><option value="end">end</option></select></div></div>'+
-  '<label class="flabel">Preview</label><div id="preview" style="border:1px solid var(--border);border-radius:10px;padding:12px;min-height:180px;background:var(--surface2)"></div>'+
+  '<label class="flabel">Preview</label><div id="preview" style="border:1px solid var(--border);border-radius:var(--radius-m);padding:12px;min-height:180px;background:var(--surface2)"></div>'+
   outPre("out")+
   '<div class="btnrow"><button class="btn secondary" id="cp" type="button">Copy CSS</button><button class="btn secondary" id="reset" type="button">Reset</button></div>';
   function update(){
@@ -3679,7 +3732,7 @@ BUILDERS["gradient"]=function(body){
   '<div id="shapeWrap" class="hidden"><label class="flabel">Radial shape</label><select id="shape"><option value="circle" selected>circle</option><option value="ellipse">ellipse</option></select></div></div>'+
   '<label class="flabel">Color stops</label><div id="stops"></div>'+
   '<div class="btnrow"><button class="btn secondary" id="addStop" type="button">Add color stop</button></div>'+
-  '<label class="flabel">Preview</label><div id="preview" style="width:100%;height:220px;border-radius:12px;border:1px solid var(--border)"></div>'+
+  '<label class="flabel">Preview</label><div id="preview" style="width:100%;height:220px;border-radius:var(--radius-l);border:1px solid var(--border)"></div>'+
   outPre("out")+
   '<div class="btnrow"><button class="btn secondary" id="cp" type="button">Copy CSS</button><button class="btn secondary" id="reset" type="button">Reset</button></div>';
   var stops;
@@ -3760,8 +3813,8 @@ BUILDERS["box-shadow"]=function(body){
   '<div class="row"><div style="flex:0 1 140px"><label class="flabel">Shadow color</label><input type="color" id="picker" value="#000000" /></div>'+
   '<div><label class="flabel" id="opacityLabel">Opacity: 25%</label><input type="range" id="opacity" min="0" max="100" value="25" /></div></div>'+
   '<label class="checkline"><input type="checkbox" id="inset" /> Inset</label>'+
-  '<label class="flabel">Preview</label><div style="border:1px solid var(--border);border-radius:10px;background:var(--surface2);min-height:260px;display:flex;align-items:center;justify-content:center;padding:24px">'+
-  '<div id="previewBox" style="width:160px;height:160px;background:#ffffff;color:#17222b;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700">Preview</div></div>'+
+  '<label class="flabel">Preview</label><div style="border:1px solid var(--border);border-radius:var(--radius-m);background:var(--surface2);min-height:260px;display:flex;align-items:center;justify-content:center;padding:24px">'+
+  '<div id="previewBox" style="width:160px;height:160px;background:#ffffff;color:#17222b;border:1px solid var(--border);border-radius:var(--radius-m);display:flex;align-items:center;justify-content:center;font-weight:700">Preview</div></div>'+
   outPre("out")+
   '<div class="btnrow"><button class="btn secondary" id="cp" type="button">Copy CSS</button><button class="btn secondary" id="reset" type="button">Reset</button></div>';
   function update(){
@@ -3802,7 +3855,7 @@ BUILDERS["border-radius"]=function(body){
   '<div class="row"><div><label class="flabel" id="brLabel">Bottom-right: 16px</label><input type="range" id="br" min="0" max="100" value="16" /></div>'+
   '<div><label class="flabel" id="blLabel">Bottom-left: 16px</label><input type="range" id="bl" min="0" max="100" value="16" /></div></div>'+
   '<div class="row"><div style="flex:0 1 160px"><label class="flabel">Unit</label><select id="unit"><option value="px" selected>px</option><option value="%">%</option></select></div></div>'+
-  '<label class="flabel">Preview</label><div style="border:1px solid var(--border);border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;padding:24px">'+
+  '<label class="flabel">Preview</label><div style="border:1px solid var(--border);border-radius:var(--radius-m);background:var(--surface2);display:flex;align-items:center;justify-content:center;padding:24px">'+
   '<div id="preview" style="width:220px;max-width:100%;height:160px;background:#0e7a5f;color:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:700"><span id="previewLabel">16px</span></div></div>'+
   outPre("out")+
   '<div class="btnrow"><button class="btn secondary" id="cp" type="button">Copy CSS</button><button class="btn secondary" id="reset" type="button">Reset</button></div>';
@@ -6836,7 +6889,7 @@ BUILDERS["http-status"]=function(body){
   var HTTP_CODES=[{"c": 100, "n": "Continue", "m": "The server received the request headers and the client should continue sending the body.", "k": 1}, {"c": 101, "n": "Switching Protocols", "m": "The server agrees to switch protocols, e.g. to WebSocket, as requested by the client.", "k": 1}, {"c": 102, "n": "Processing", "m": "The server received the request and is still processing it; no response is ready yet.", "k": 1}, {"c": 103, "n": "Early Hints", "m": "Preliminary headers sent before the final response, so the client can preload resources early.", "k": 1}, {"c": 200, "n": "OK", "m": "The request succeeded.", "k": 2}, {"c": 201, "n": "Created", "m": "The request succeeded and a new resource was created.", "k": 2}, {"c": 202, "n": "Accepted", "m": "The request was accepted for processing, but processing is not complete.", "k": 2}, {"c": 203, "n": "Non-Authoritative Information", "m": "The request succeeded, but the response was modified by a proxy and may differ from the origin server.", "k": 2}, {"c": 204, "n": "No Content", "m": "The request succeeded, but there is no content to return.", "k": 2}, {"c": 205, "n": "Reset Content", "m": "The request succeeded; the client should reset the document view that caused the request.", "k": 2}, {"c": 206, "n": "Partial Content", "m": "The server is returning part of the resource, as requested with a Range header.", "k": 2}, {"c": 207, "n": "Multi-Status", "m": "Multiple independent operations returned their own statuses, e.g. in a WebDAV response.", "k": 2}, {"c": 208, "n": "Already Reported", "m": "The members of a DAV binding were already listed in an earlier part of the response.", "k": 2}, {"c": 226, "n": "IM Used", "m": "The server fulfilled a GET request and the response is a representation of applying instance manipulations to the current instance.", "k": 2}, {"c": 300, "n": "Multiple Choices", "m": "The resource has several representations; the client should choose one.", "k": 3}, {"c": 301, "n": "Moved Permanently", "m": "The resource moved permanently to a new URL; update bookmarks and links.", "k": 3}, {"c": 302, "n": "Found", "m": "The resource is temporarily at a different URL.", "k": 3}, {"c": 303, "n": "See Other", "m": "The response is at another URL; fetch it with a GET request.", "k": 3}, {"c": 304, "n": "Not Modified", "m": "The cached version is still fresh; the server sends no body.", "k": 3}, {"c": 305, "n": "Use Proxy", "m": "Deprecated — the resource must be accessed through the given proxy.", "k": 3}, {"c": 306, "n": "(Unused)", "m": "Reserved and unused — no standard meaning is assigned to this code.", "k": 3}, {"c": 307, "n": "Temporary Redirect", "m": "The resource is temporarily at a different URL; repeat the request with the same method.", "k": 3}, {"c": 308, "n": "Permanent Redirect", "m": "The resource moved permanently to a new URL; repeat the request with the same method.", "k": 3}, {"c": 400, "n": "Bad Request", "m": "The server cannot process the request because it is malformed.", "k": 4}, {"c": 401, "n": "Unauthorized", "m": "Authentication is required; the client must log in first.", "k": 4}, {"c": 402, "n": "Payment Required", "m": "Reserved for future use, e.g. digital payment systems.", "k": 4}, {"c": 403, "n": "Forbidden", "m": "The server understood the request but refuses to authorize it.", "k": 4}, {"c": 404, "n": "Not Found", "m": "The server cannot find the requested resource.", "k": 4}, {"c": 405, "n": "Method Not Allowed", "m": "The resource does not support the HTTP method used, e.g. POST on a read-only URL.", "k": 4}, {"c": 406, "n": "Not Acceptable", "m": "The server cannot produce a response matching the client's Accept headers.", "k": 4}, {"c": 407, "n": "Proxy Authentication Required", "m": "The client must authenticate with the proxy first.", "k": 4}, {"c": 408, "n": "Request Timeout", "m": "The server timed out waiting for the request.", "k": 4}, {"c": 409, "n": "Conflict", "m": "The request conflicts with the current state of the resource.", "k": 4}, {"c": 410, "n": "Gone", "m": "The resource was intentionally removed and will not return.", "k": 4}, {"c": 411, "n": "Length Required", "m": "The request is missing a Content-Length header.", "k": 4}, {"c": 412, "n": "Precondition Failed", "m": "A precondition in the request headers (e.g. If-Match) evaluated to false.", "k": 4}, {"c": 413, "n": "Content Too Large", "m": "The request body is larger than the server is willing to accept.", "k": 4}, {"c": 414, "n": "URI Too Long", "m": "The request URI is longer than the server is willing to interpret.", "k": 4}, {"c": 415, "n": "Unsupported Media Type", "m": "The request body uses a media type the server does not support.", "k": 4}, {"c": 416, "n": "Range Not Satisfiable", "m": "The requested byte range cannot be satisfied.", "k": 4}, {"c": 417, "n": "Expectation Failed", "m": "The server cannot meet the requirements of the Expect header.", "k": 4}, {"c": 418, "n": "I'm a Teapot", "m": "A joke code from RFC 2324 — the server refuses to brew coffee because it is a teapot.", "k": 4}, {"c": 421, "n": "Misdirected Request", "m": "The request was sent to a server that cannot produce a response for it.", "k": 4}, {"c": 422, "n": "Unprocessable Content", "m": "The server understood the request, but its content has semantic errors.", "k": 4}, {"c": 423, "n": "Locked", "m": "The resource is locked.", "k": 4}, {"c": 424, "n": "Failed Dependency", "m": "The request failed because an earlier request it depended on failed.", "k": 4}, {"c": 425, "n": "Too Early", "m": "The server refuses to process a request that might be replayed (Early-Data).", "k": 4}, {"c": 426, "n": "Upgrade Required", "m": "The client must switch to a different protocol, e.g. TLS.", "k": 4}, {"c": 428, "n": "Precondition Required", "m": "The server requires the request to be conditional (e.g. If-Match).", "k": 4}, {"c": 429, "n": "Too Many Requests", "m": "The client sent too many requests in a given time; slow down and retry later.", "k": 4}, {"c": 431, "n": "Request Header Fields Too Large", "m": "The request headers are too large to process.", "k": 4}, {"c": 451, "n": "Unavailable For Legal Reasons", "m": "The resource is unavailable for legal reasons, e.g. a court order or censorship.", "k": 4}, {"c": 500, "n": "Internal Server Error", "m": "The server hit an unexpected condition and could not complete the request.", "k": 5}, {"c": 501, "n": "Not Implemented", "m": "The server does not support the functionality required to fulfil the request.", "k": 5}, {"c": 502, "n": "Bad Gateway", "m": "The server received an invalid response from an upstream server.", "k": 5}, {"c": 503, "n": "Service Unavailable", "m": "The server is temporarily unable to handle the request, e.g. overloaded or in maintenance.", "k": 5}, {"c": 504, "n": "Gateway Timeout", "m": "An upstream server did not respond in time.", "k": 5}, {"c": 505, "n": "HTTP Version Not Supported", "m": "The server does not support the HTTP version used in the request.", "k": 5}, {"c": 506, "n": "Variant Also Negotiates", "m": "The server has an internal configuration error in content negotiation.", "k": 5}, {"c": 507, "n": "Insufficient Storage", "m": "The server cannot store the representation needed to complete the request.", "k": 5}, {"c": 508, "n": "Loop Detected", "m": "The server detected an infinite loop while processing the request.", "k": 5}, {"c": 511, "n": "Network Authentication Required", "m": "The client must authenticate to gain network access, e.g. a captive portal.", "k": 5}];
   body.innerHTML='<label class="flabel">Search</label>'+
   '<input type="search" id="q" placeholder="Search codes, names, or meanings… (e.g. 404, not found, redirect)" '+
-  'style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font-size:.95rem" />'+
+  'style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-m);background:var(--bg);color:var(--text);font-size:.95rem" />'+
   '<div class="chips" id="filters" role="group" aria-label="Status code classes" style="margin-top:12px"></div>'+
   '<p id="count" style="color:var(--muted)"></p>'+
   '<table class="data"><thead><tr><th>Code</th><th>Name</th><th>Meaning</th><th>Copy</th></tr></thead><tbody id="rows"></tbody></table>'+
@@ -7020,14 +7073,14 @@ BUILDERS["lorem-ipsum"]=function(body){
 BUILDERS["qr-reader"]=function(body){
   var camSupported=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
   body.innerHTML='<label class="flabel">Choose an image file (PNG, JPG, GIF, WebP, …)</label>'+
-  '<input type="file" id="file" accept="image/*" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font-size:.95rem" />'+
+  '<input type="file" id="file" accept="image/*" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-m);background:var(--bg);color:var(--text);font-size:.95rem" />'+
   '<div class="btnrow">'+
   (camSupported?'<button class="btn secondary" id="camBtn" type="button">Use camera instead</button>':"")+
   '<button class="btn secondary hidden" id="stopCam" type="button">Stop camera</button>'+
   '<button class="btn secondary" id="retry" type="button">Decode again</button></div>'+
-  '<video id="cam" autoplay playsinline muted class="hidden" style="width:100%;max-width:520px;border-radius:10px;margin-top:12px"></video>'+
+  '<video id="cam" autoplay playsinline muted class="hidden" style="width:100%;max-width:520px;border-radius:var(--radius-m);margin-top:12px"></video>'+
   '<div id="st"></div>'+
-  '<canvas id="preview" class="hidden" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:10px;margin-top:12px"></canvas>'+
+  '<canvas id="preview" class="hidden" style="max-width:100%;height:auto;border:1px solid var(--border);border-radius:var(--radius-m);margin-top:12px"></canvas>'+
   '<div id="result" class="hidden"><label class="flabel">Decoded text</label>'+outPre("out")+
   '<p class="note" id="corners"></p>'+
   '<div class="btnrow"><button class="btn secondary" id="cp" type="button">Copy</button></div></div>'+
@@ -7188,7 +7241,7 @@ BUILDERS["barcode-generator"]=function(body){
   '<button class="btn secondary hidden" id="dlpng" type="button">Download PNG</button>'+
   '<button class="btn secondary hidden" id="dlsvg" type="button">Download SVG</button></div>'+
   '<div id="st"></div>'+
-  '<div style="border:1px solid var(--border);border-radius:10px;background:#ffffff;padding:16px;margin-top:12px;overflow:auto;text-align:center">'+
+  '<div style="border:1px solid var(--border);border-radius:var(--radius-m);background:#ffffff;padding:16px;margin-top:12px;overflow:auto;text-align:center">'+
   '<svg id="barcode"></svg></div>'+
   '<p class="note" id="fullcode"></p>'+
   '<p class="note">Barcodes are drawn locally with JsBarcode. Verify a barcode scans with a real scanner before printing it on products — EAN/UPC codes also need a registered GS1 number to be valid in stores.</p>';
