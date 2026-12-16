@@ -1154,11 +1154,15 @@ function currentTheme(){
   return window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
 }
 function applyTheme(theme){
-  document.documentElement.setAttribute("data-theme",theme);
+  var root=document.documentElement;
+  root.classList.add("theme-switching");
+  root.setAttribute("data-theme",theme);
   var btn=$("#themeToggle");
   if(btn){btn.innerHTML=theme==="dark"?icon("sun")+"Light":icon("moon")+"Dark";
     btn.setAttribute("aria-pressed",theme==="dark"?"true":"false");
     btn.setAttribute("aria-label","Switch to "+(theme==="dark"?"light":"dark")+" mode");}
+  void root.offsetHeight;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove("theme-switching");});});
 }
 
 function decorateChrome(){

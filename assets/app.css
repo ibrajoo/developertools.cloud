@@ -224,6 +224,8 @@ body[data-tool] #backBtn{display:none}
 body,.panel,.card,.chip,.btn,.backbtn,.copybtn,.themebtn,input,select,textarea,.headsuggest,.status,pre.out,.kv .cell{
   transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease,transform .15s ease}
 a{transition:color .15s ease}
+/* Theme switch is atomic: transitions off for one frame so every surface flips together (no staggered flicker). */
+:root.theme-switching *,:root.theme-switching *::before,:root.theme-switching *::after{transition:none !important}
 .card:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(20,35,45,.12)}
 .chip:hover{border-color:var(--accent)}
 .btn:hover{filter:brightness(1.07)}
