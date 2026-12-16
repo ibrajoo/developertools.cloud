@@ -147,8 +147,9 @@ footer p{margin:0 0 10px}
 #toolBody{min-height:var(--panel-h,420px)}
 @media (min-width:900px){#toolBody{min-height:var(--panel-h-d,var(--panel-h,420px))}}
 .srclink{min-height:1.2em}
-#catChips{min-height:212px}
-@media (min-width:900px){#catChips{min-height:80px}}
+#catChips{min-height:168px;align-items:flex-start;align-content:flex-start}
+.chip-more{border-style:dashed;color:var(--muted)}
+@media (min-width:900px){#catChips{min-height:44px}}
 #catalog{min-height:150vh}
 
 /* site title home link + mobile overflow guards */

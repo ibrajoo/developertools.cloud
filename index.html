@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-29K9fH1oeiTpoGcW51BvXawvCKpc221pIxaAalKubRU=' 'sha256-UBRv5Nb8PQmIxMtixwfZnQirNf6fphDPJdIdGa18YEM=' 'sha256-T90DLlQ1wzCEOSPllStfdJTzFbQt/t1DNYa7X2yidgQ=' 'sha256-jqXiICgognHl/eLbnE4MAeTV+vHA1PnHmIy+Kp5iEVQ=' 'sha256-TO6W+zyg6A4gFYXXX+ZSuygzD8RLTahRtJoeMceSnm0=' 'sha256-i+udmApMhu7rK08lsQs5rwE3IPFzaFTV5cYfGxrlrAk=' 'sha256-8wkLJJpq4MwwS+V5t1No1VN9cEvaEBMso/aDWdgyZfg=' 'sha256-sofbtmipwk8rtls/jP/yB2wuo1A8lDVnY0HD9IvwmIE=' 'sha256-s3xs6goTKnj1LFM2/hI05NKijWT+tb+8EoRL5W0yOtE=' 'sha256-Me0236pG+zuplcXvgPQRKOwFpe6earYPOcyOG1Bgr8k=' 'sha256-SKr5DpOzkK0AsW4jDheGLtLjOC3zLUy+8gU1hdhb+10=' 'sha256-cbuoYj+yw6FjYMKDtltJC09ZkGXCRlULgIJHsef8izI=' 'sha256-2QgybS8HpmMOdRle9mZ44HcccqBQouT0QClFx1BITDI=' 'sha256-4TRjD6bHOfKiUXMmX7ywQfrjFI9XrbBj45eAyX70Apc=' 'sha256-GFnr6ufODz9lTdJg5E28mtA5U/9tTGgu+zB9cqtTsGE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-29K9fH1oeiTpoGcW51BvXawvCKpc221pIxaAalKubRU=' 'sha256-UBRv5Nb8PQmIxMtixwfZnQirNf6fphDPJdIdGa18YEM=' 'sha256-T90DLlQ1wzCEOSPllStfdJTzFbQt/t1DNYa7X2yidgQ=' 'sha256-jqXiICgognHl/eLbnE4MAeTV+vHA1PnHmIy+Kp5iEVQ=' 'sha256-TO6W+zyg6A4gFYXXX+ZSuygzD8RLTahRtJoeMceSnm0=' 'sha256-i+udmApMhu7rK08lsQs5rwE3IPFzaFTV5cYfGxrlrAk=' 'sha256-8wkLJJpq4MwwS+V5t1No1VN9cEvaEBMso/aDWdgyZfg=' 'sha256-sofbtmipwk8rtls/jP/yB2wuo1A8lDVnY0HD9IvwmIE=' 'sha256-s3xs6goTKnj1LFM2/hI05NKijWT+tb+8EoRL5W0yOtE=' 'sha256-rglOtjFNKmiquMVdtCSK7IczwQYrY3A7f/rvqVKnA10=' 'sha256-SKr5DpOzkK0AsW4jDheGLtLjOC3zLUy+8gU1hdhb+10=' 'sha256-cbuoYj+yw6FjYMKDtltJC09ZkGXCRlULgIJHsef8izI=' 'sha256-2QgybS8HpmMOdRle9mZ44HcccqBQouT0QClFx1BITDI=' 'sha256-4TRjD6bHOfKiUXMmX7ywQfrjFI9XrbBj45eAyX70Apc=' 'sha256-GFnr6ufODz9lTdJg5E28mtA5U/9tTGgu+zB9cqtTsGE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="97 free developer tools that run entirely in your browser: JSON formatter, Base64 encoder, JWT decoder, regex tester, UUID and password generators, SQL formatter, encryption tools and more. No sign-up, no uploads, no tracking." />
@@ -976,8 +976,9 @@ header.top p{margin:0;color:var(--muted);max-width:70ch}
 #toolBody{min-height:var(--panel-h,420px)}
 @media (min-width:900px){#toolBody{min-height:var(--panel-h-d,var(--panel-h,420px))}}
 .srclink{min-height:1.2em}
-#catChips{min-height:212px}
-@media (min-width:900px){#catChips{min-height:80px}}
+#catChips{min-height:168px;align-items:flex-start;align-content:flex-start}
+.chip-more{border-style:dashed;color:var(--muted)}
+@media (min-width:900px){#catChips{min-height:44px}}
 #catalog{min-height:150vh}
 label.flabel{display:block;font-weight:600;margin:12px 0 5px;font-size:.95rem}
 label.flabel:first-child{margin-top:0}
@@ -1700,27 +1701,41 @@ function makeCard(t){
   b.appendChild(lic);
   return b;
 }
+var chipsExpanded=false; /* category chips: All + first 5, rest behind Show more */
 function renderChips(){
   var box=$("#catChips"); box.innerHTML="";
+  var entries=[
+    {label:"Most Popular ("+POPULAR.length+")",value:-2},
+    {label:"Encryption ("+ENCRYPTION.length+")",value:-3}
+  ];
+  CATS.forEach(function(c,i){
+    var count=TOOLS.filter(function(t){return t.cat===i}).length; if(!count)return;
+    entries.push({label:c+" ("+count+")",value:i});
+  });
+  var visible=chipsExpanded?entries:entries.slice(0,5);
+  if(!chipsExpanded&&activeCat>=0&&!visible.some(function(e){return e.value===activeCat})){
+    var sel=entries.filter(function(e){return e.value===activeCat})[0];
+    if(sel)visible=visible.concat([sel]); /* deep-linked/selected category stays visible */
+  }
   var all=document.createElement("button"); all.className="chip"; all.type="button"; all.textContent="All ("+TOOLS.length+")";
   all.setAttribute("aria-pressed",activeCat===-1?"true":"false");
   all.onclick=function(){activeCat=-1;expandAll=true;renderChips();renderCatalog()};
   box.appendChild(all);
-  var pop=document.createElement("button"); pop.className="chip"; pop.type="button"; pop.textContent="Most Popular ("+POPULAR.length+")";
-  pop.setAttribute("aria-pressed",activeCat===-2?"true":"false");
-  pop.onclick=function(){activeCat=(activeCat===-2?-1:-2);expandAll=false;renderChips();renderCatalog()};
-  box.appendChild(pop);
-  var enc=document.createElement("button"); enc.className="chip"; enc.type="button"; enc.textContent="Encryption ("+ENCRYPTION.length+")";
-  enc.setAttribute("aria-pressed",activeCat===-3?"true":"false");
-  enc.onclick=function(){activeCat=(activeCat===-3?-1:-3);expandAll=false;renderChips();renderCatalog()};
-  box.appendChild(enc);
-  CATS.forEach(function(c,i){
-    var count=TOOLS.filter(function(t){return t.cat===i}).length; if(!count)return;
+  visible.forEach(function(e){
     var b=document.createElement("button"); b.className="chip"; b.type="button";
-    b.textContent=c+" ("+count+")"; b.setAttribute("aria-pressed",activeCat===i?"true":"false");
-    b.onclick=function(){activeCat=(activeCat===i?-1:i);expandAll=false;renderChips();renderCatalog()};
+    b.textContent=e.label; b.setAttribute("aria-pressed",activeCat===e.value?"true":"false");
+    b.onclick=function(){activeCat=(activeCat===e.value?-1:e.value);expandAll=false;renderChips();renderCatalog()};
     box.appendChild(b);
   });
+  if(entries.length>5){
+    var more=document.createElement("button"); more.className="chip chip-more"; more.type="button";
+    more.textContent=chipsExpanded?"Show less":"Show more ("+(entries.length-5)+")";
+    more.setAttribute("aria-expanded",chipsExpanded?"true":"false");
+    more.setAttribute("aria-controls","catChips");
+    more.onclick=function(){chipsExpanded=!chipsExpanded;renderChips();
+      var t=box.querySelector(".chip-more"); if(t)t.focus();};
+    box.appendChild(more);
+  }
 }
 function renderCatalog(){
   var q=($("#searchInput").value||"").trim().toLowerCase();
