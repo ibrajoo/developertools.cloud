@@ -1109,6 +1109,149 @@ var POPULAR=["json-format","base64","regex","diff","jwt","sql-format","timestamp
 /* Encryption: extra view only — these tools also stay in their own categories */
 var ENCRYPTION=["hash","hmac","aes-demo","jwt","ssh-keygen","password","password-strength","bcrypt","aes-encrypt","totp","rsa-keygen","file-hasher","x509-decoder","csr-generator"];
 var BUILDERS={};
+
+/* ---------- UX helpers: header search, theme, copy buttons ---------- */
+function toolHref(id){return CLEAN_URL?"/"+id+"/":"#"+id}
+function closestTools(q,limit){
+  q=q.toLowerCase();
+  function score(t){
+    var name=t.name.toLowerCase(),id=t.id.replace(/-/g," "),sc=0;
+    if(name.indexOf(q)>-1)sc+=50; if(id.indexOf(q)>-1)sc+=40;
+    q.split(/\s+/).forEach(function(w){
+      if(w.length<2)return;
+      if(name.indexOf(w)>-1)sc+=12; if(id.indexOf(w)>-1)sc+=10;
+      if(t.desc.toLowerCase().indexOf(w)>-1)sc+=3;
+      /* shared prefix letters catch typos like "jtw" / "bas64" */
+      var pre=0; while(pre<Math.min(w.length,name.length)&&w[pre]===name[pre])pre++;
+      sc+=pre*2;
+      var inName=0; for(var i=0;i<w.length;i++)if(name.indexOf(w[i])>-1)inName++;
+      sc+=inName;
+    });
+    return sc;
+  }
+  return TOOLS.map(function(t){return {t:t,s:score(t)}})
+    .filter(function(x){return x.s>4})
+    .sort(function(a,b){return b.s-a.s}).slice(0,limit||5)
+    .map(function(x){return x.t});
+}
+function currentTheme(){
+  var saved=null; try{saved=localStorage.getItem("dt-theme")}catch(e){}
+  if(saved==="dark"||saved==="light")return saved;
+  return window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+}
+function applyTheme(theme){
+  document.documentElement.setAttribute("data-theme",theme);
+  var btn=$("#themeToggle");
+  if(btn){btn.textContent=theme==="dark"?"☀ Light":"☾ Dark";
+    btn.setAttribute("aria-pressed",theme==="dark"?"true":"false");
+    btn.setAttribute("aria-label","Switch to "+(theme==="dark"?"light":"dark")+" mode");}
+}
+function initHeader(){
+  var header=$("header.top"); if(!header||$("#headSearch"))return;
+  var row=document.createElement("div"); row.className="headrow";
+  row.innerHTML='<div class="headsearch"><input type="search" id="headSearch" placeholder="Search tools…  ( / )" aria-label="Search tools" autocomplete="off" />'+
+    '<div class="headsuggest hidden" id="headSuggest" role="listbox" aria-label="Matching tools"></div></div>'+
+    '<button class="btn secondary themebtn" id="themeToggle" type="button">☾ Dark</button>';
+  header.appendChild(row);
+  applyTheme(currentTheme());
+  $("#themeToggle").addEventListener("click",function(){
+    var next=currentTheme()==="dark"?"light":"dark";
+    try{localStorage.setItem("dt-theme",next)}catch(e){}
+    applyTheme(next);
+  });
+  var input=$("#headSearch"),suggest=$("#headSuggest");
+  function hideSuggest(){suggest.classList.add("hidden");suggest.innerHTML=""}
+  function showSuggest(){
+    var q=input.value.trim().toLowerCase(); if(!q){hideSuggest();return}
+    var hits=TOOLS.filter(function(t){return t.name.toLowerCase().indexOf(q)>-1||t.desc.toLowerCase().indexOf(q)>-1}).slice(0,8);
+    if(!hits.length)hits=closestTools(q,5);
+    if(!hits.length){hideSuggest();return}
+    suggest.innerHTML=hits.map(function(t){
+      return '<a role="option" href="'+toolHref(t.id)+'" data-tool="'+t.id+'">'+esc(t.name)+'</a>';
+    }).join("");
+    suggest.classList.remove("hidden");
+    suggest.querySelectorAll("a").forEach(function(a){
+      a.addEventListener("click",function(e){
+        if(!CLEAN_URL){e.preventDefault();hideSuggest();openTool(a.getAttribute("data-tool"));}
+      });
+    });
+  }
+  input.addEventListener("input",function(){
+    showSuggest();
+    if(!PAGE_TOOL){
+      var main=$("#searchInput");
+      if(main&&main.value!==input.value){main.value=input.value;renderCatalog();}
+      if(!$("#homeView").classList.contains("hidden"))return;
+      goHome(); if(main){main.value=input.value;renderCatalog();}
+    }
+  });
+  input.addEventListener("keydown",function(e){
+    if(e.key==="Enter"){
+      var first=suggest.querySelector("a");
+      if(first){e.preventDefault();first.click();}
+      else if(PAGE_TOOL&&input.value.trim()){location.href="/?q="+encodeURIComponent(input.value.trim());}
+    }
+    if(e.key==="Escape"){hideSuggest();input.blur();}
+  });
+  document.addEventListener("click",function(e){
+    if(!e.target.closest||!e.target.closest(".headsearch"))hideSuggest();
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey)return;
+    var t=e.target,tag=t&&t.tagName;
+    if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable))return;
+    e.preventDefault(); input.focus(); input.select();
+  });
+}
+/* Copy button in the corner of every output block */
+function addCopyButtons(root){
+  (root||document).querySelectorAll("#toolBody pre.out, #toolBody .diffout").forEach(function(pre){
+    if(pre.dataset.copyWrapped)return; pre.dataset.copyWrapped="1";
+    var wrap=document.createElement("div"); wrap.className="outwrap";
+    pre.parentNode.insertBefore(wrap,pre); wrap.appendChild(pre);
+    var btn=document.createElement("button"); btn.type="button"; btn.className="copybtn";
+    btn.textContent="Copy"; btn.setAttribute("aria-label","Copy output");
+    btn.addEventListener("click",function(){
+      var text=pre.textContent;
+      if(!text){btn.textContent="Nothing yet";setTimeout(function(){btn.textContent="Copy"},1200);return}
+      copyText(text,btn);
+    });
+    wrap.appendChild(btn);
+  });
+}
+function initCopyObserver(){
+  var body=$("#toolBody"); if(!body)return;
+  addCopyButtons(document);
+  new MutationObserver(function(){addCopyButtons(document)})
+    .observe(body,{childList:true,subtree:true});
+}
+/* Clickable breadcrumb category + related tools directly under the tool */
+function initToolPageExtras(){
+  if(!PAGE_TOOL)return;
+  var tool=TOOLS.filter(function(t){return t.id===PAGE_TOOL})[0];
+  var crumb=$(".brandcrumb");
+  if(tool&&crumb&&!crumb.querySelector(".crumbcat")){
+    var catName=CATS[tool.cat];
+    crumb.innerHTML='<a href="/">developertools.cloud</a> &rsaquo; '+
+      '<a class="crumbcat" href="/?cat='+tool.cat+'">'+esc(catName)+'</a>';
+  }
+  var seo=$(".seo-section");
+  if(seo&&!$("#relatedBox")){
+    var heads=seo.querySelectorAll("h3"),relHead=null;
+    heads.forEach(function(h){if(h.textContent.trim()==="Related tools")relHead=h});
+    if(relHead){
+      var list=relHead.nextElementSibling;
+      var box=document.createElement("section");
+      box.className="panel related-box"; box.id="relatedBox";
+      box.setAttribute("aria-label","Related tools");
+      var h=document.createElement("h2"); h.textContent="Related tools"; box.appendChild(h);
+      if(list&&list.tagName==="UL")box.appendChild(list);
+      relHead.remove();
+      var toolView=$("#toolView");
+      toolView.parentNode.insertBefore(box,toolView.nextSibling);
+    }
+  }
+}
 /* ---------- catalog rendering ---------- */
 var activeCat=-1; /* -1 = All (default), -2 = Most Popular, -3 = Encryption, 0.. = CATS index */
 /* clean URLs on the live site; hash routing for file:// and previews */
@@ -1176,7 +1319,21 @@ function renderCatalog(){
       section(c,TOOLS.filter(function(t){return t.cat===ci&&matches(t)}));
     });
   }
-  $("#noResults").classList.toggle("hidden",any);
+  var nr=$("#noResults");
+  if(any){nr.classList.add("hidden");nr.innerHTML="";}
+  else{
+    var close=q?closestTools(q,5):[];
+    nr.innerHTML="No tool matches \u201C"+esc(q)+"\u201D."+
+      (close.length?' Closest matches: '+close.map(function(t){
+        return '<a href="'+toolHref(t.id)+'" data-tool="'+t.id+'">'+esc(t.name)+'</a>';
+      }).join(" · "):" Try a shorter search, like \u201Cjson\u201D or \u201Chash\u201D.");
+    nr.classList.remove("hidden");
+    nr.querySelectorAll("a[data-tool]").forEach(function(a){
+      a.addEventListener("click",function(e){
+        if(!CLEAN_URL){e.preventDefault();openTool(a.getAttribute("data-tool"));}
+      });
+    });
+  }
 }
 /* ---------- page meta (title + description per view) ---------- */
 var HOME_TITLE="Free Developer Tools — developertools.cloud";
@@ -1241,7 +1398,10 @@ function goHome(){
 var homeLink=$("#homeLink");if(homeLink)homeLink.addEventListener("click",function(e){e.preventDefault();goHome();});
 $("#backBtn").addEventListener("click",goHome);
 $("#pageBackBtn").addEventListener("click",goHome);
-$("#searchInput").addEventListener("input",renderCatalog);
+$("#searchInput").addEventListener("input",function(){
+  var hs=$("#headSearch"); if(hs&&hs.value!==this.value)hs.value=this.value;
+  renderCatalog();
+});
 window.addEventListener("hashchange",function(){
   var id=location.hash.slice(1);
   if(CLEAN_URL&&TOOLS.some(function(t){return t.id===id})){
@@ -1253,6 +1413,14 @@ window.addEventListener("hashchange",function(){
   else if(TOOLS.some(function(t){return t.id===id}))openTool(id);
   else if(!id&&!PAGE_TOOL)goHome();
 });
+(function(){
+  var params=new URLSearchParams(location.search);
+  var catParam=params.get("cat");
+  if(catParam!==null&&CATS[+catParam]!==undefined)activeCat=+catParam;
+  var qParam=params.get("q");
+  if(qParam&&$("#searchInput"))$("#searchInput").value=qParam;
+})();
+initHeader(); initCopyObserver(); initToolPageExtras();
 renderChips(); renderCatalog();
 if(PAGE_TOOL){openTool(PAGE_TOOL);if(CLEAN_URL&&location.hash==="#"+PAGE_TOOL)history.replaceState(null,"",location.pathname);}
 else if(location.hash&&location.hash.length>1){var hid=location.hash.slice(1);if(CLEAN_URL&&TOOLS.some(function(t){return t.id===hid}))location.replace("/"+hid+"/");else if(PAGES[hid])showPage(hid);else if(BUILDERS[hid]||TOOLS.some(function(t){return t.id===hid}))openTool(hid)}
@@ -1278,7 +1446,7 @@ BUILDERS["json-format"]=function(body){
    '<button class="btn secondary" id="cp" type="button">Copy output</button>');
   $("#run",body).onclick=function(){
     var r=parseJsonErr($("#in").value);
-    if(!r.ok){$("#st").innerHTML=statusBox("err","Invalid JSON: "+r.message+(r.line?" — line "+r.line+", column "+r.col:""));setOut("out","");return}
+    if(!r.ok){$("#st").innerHTML=statusBox("err","That is not valid JSON — check for missing quotes, commas, or brackets"+(r.line?" near line "+r.line+", column "+r.col:"")+".");setOut("out","");return}
     var ind=$("#ind").value==="tab"?"\t":parseInt($("#ind").value,10);
     setOut("out",JSON.stringify(r.value,null,ind));
     $("#st").innerHTML=statusBox("ok","Valid JSON ✓");
@@ -1290,7 +1458,7 @@ BUILDERS["json-minify"]=function(body){
    '<button class="btn" id="run" type="button">Minify JSON</button><button class="btn secondary" id="cp" type="button">Copy output</button>');
   $("#run",body).onclick=function(){
     var r=parseJsonErr($("#in").value);
-    if(!r.ok){$("#st").innerHTML=statusBox("err","Invalid JSON: "+r.message);setOut("out","");return}
+    if(!r.ok){$("#st").innerHTML=statusBox("err","That is not valid JSON — check for missing quotes, commas, or brackets.");setOut("out","");return}
     var min=JSON.stringify(r.value); setOut("out",min);
     var before=$("#in").value.length;
     $("#st").innerHTML=statusBox("ok","Minified: from "+before+" to "+min.length+" characters (saved "+Math.max(0,Math.round((1-min.length/before)*100))+"%)");
@@ -1303,7 +1471,7 @@ BUILDERS["json-yaml"]=function(body){
   $("#run",body).onclick=function(){
     if(!libGate("yaml",this,$("#st",body)))return;
     var r=parseJsonErr($("#in").value);
-    if(!r.ok){$("#st").innerHTML=statusBox("err","Invalid JSON: "+r.message);return}
+    if(!r.ok){$("#st").innerHTML=statusBox("err","That is not valid JSON — check for missing quotes, commas, or brackets.");return}
     var y=jsyaml.dump(r.value,{indent:2});
     setOut("out",y); $("#st").innerHTML=statusBox("ok","Converted ✓");
   };
@@ -1318,7 +1486,7 @@ BUILDERS["yaml-json"]=function(body){
     if(!txt.trim()){$("#st").innerHTML=statusBox("err","Enter YAML first — the input is empty.");setOut("out","");return}
     if(!libGate("yaml",$("#run",body),$("#st",body)))return;
     try{var v=jsyaml.load(txt); setOut("out",JSON.stringify(v,null,2)); $("#st").innerHTML=statusBox("ok","Converted ✓")}
-    catch(e){$("#st").innerHTML=statusBox("err","Invalid YAML: "+e.message); setOut("out","")}
+    catch(e){$("#st").innerHTML=statusBox("err","That is not valid YAML — check the indentation and that keys end with a colon."); setOut("out","")}
   };
   $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
 };
@@ -1327,7 +1495,7 @@ BUILDERS["json-csv"]=function(body){
    '<button class="btn" id="run" type="button">Convert to CSV</button><button class="btn secondary" id="cp" type="button">Copy output</button><button class="btn secondary" id="dl" type="button">Download .csv</button>');
   $("#run",body).onclick=function(){
     var r=parseJsonErr($("#in").value);
-    if(!r.ok){$("#st").innerHTML=statusBox("err","Invalid JSON: "+r.message);return}
+    if(!r.ok){$("#st").innerHTML=statusBox("err","That is not valid JSON — check for missing quotes, commas, or brackets.");return}
     var arr=Array.isArray(r.value)?r.value:[r.value];
     if(!arr.length||typeof arr[0]!=="object"){$("#st").innerHTML=statusBox("err","An array of objects is required.");return}
     var keys=[]; arr.forEach(function(o){Object.keys(o).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k)})});
@@ -1401,9 +1569,9 @@ BUILDERS["jsonpath"]=function(body){
   '<p style="color:var(--muted);font-size:.9rem">Supports: <span class="mono">$.a.b</span>, <span class="mono">[0]</span>, <span class="mono">[*]</span>, and comparison filters <span class="mono">[?(@.field&gt;10)]</span> with operators &gt; &lt; &gt;= &lt;= == !=</p>';
   $("#run",body).onclick=function(){
     var r=parseJsonErr($("#in").value);
-    if(!r.ok){$("#st").innerHTML=statusBox("err","Invalid JSON: "+r.message);return}
+    if(!r.ok){$("#st").innerHTML=statusBox("err","That is not valid JSON — check for missing quotes, commas, or brackets.");return}
     try{var res=jsonpathQuery(r.value,$("#q").value.trim()); setOut("out",JSON.stringify(res,null,2)); $("#st").innerHTML=statusBox("ok","Matching results: "+res.length)}
-    catch(e){$("#st").innerHTML=statusBox("err",e.message); setOut("out","")}
+    catch(e){$("#st").innerHTML=statusBox("err","That input could not be converted — check it matches the format this tool expects."); setOut("out","")}
   };
   $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
 };
@@ -1417,12 +1585,12 @@ BUILDERS["base64"]=function(body){
   '<label class="flabel">Or: convert a file to Base64 (stays on your device)</label><input type="file" id="file" /><div id="fout"></div>';
   $("#enc",body).onclick=function(){
     try{var s=b64encodeUtf8($("#in").value); if($("#urlsafe").checked)s=s.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-      setOut("out",s); $("#st").innerHTML=statusBox("ok","Encoded ✓")}catch(e){$("#st").innerHTML=statusBox("err",e.message)}
+      setOut("out",s); $("#st").innerHTML=statusBox("ok","Encoded ✓")}catch(e){$("#st").innerHTML=statusBox("err","That input could not be encoded — check for characters this format cannot represent.")}
   };
   $("#dec",body).onclick=function(){
     try{var s=$("#in").value.trim(); if(/[-_]/.test(s)){s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4)s+="="}
       setOut("out",b64decodeUtf8(s)); $("#st").innerHTML=statusBox("ok","Decoded ✓")}
-    catch(e){$("#st").innerHTML=statusBox("err","Invalid Base64: "+e.message); setOut("out","")}
+    catch(e){$("#st").innerHTML=statusBox("err","That is not valid Base64 — paste only Base64 characters (A–Z, a–z, 0–9, +, /, =)."); setOut("out","")}
   };
   $("#cp",body).onclick=function(e){copyText($("#out").textContent,e.target)};
   $("#file",body).addEventListener("change",function(ev){
@@ -1434,7 +1602,8 @@ BUILDERS["base64"]=function(body){
   });
 };
 BUILDERS["hash"]=function(body){
-  body.innerHTML='<label class="flabel">Text</label><textarea id="in" placeholder="Text to hash…" spellcheck="false" style="min-height:90px"></textarea>'+
+  body.innerHTML=statusBox("warn","MD5 and SHA-1 are for integrity checks only, never for security — use SHA-256 or stronger for anything security-related.")+
+  '<label class="flabel">Text</label><textarea id="in" placeholder="Text to hash…" spellcheck="false" style="min-height:90px"></textarea>'+
   '<div class="row"><div><label class="flabel">Algorithm</label><select id="algo"><option value="MD5">MD5 (integrity only)</option><option value="SHA-1">SHA-1</option><option value="SHA-256" selected>SHA-256</option><option value="SHA-384">SHA-384</option><option value="SHA-512">SHA-512</option></select></div>'+
   '<div class="shrink"><button class="btn" id="run" type="button">Compute hash</button></div></div>'+
   '<div id="st"></div>'+outPre("out")+
@@ -1463,7 +1632,6 @@ BUILDERS["jwt"]=function(body){
   '<label class="flabel">JWT token</label><textarea id="in" placeholder="Paste a JWT token here (eyJhbGciOi…)" spellcheck="false" style="min-height:90px"></textarea>'+
   '<div class="btnrow"><button class="btn" id="run" type="button">Decode token</button><button class="btn secondary" id="sample" type="button">Try an example</button></div><div id="st"></div>'+
   '<label class="flabel">Header</label>'+outPre("hout")+'<label class="flabel">Payload</label>'+outPre("pout")+'<div id="meta"></div>'+
-  '<p style="color:var(--muted);font-size:.9rem">This tool only decodes; it does not verify the signature — do not treat a token as trusted based on it, and never paste real sensitive tokens into any demo browser tool.</p>'+
   '</div>'+
   '<div id="panel-encode" class="hidden">'+
   '<label class="flabel">Header (JSON)</label><textarea id="e-head" spellcheck="false" style="min-height:70px">{"alg":"HS256","typ":"JWT"}</textarea>'+
@@ -1483,7 +1651,7 @@ BUILDERS["jwt"]=function(body){
   '<div id="v-pubWrap" class="hidden"><label class="flabel">Public key (PEM or JWK)</label><textarea id="v-pubkey" placeholder="Paste a public key (PEM or JWK)…" spellcheck="false" style="min-height:80px"></textarea></div>'+
   '<div class="btnrow"><button class="btn" id="v-run" type="button">Verify signature</button></div>'+
   '<div id="v-st"></div><div id="v-meta"></div><label class="flabel">Payload</label>'+outPre("v-out")+
-  bdNote("Verification is done locally with the key you paste. A token that decodes is not a token that verifies — check the signature result above before trusting any claim.")+
+  bdNote("Verification is done locally with the key you paste.")+
   '</div>';
   encTabs(body,["decode","encode","verify"]);
   /* ---- Decode tab (unchanged behaviour) ---- */
@@ -1503,7 +1671,7 @@ BUILDERS["jwt"]=function(body){
       if(header.alg)cells+='<div class="cell"><div class="k">Signing algorithm (alg)</div><div class="v">'+esc(header.alg)+'</div></div>';
       $("#meta").innerHTML=cells?'<div class="kv">'+cells+"</div>":"";
       $("#st").innerHTML=statusBox("ok","Token decoded ✓ (the signature itself was not verified)");
-    }catch(e){$("#st").innerHTML=statusBox("err","Could not decode the token: "+e.message)}
+    }catch(e){$("#st").innerHTML=statusBox("err","That token could not be decoded — paste a complete JWT with three dot-separated parts.")}
   };
   /* ---- Encode tab (HMAC only) ---- */
   $("#e-show",body).onclick=function(e){
@@ -1520,8 +1688,8 @@ BUILDERS["jwt"]=function(body){
   $("#e-sign",body).onclick=function(){
     var headRaw=$("#e-head",body).value, payRaw=$("#e-pay",body).value;
     var head,pay;
-    try{head=JSON.parse(headRaw)}catch(e){$("#e-st",body).innerHTML=statusBox("err","Header is not valid JSON: "+e.message);setOut("e-out","");return}
-    try{pay=JSON.parse(payRaw)}catch(e){$("#e-st",body).innerHTML=statusBox("err","Payload is not valid JSON: "+e.message);setOut("e-out","");return}
+    try{head=JSON.parse(headRaw)}catch(e){$("#e-st",body).innerHTML=statusBox("err","The header is not valid JSON — check for missing quotes or commas.");setOut("e-out","");return}
+    try{pay=JSON.parse(payRaw)}catch(e){$("#e-st",body).innerHTML=statusBox("err","The payload is not valid JSON — check for missing quotes or commas.");setOut("e-out","");return}
     var secret=$("#e-secret",body).value;
     if(!secret){$("#e-st",body).innerHTML=statusBox("err","Enter a secret key.");setOut("e-out","");return}
     var alg=$("#e-alg",body).value;
@@ -1579,7 +1747,7 @@ BUILDERS["jwt"]=function(body){
     try{
       header=JSON.parse(b64urlDecode(parts[0]));
       payload=JSON.parse(b64urlDecode(parts[1]));
-    }catch(e){$("#v-st",body).innerHTML=statusBox("err","Could not decode the token: "+e.message);setOut("v-out","");return}
+    }catch(e){$("#v-st",body).innerHTML=statusBox("err","That token could not be decoded — paste a complete JWT with three dot-separated parts.");setOut("v-out","");return}
     var alg=header.alg;
     if(!alg||alg==="none"){$("#v-st",body).innerHTML=statusBox("err","Tokens with alg=none are rejected — no signature to verify.");setOut("v-out","");return}
     var mode=$("#v-mode",body).value;
@@ -1620,7 +1788,7 @@ BUILDERS["jwt"]=function(body){
           showResult(valid);
         }).catch(function(e){
           if(e&&e.name==="NotSupportedError")$("#v-st",body).innerHTML=statusBox("err","This algorithm is not supported in this browser: "+alg+".");
-          else $("#v-st",body).innerHTML=statusBox("err","Verification failed: "+(e&&e.message?e.message:String(e)));
+          else $("#v-st",body).innerHTML=statusBox("err","Verification could not be completed — check the key matches the token\u2019s algorithm and is pasted in full.");
           setOut("v-out","");
         });
       });
@@ -1685,7 +1853,7 @@ BUILDERS["regex"]=function(body){
   '<label class="flabel">Replace with (optional — use $1 for groups)</label><input type="text" class="mono" id="rep" placeholder="Leave empty to only test" />'+
   '<div class="btnrow"><button class="btn" id="run" type="button">Test</button></div><div id="st"></div><div id="hl"></div><div id="groups"></div>'+outPre("out");
   $("#run",body).onclick=function(){
-    var re; try{re=new RegExp($("#pat").value,$("#flags").value)}catch(e){$("#st").innerHTML=statusBox("err","Invalid pattern: "+e.message);return}
+    var re; try{re=new RegExp($("#pat").value,$("#flags").value)}catch(e){$("#st").innerHTML=statusBox("err","That is not a valid regular expression — check brackets, parentheses, and backslash escapes.");return}
     var text=$("#in").value; var matches=[]; var m;
     var global=re.global; var guard=0;
     while((m=re.exec(text))!==null&&guard++<1000){matches.push(m); if(!global)break; if(m[0]==="")re.lastIndex++}
@@ -2263,7 +2431,7 @@ BUILDERS["url-valid"]=function(body){
   body.innerHTML='<label class="flabel">URL</label><div class="row"><div><input type="text" class="mono" id="in" placeholder="https://example.com:8080/path?q=1#top" /></div><div class="shrink"><button class="btn" id="run" type="button">Validate & parse</button></div></div><div id="res"></div>';
   $("#run",body).onclick=function(){
     var v=$("#in").value.trim(); var u;
-    try{u=new URL(v)}catch(e){$("#res").innerHTML=statusBox("err","Invalid URL: "+e.message);return}
+    try{u=new URL(v)}catch(e){$("#res").innerHTML=statusBox("err","That is not a valid URL — include the scheme and domain, like https://example.com/path.");return}
     if((u.protocol!=="http:"&&u.protocol!=="https:")||!u.hostname){$("#res").innerHTML=statusBox("err","Invalid URL: it must start with http:// or https:// and contain a non-empty host name.");return}
     var rows=[["Protocol",u.protocol],["Host",u.hostname],["Port",u.port||"(default)"],["Path",u.pathname],["Query",u.search||"—"],["Fragment",u.hash||"—"],["Origin",u.origin]];
     var params=""; u.searchParams.forEach(function(val,key){params+="<tr><td class='mono'>"+esc(key)+"</td><td class='mono'>"+esc(val)+"</td></tr>"});
@@ -6354,7 +6522,7 @@ BUILDERS["url-parser"]=function(body){
     var v=$("#in",body).value.trim(),res=$("#res",body);
     if(!v){res.innerHTML=statusBox("err","Enter a URL first — there is nothing to parse.");return}
     var u;
-    try{u=new URL(v)}catch(e){res.innerHTML=statusBox("err","Invalid URL: "+e.message);return}
+    try{u=new URL(v)}catch(e){res.innerHTML=statusBox("err","That is not a valid URL — include the scheme and domain, like https://example.com/path.");return}
     function show(x){return x?esc(x):"—"}
     var origin=(u.origin&&u.origin!=="null")?u.origin:"";
     var rows=[
@@ -8766,7 +8934,7 @@ BUILDERS["yaml-format"]=function(body){
     var hasContent=input.split("\n").some(function(l){var t=l.trim();return t&&t.charAt(0)!=="#"});
     try{value=jsyaml.load(input)}
     catch(e){
-      $("#st",body).innerHTML=statusBox("err","Invalid YAML: "+e.message);
+      $("#st",body).innerHTML=statusBox("err","That is not valid YAML — check the indentation and that keys end with a colon.");
       setOut("out","");return;
     }
     if(value===undefined||!hasContent){
@@ -9170,7 +9338,7 @@ BUILDERS["bcrypt"]=function(body){
       setOut("outHash",hash);
       $("#st",body).innerHTML=statusBox("ok","Bcrypt hash generated ✓ — cost "+cost+", "+(Date.now()-t0)+" ms");
     }).catch(function(e){
-      $("#st",body).innerHTML=statusBox("err","Hashing failed in this browser: "+(e&&e.message?e.message:String(e)));
+      $("#st",body).innerHTML=statusBox("err","Hashing failed in this browser — try a shorter input or a different algorithm.");
       setOut("outHash","");
     }).then(function(){btn.disabled=false;btn.textContent="Generate hash"});
   };
@@ -9185,7 +9353,7 @@ BUILDERS["bcrypt"]=function(body){
     bcrypt.compare(pw,hash).then(function(ok){
       $("#vst",body).innerHTML=ok?statusBox("ok","Password matches the hash ✓"):statusBox("err","Password does NOT match the hash.");
     }).catch(function(e){
-      $("#vst",body).innerHTML=statusBox("err","Verification failed: "+(e&&e.message?e.message:String(e)));
+      $("#vst",body).innerHTML=statusBox("err","Verification could not be completed — check the key matches the token\u2019s algorithm and is pasted in full.");
     }).then(function(){btn.disabled=false;btn.textContent="Verify"});
   };
   $("#a-gen",body).onclick=function(){
@@ -9200,7 +9368,7 @@ BUILDERS["bcrypt"]=function(body){
       setOut("a-out",r.encoded);
       $("#a-st",body).innerHTML=statusBox("ok","Argon2id hash generated ✓ — "+(Date.now()-t0)+" ms");
     }).catch(function(e){
-      $("#a-st",body).innerHTML=statusBox("err","Hashing failed in this browser: "+(e&&e.message?e.message:String(e)));
+      $("#a-st",body).innerHTML=statusBox("err","Hashing failed in this browser — try a shorter input or a different algorithm.");
       setOut("a-out","");
     }).then(function(){btn.disabled=false;btn.textContent="Generate hash"});
   };
@@ -9497,7 +9665,7 @@ BUILDERS["totp"]=function(body){
       $("#cpUrl",body).onclick=function(e){copyText(url,e.target)};
       $("#st",body).innerHTML=statusBox("ok","QR code generated ✓ — scan it with an authenticator app (test secret only).");
     }catch(e){
-      $("#st",body).innerHTML=statusBox("err","Could not generate the QR code: "+e.message);
+      $("#st",body).innerHTML=statusBox("err","That text is too long for a QR code — shorten it and try again.");
     }
   };
   $("#verify",body).onclick=function(){
@@ -9598,7 +9766,7 @@ BUILDERS["rsa-keygen"]=function(body){
       $("#st",body).innerHTML=statusBox("ok",bits+"-bit RSA key pair generated ✓");
     }).catch(function(err){
       clearOutputs();
-      $("#st",body).innerHTML=statusBox("err","Key generation failed: "+(err&&err.message?err.message:String(err)));
+      $("#st",body).innerHTML=statusBox("err","Key generation failed in this browser — try a smaller key size or another algorithm.");
     }).then(function(){btn.disabled=false;btn.textContent="Generate key pair"});
   }
   $("#gen",body).onclick=generate;
@@ -9658,7 +9826,8 @@ BUILDERS["rsa-keygen"]=function(body){
 
 /* ----- 95. File Hasher / Checksum ----- */
 BUILDERS["file-hasher"]=function(body){
-  body.innerHTML='<label class="flabel">File (max 1 GB)</label><input type="file" id="file" /><div id="finfo"></div>'+
+  body.innerHTML=statusBox("warn","SHA-1 is for integrity checks only, never for security — use SHA-256 or stronger for anything security-related.")+
+  '<label class="flabel">File (max 1 GB)</label><input type="file" id="file" /><div id="finfo"></div>'+
   '<div class="row"><div><label class="flabel">Algorithm</label><select id="algo"><option value="SHA-256" selected>SHA-256</option><option value="SHA-1">SHA-1</option><option value="SHA-384">SHA-384</option><option value="SHA-512">SHA-512</option></select></div>'+
   '<div><label class="flabel">Output format</label><select id="fmt"><option value="hex" selected>Hex</option><option value="base64">Base64</option></select></div>'+
   '<div class="shrink"><button class="btn" id="run" type="button">Compute hash</button></div></div>'+
@@ -9673,7 +9842,7 @@ BUILDERS["file-hasher"]=function(body){
   '<label class="checkline"><input type="checkbox" id="sri" /> Show SRI output</label>'+
   '<div id="sriWrap" class="hidden"><label class="flabel">SRI</label>'+outPre("sriOut")+
   '<div class="btnrow"><button class="btn secondary" id="cpSri" type="button">Copy SRI</button></div></div>'+
-  bdNote("Files are read in 4 MB chunks and hashed with @noble/hashes (MIT, vendored locally) — WebCrypto has no streaming digest, so chunked reading keeps memory flat. SHA-1 and MD5 are for integrity checks only, never for security. Nothing is uploaded.");
+  bdNote("Files are read in 4 MB chunks and hashed with @noble/hashes (MIT, vendored locally) — WebCrypto has no streaming digest, so chunked reading keeps memory flat. Nothing is uploaded.");
   var lastHex="",lastB64="",lastAlgo="";
   $("#file",body).addEventListener("change",function(ev){
     var f=ev.target.files[0];
@@ -9738,7 +9907,7 @@ BUILDERS["file-hasher"]=function(body){
         /* Yield so the progress bar repaints between chunks. */
         setTimeout(step,0);
       }).catch(function(e){
-        $("#st",body).innerHTML=statusBox("err","Could not read the file: "+(e&&e.message?e.message:String(e)));
+        $("#st",body).innerHTML=statusBox("err","That file could not be read — try choosing it again, or pick a smaller file.");
       });
     }
     step();
@@ -9918,7 +10087,7 @@ BUILDERS["x509-decoder"]=function(body){
     try{
       cert=new PeculiarX509.X509Certificate(der);
     }catch(e){
-      $("#st",body).innerHTML=statusBox("err","Could not parse the certificate: "+(e&&e.message?e.message:String(e)));
+      $("#st",body).innerHTML=statusBox("err","That certificate could not be parsed — paste a complete PEM certificate including the BEGIN/END lines.");
       return;
     }
     cert.getThumbprint("SHA-256").then(function(tp256){
@@ -9967,7 +10136,7 @@ BUILDERS["x509-decoder"]=function(body){
       if(pemCount>1)$("#st",body).innerHTML=statusBox("warn","Decoded the first certificate — only one certificate is decoded at a time.");
       else $("#st",body).innerHTML=statusBox("ok","Certificate decoded ✓ — decode only, trust was NOT checked.");
     }).catch(function(e){
-      $("#st",body).innerHTML=statusBox("err","Could not parse the certificate: "+(e&&e.message?e.message:String(e)));
+      $("#st",body).innerHTML=statusBox("err","That certificate could not be parsed — paste a complete PEM certificate including the BEGIN/END lines.");
     });
   };
 };
