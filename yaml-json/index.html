@@ -127,7 +127,7 @@
   <div id="homeView" class="hidden">
     <div class="chips" id="catChips" role="group" aria-label="Tool categories"></div>
     <div id="catalog"></div>
-    <p class="noresults hidden" id="noResults" aria-live="polite">No tool matches your search.</p>
+    <p class="noresults hidden" id="noResults">No tool matches your search.</p>
   </div>
 
   <div id="toolView">
@@ -234,7 +234,7 @@ tags:
     <h3>How to use</h3>
     <p>Paste your YAML into the Input box and click Convert to JSON. If parsing succeeds, copy the two-space indented JSON from the output area; if it fails, use the parser error message to fix the offending line.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after it has loaded. This tool loads one extra same-origin library file the first time it is opened, so that first open needs a connection; after the library has loaded, it keeps working offline while the page stays open.</p>
     <h2>Frequently asked questions</h2>
     <h3>Why did my value become a boolean or number in JSON?</h3>
     <p>YAML guesses types for unquoted scalars, so yes, on, and true become booleans and 0123 may become a number. If a value must stay text, quote it in the YAML, as in FEATURE_X: "true". Converting here is a quick way to see exactly how a parser interprets each value.</p>
