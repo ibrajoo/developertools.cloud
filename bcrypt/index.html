@@ -127,7 +127,7 @@
   <div id="homeView" class="hidden">
     <div class="chips" id="catChips" role="group" aria-label="Tool categories"></div>
     <div id="catalog"></div>
-    <p class="noresults hidden" id="noResults" aria-live="polite">No tool matches your search.</p>
+    <p class="noresults hidden" id="noResults">No tool matches your search.</p>
   </div>
 
   <div id="toolView">
@@ -220,7 +220,7 @@ Verify result with a different password: Password does NOT match the hash</code>
     <h3>How to use</h3>
     <p>On the Bcrypt tab, enter a test password, pick a Cost factor, and press Generate hash; verify below by pasting a hash or using Use generated hash. Switch to the Argon2id tab for OWASP-parameter hashes with the same generate-and-verify flow.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after it has loaded. This tool loads one extra same-origin library file the first time it is opened, so that first open needs a connection; after the library has loaded, it keeps working offline while the page stays open.</p>
     <h2>Frequently asked questions</h2>
     <h3>What cost factor should I use for bcrypt?</h3>
     <p>Cost is log2 of the iteration count, so each step up doubles the work. Ten is the common baseline and this tool's recommendation; raise it as hardware improves, aiming for roughly a quarter to half a second per hash on your production servers.</p>

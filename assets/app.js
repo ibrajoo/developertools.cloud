@@ -854,7 +854,21 @@ function $(s,r){return (r||document).querySelector(s)}
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 /* Screen-reader announcements for actions with no status box (e.g. Copy). */
-function announce(msg){var n=document.getElementById("srAnnouncer");if(!n){n=document.createElement("div");n.id="srAnnouncer";n.className="sr-only";n.setAttribute("aria-live","polite");document.body.appendChild(n)}n.textContent="";setTimeout(function(){n.textContent=msg},30)}
+var lastEditedField=null;
+document.addEventListener("focusin",function(e){if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))lastEditedField=e.target});
+document.addEventListener("input",function(e){if(e.target&&e.target.removeAttribute)e.target.removeAttribute("aria-invalid")});
+function announce(msg,assertive){
+  var id=assertive?"srAlertAnnouncer":"srAnnouncer";
+  var n=document.getElementById(id);
+  if(!n){n=document.createElement("div");n.id=id;n.className="sr-only";
+    n.setAttribute("aria-live",assertive?"assertive":"polite");
+    if(assertive)n.setAttribute("role","alert");
+    document.body.appendChild(n)}
+  n.textContent="";setTimeout(function(){n.textContent=msg},30);
+}
+var searchAnnounceTimer=null;
+function announceSearch(msg){clearTimeout(searchAnnounceTimer);
+  searchAnnounceTimer=setTimeout(function(){announce(msg)},600)}
 function copyText(t,btn){
   if(t===null||t===undefined||String(t)===""){
     if(btn){var origEmpty=btn.innerHTML;btn.textContent="Nothing yet";announce("Nothing to copy yet");
@@ -898,7 +912,16 @@ var ICON_PATHS={
  back:'<path d="m12 19-7-7 7-7M19 12H5"/>'
 };
 function icon(name){return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+ICON_PATHS[name]+'</svg>'}
-function statusBox(kind,msg){var ic=kind==="ok"?"check":kind==="warn"?"warn":kind==="err"?"x":"";msg=String(msg).replace(/[\u2713\u2717]/g,"").replace(/\s{2,}/g," ").trim();return '<div class="status show '+kind+'" role="status" aria-live="polite">'+(ic?icon(ic):"")+'<span>'+esc(msg)+"</span></div>"}
+function statusBox(kind,msg){var ic=kind==="ok"?"check":kind==="warn"?"warn":kind==="err"?"x":"";msg=String(msg).replace(/[\u2713\u2717]/g,"").replace(/\s{2,}/g," ").trim();
+  /* Announce only this short status summary through a persistent live
+     region that starts empty; the visible box itself is not a live
+     region, and full tool output is never announced. */
+  if(kind==="err"&&lastEditedField&&document.contains(lastEditedField))
+    lastEditedField.setAttribute("aria-invalid","true");
+  if(kind==="ok")document.querySelectorAll('#toolBody [aria-invalid="true"]')
+    .forEach(function(f){f.removeAttribute("aria-invalid")});
+  announce(msg,kind==="err");
+  return '<div class="status show '+kind+'">'+(ic?icon(ic):"")+'<span>'+esc(msg)+"</span></div>"}
 /* Debounce live renders so large inputs do not recompute per keystroke. */
 function debounce(fn,ms){var t=null;return function(){var args=arguments,self=this;clearTimeout(t);t=setTimeout(function(){fn.apply(self,args)},ms||200)}}
 /* Generous, stated input-size limits (characters). */
@@ -944,6 +967,7 @@ function jsonWarnings(text){
       var tok=numMatch[0];i+=tok.length;
       var val=Number(tok);
       if(!isFinite(val))warn("number "+tok+" is out of range and becomes null");
+      else if(val===0&&/[1-9]/.test(tok))warn("number "+tok+" underflows to 0");
       else if(/^-0(?:\.0+)?(?:[eE][+-]?\d+)?$/.test(tok))warn("-0 becomes 0");
       else if(/^-?\d+$/.test(tok)){
         try{if(BigInt(tok)>9007199254740991n||BigInt(tok)<-9007199254740991n)
@@ -1014,7 +1038,7 @@ function libGate(name,btn,statusEl,retry){
   });
   return false;
 }
-function outPre(id){return '<pre class="out" id="'+id+'" aria-live="polite"></pre>'}
+function outPre(id){return '<pre class="out" id="'+id+'"></pre>'}
 function setOut(id,text){var n=document.getElementById(id);if(n)n.textContent=text}
 function b64encodeUtf8(s){
   var bytes=new TextEncoder().encode(s),bin="";
@@ -1064,17 +1088,17 @@ function md5(input){
 }
 /* ---------- CSV helpers ---------- */
 function parseCSVInfo(text){
-  var rows=[],row=[],cur="",inQ=false,fieldStart=true,i,c;
+  var rows=[],row=[],cur="",inQ=false,fieldStart=true,afterQuote=false,malformedQuotes=0,i,c;
   text=String(text).replace(/\r\n/g,"\n").replace(/\r/g,"\n");
   for(i=0;i<text.length;i++){c=text[i];
-    if(inQ){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++} else inQ=false } else cur+=c }
+    if(inQ){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++} else {inQ=false;afterQuote=true} } else cur+=c }
     else if(c==='"'&&fieldStart){inQ=true;fieldStart=false}
-    else if(c===","){row.push(cur);cur="";fieldStart=true}
-    else if(c==="\n"){row.push(cur);rows.push(row);row=[];cur="";fieldStart=true}
-    else{cur+=c;fieldStart=false}
+    else if(c===","){row.push(cur);cur="";fieldStart=true;afterQuote=false}
+    else if(c==="\n"){row.push(cur);rows.push(row);row=[];cur="";fieldStart=true;afterQuote=false}
+    else{if(afterQuote){malformedQuotes++;afterQuote=false}cur+=c;fieldStart=false}
   }
   if(cur!==""||row.length){row.push(cur);rows.push(row)}
-  return {rows:rows.filter(function(r){return !(r.length===1&&r[0]==="")}),unclosedQuote:inQ};
+  return {rows:rows.filter(function(r){return !(r.length===1&&r[0]==="")}),unclosedQuote:inQ,malformedQuotes:malformedQuotes};
 }
 function parseCSV(text){return parseCSVInfo(text).rows}
 function toCSV(rows){
@@ -1147,7 +1171,7 @@ var TOOLS=[
 {id:"gitignore",n:27,name:"gitignore Generator",desc:"Generate a .gitignore file from official GitHub templates",cat:3,repo:"https://github.com/github/gitignore",lic:"CC0-1.0"},
 {id:"json-csv",n:28,name:"JSON to CSV",desc:"Convert a JSON array to CSV",cat:0,repo:"https://github.com/mholt/PapaParse",lic:"MIT"},
 {id:"csv-json",n:29,name:"CSV to JSON",desc:"Convert CSV to JSON",cat:0,repo:"https://github.com/mholt/PapaParse",lic:"MIT"},
-{id:"jsonpath",n:30,name:"JSONPath Tester",desc:"Query JSON with JSONPath, e.g. $.items[?(@.price>10)]",cat:0,repo:"https://github.com/JSONPath-Plus/jsonpath-plus",lic:"MIT"},
+{id:"jsonpath",n:30,name:"JSONPath Tester",desc:"Query JSON with JSONPath, e.g. $.items[?(@.price>10)]",cat:0,repo:"https://github.com/JSONPath-Plus/JSONPath",lic:"MIT"},
 {id:"image-base64",n:31,wave:2,name:"Image to Base64",desc:"Convert an image file to a Base64 data URL, locally in your browser",cat:2,repo:"https://github.com/dankogai/js-base64",lic:"BSD-3-Clause"},
 {id:"base64-image",n:32,wave:2,name:"Base64 to Image",desc:"Decode a Base64 string or data URL back into an image and download it",cat:2,repo:"https://github.com/dankogai/js-base64",lic:"BSD-3-Clause"},
 {id:"sql-mock",n:33,wave:2,name:"SQL Mock Data Generator",desc:"Generate INSERT statements with realistic mock rows from a table schema",cat:4,repo:"https://github.com/faker-js/faker",lic:"MIT"},
@@ -1190,8 +1214,8 @@ var TOOLS=[
 {id:"random-number",n:70,wave:2,name:"Random Number",desc:"Generate secure random integers or decimals in any range",cat:3,repo:"https://github.com/sindresorhus/random-int",lic:"MIT"},
 {id:"hmac",n:71,wave:2,name:"HMAC Generator",desc:"Generate HMAC signatures (SHA-1/256/384/512) with a secret key",cat:2,repo:"https://github.com/paulmillr/noble-hashes",lic:"MIT"},
 {id:"aes-demo",n:72,wave:2,name:"AES Encryption Demo",desc:"Educational AES-GCM encryption demo — encrypt and decrypt in your browser, keys never stored",cat:2,repo:"https://github.com/paulmillr/noble-ciphers",lic:"MIT"},
-{id:"cc-valid",n:73,wave:2,name:"Credit Card Validator",desc:"Check a card number with the Luhn algorithm and detect Visa, Mastercard, Amex, and Discover",cat:7,repo:"https://github.com/braintree/card-validator",lic:"MIT"},
-{id:"iban-valid",n:74,wave:2,name:"IBAN Validator",desc:"Validate an IBAN with the mod-97 checksum and country length rules",cat:7,repo:"https://github.com/arhs/iban.js",lic:"MIT"},
+{id:"cc-valid",n:73,wave:2,name:"Credit Card Validator",desc:"Check a card number with the Luhn algorithm and detect Visa, Mastercard, Amex, Discover, JCB, and Maestro",cat:7,repo:"https://github.com/braintree/card-validator",lic:"MIT"},
+{id:"iban-valid",n:74,wave:2,name:"IBAN Validator",desc:"Validate an IBAN with the mod-97 checksum and country length rules",cat:7,repo:null,lic:"Built-in"},
 {id:"phone-valid",n:75,wave:2,name:"Phone Validator",desc:"Validate a phone number's format (E.164) and normalize it — no carrier or existence check",cat:7,repo:"https://github.com/catamphetamine/libphonenumber-js",lic:"MIT"},
 {id:"password-strength",n:76,wave:2,name:"Password Strength Checker",desc:"Estimate password strength with entropy, crack time, and concrete fixes — checked locally",cat:7,repo:"https://github.com/dropbox/zxcvbn",lic:"MIT"},
 {id:"color-contrast",n:77,wave:2,name:"Color Contrast Checker",desc:"Check WCAG contrast ratios and AA/AAA pass or fail for normal and large text",cat:6,repo:"https://github.com/Qix-/color",lic:"MIT"},
@@ -1250,19 +1274,45 @@ var TOOL_SYNONYMS={
   "rsa-keygen":"key pair encryption","x509-decoder":"certificate ssl tls decode",
   "csr-generator":"certificate signing request ssl","slug-generator":"slugify url",
   "case-converter":"uppercase lowercase title case","markdown":"md editor preview",
-  "md-html":"markdown html convert","html-md":"markdown convert"
+  "md-html":"markdown html convert","html-md":"markdown convert",
+  "subnet-calc":"ip address ipv4 ipv6 network cidr","url-parser":"ip address host hostname",
+  "cc-valid":"credit card jcb maestro visa mastercard","slug-generator":"slugify url cyrillic transliteration",
+  "iban-valid":"bank account validation","email-valid":"email validation","url-valid":"url validation",
+  "phone-valid":"phone validation","password-strength":"password validation strength",
+  "json-schema-validate":"json schema validation"
 };
 function normalizeQuery(q){return (q||"").trim().toLowerCase().replace(/[-_/]+/g," ").replace(/\s+/g," ")}
 function toolHaystack(t){
   return (t.name+" "+t.id.replace(/-/g," ")+" "+t.desc+" "+CATS[t.cat]+" "+
-    CAT_SYNONYMS[t.cat]+" "+(TOOL_SYNONYMS[t.id]||"")).toLowerCase();
+    (TOOL_SYNONYMS[t.id]||"")).toLowerCase();
+}
+var CATEGORY_ALIASES={validation:7,validators:7,validator:7,validate:7,
+  encoding:2,hashing:2,generators:3,generator:3,generate:3,
+  documents:5,document:5,databases:4,database:4};
+function searchTokens(s){return s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)}
+function stemWord(w){return w.length>3&&w.slice(-1)==="s"?w.slice(0,-1):w}
+function tokenMatch(word,tokens){
+  word=stemWord(word);
+  return tokens.some(function(tok){
+    tok=stemWord(tok);
+    return tok===word||(word.length>=4&&tok.indexOf(word)===0);
+  });
 }
 function toolMatchesQuery(t,q){
   q=normalizeQuery(q); if(!q)return true;
-  var hay=toolHaystack(t);
+  if(Object.prototype.hasOwnProperty.call(CATEGORY_ALIASES,q))
+    return t.cat===CATEGORY_ALIASES[q];
+  if(q==="crypto"||q==="encryption")return ENCRYPTION.indexOf(t.id)>-1;
   var words=q.split(" ").filter(function(w){return w.length>=2});
-  if(!words.length)words=[q];
-  return words.every(function(w){return hay.indexOf(w)>-1});
+  if(!words.length)
+    return t.name.toLowerCase().indexOf(q)===0||t.id.indexOf(q)===0;
+  var primary=searchTokens(t.name+" "+t.id.replace(/-/g," ")+" "+(TOOL_SYNONYMS[t.id]||""));
+  var secondary=searchTokens(t.desc+" "+CATS[t.cat]);
+  return words.every(function(w){
+    /* A single generic word must match the tool's name/id/synonyms, not
+       incidental description text; multi-word queries may use both. */
+    return tokenMatch(w,primary)||(words.length>1&&tokenMatch(w,secondary));
+  });
 }
 function searchRank(t,q){
   q=normalizeQuery(q);
@@ -1369,7 +1419,7 @@ function initHeader(){
     showSuggest();
     if(!PAGE_TOOL&&!PAGE_STATIC&&$("#catalog")){
       if($("#homeView").classList.contains("hidden"))goHome();
-      renderCatalog();
+      renderChips(); renderCatalog();
     }
   });
   /* Combobox: focus stays in the input; arrows move the active option
@@ -1410,7 +1460,7 @@ function initHeader(){
 /* Copy button in the corner of every output block */
 function addCopyButtons(root){
   (root||document).querySelectorAll("#toolBody pre.out, #toolBody .diffout").forEach(function(pre){
-    if(!pre.hasAttribute("aria-live"))pre.setAttribute("aria-live","polite");
+    pre.removeAttribute("aria-live"); /* output is read on demand, not announced in full */
     if(pre.dataset.copyWrapped)return; pre.dataset.copyWrapped="1";
     var prev=pre.previousElementSibling;
     var outLabel=(prev&&prev.classList&&prev.classList.contains("flabel"))?prev.textContent.trim():"";
@@ -1514,15 +1564,16 @@ function renderChips(){
     if(sel)visible=visible.concat([sel]); /* deep-linked/selected category stays visible */
   }
   var all=document.createElement("button"); all.className="chip"; all.type="button"; all.textContent="All ("+TOOLS.length+")";
-  all.setAttribute("aria-pressed",activeCat===-1?"true":"false");
+  var searching=!!(($("#headSearch")||{}).value||"").trim();
+  all.setAttribute("aria-pressed",!searching&&activeCat===-1?"true":"false");
   all.setAttribute("data-chip","all");
-  all.onclick=function(){activeCat=-1;expandAll=true;renderChips();renderCatalog()};
+  all.onclick=function(){var hs=$("#headSearch");if(hs)hs.value="";activeCat=-1;expandAll=true;renderChips();renderCatalog()};
   box.appendChild(all);
   visible.forEach(function(e){
     var b=document.createElement("button"); b.className="chip"; b.type="button";
-    b.textContent=e.label; b.setAttribute("aria-pressed",activeCat===e.value?"true":"false");
+    b.textContent=e.label; b.setAttribute("aria-pressed",!searching&&activeCat===e.value?"true":"false");
     b.setAttribute("data-chip",String(e.value));
-    b.onclick=function(){activeCat=(activeCat===e.value?-1:e.value);expandAll=false;renderChips();renderCatalog()};
+    b.onclick=function(){var hs=$("#headSearch");if(hs)hs.value="";activeCat=(activeCat===e.value?-1:e.value);expandAll=false;renderChips();renderCatalog()};
     box.appendChild(b);
   });
   if(entries.length>4){
@@ -1579,7 +1630,7 @@ function renderCatalog(){
   }
   if(q&&any){
     var note=document.createElement("p"); note.className="search-note";
-    note.setAttribute("aria-live","polite");
+    announceSearch(matchCount+(matchCount===1?" tool matches":" tools match")+" \u201C"+q+"\u201D across all categories.");
     var filterName=activeCat===-2?"Most Popular":activeCat===-3?"Encryption"
       :activeCat>=0?CATS[activeCat]:null;
     note.innerHTML=matchCount+(matchCount===1?" tool matches":" tools match")+
@@ -1602,6 +1653,7 @@ function renderCatalog(){
         return '<a href="'+toolHref(t.id)+'" data-tool="'+t.id+'">'+esc(t.name)+'</a>';
       }).join(" · "):" Try a shorter search, like \u201Cjson\u201D or \u201Chash\u201D.");
     nr.classList.remove("hidden");
+    if(q)announceSearch("No tool matches \u201C"+q+"\u201D."+(close.length?" Closest matches: "+close.map(function(t){return t.name}).join(", ")+".":""));
     nr.querySelectorAll("a[data-tool]").forEach(function(a){
       a.addEventListener("click",function(e){
         if(!CLEAN_URL){e.preventDefault();openTool(a.getAttribute("data-tool"));}
@@ -1851,6 +1903,7 @@ BUILDERS["csv-json"]=function(body){
     var rows=parsed.rows;
     if(!rows.length){fail("No CSV data.");return}
     var notes=[],result;
+    if(parsed.malformedQuotes)notes.push(parsed.malformedQuotes+" character(s) appeared after a closing quote (for example \"x\"y) and were kept as part of the field — check the quoting");
     var width=rows[0].length;
     if($("#hdr").checked){
       var rawHead=rows[0],head=[],seenHead={},dupes=[],renamedEmpty=0;
@@ -2086,6 +2139,10 @@ BUILDERS["jwt"]=function(body){
       var header=JSON.parse(b64urlDecode(parts[0])), payload=JSON.parse(b64urlDecode(parts[1]));
       setOut("hout",JSON.stringify(header,null,2)); setOut("pout",JSON.stringify(payload,null,2));
       var cells="",claimProblems=[];
+      if(!header.alg||String(header.alg).toLowerCase()==="none"){
+        claimProblems.push("alg is "+(header.alg?"none":"missing")+" — the token is unsigned and must not be trusted");
+        cells+='<div class="cell"><div class="k">Status</div><div class="v">Invalid (unsigned)</div></div>';
+      }
       var expClaim=jwtDateClaim(payload,"exp");
       if(expClaim){
         if(!expClaim.valid){
@@ -2095,7 +2152,8 @@ BUILDERS["jwt"]=function(body){
         }else{
           var expired=Date.now()>expClaim.seconds*1000;
           cells+='<div class="cell"><div class="k">Expiry (exp)</div><div class="v">'+esc(expClaim.date.toLocaleString())+'</div></div>';
-          cells+='<div class="cell"><div class="k">Status</div><div class="v">'+(expired?"Expired":"Valid")+'</div></div>';
+          if(header.alg&&String(header.alg).toLowerCase()!=="none")
+            cells+='<div class="cell"><div class="k">Status</div><div class="v">'+(expired?"Expired":"Not expired (not verified)")+'</div></div>';
         }
       }
       var iatClaim=jwtDateClaim(payload,"iat");
@@ -2110,7 +2168,7 @@ BUILDERS["jwt"]=function(body){
       if(header.alg)cells+='<div class="cell"><div class="k">Signing algorithm (alg)</div><div class="v">'+esc(header.alg)+'</div></div>';
       $("#meta").innerHTML=cells?'<div class="kv">'+cells+"</div>":"";
       $("#st").innerHTML=claimProblems.length
-        ?statusBox("warn","Token decoded, but it has invalid date claim(s): "+claimProblems.join("; ")+". Treat this token as invalid. (The signature itself was not verified.)")
+        ?statusBox("warn","Token decoded, but it has invalid claim(s): "+claimProblems.join("; ")+". Treat this token as invalid. (The signature itself was not verified.)")
         :statusBox("ok","Token decoded ✓ (the signature itself was not verified)");
     }catch(e){clearJwt();$("#st").innerHTML=statusBox("err","That token could not be decoded — paste a complete JWT with three dot-separated parts.")}
   };
@@ -2210,7 +2268,8 @@ BUILDERS["jwt"]=function(body){
         }else{
           var expired=Date.now()>expClaim.seconds*1000;
           cells+='<div class="cell"><div class="k">Expiry (exp)</div><div class="v">'+esc(expClaim.date.toLocaleString())+'</div></div>';
-          cells+='<div class="cell"><div class="k">Status</div><div class="v">'+(expired?"Expired":"Valid")+'</div></div>';
+          if(header.alg&&String(header.alg).toLowerCase()!=="none")
+            cells+='<div class="cell"><div class="k">Status</div><div class="v">'+(expired?"Expired":"Not expired")+'</div></div>';
         }
       }
       var iatClaim=jwtDateClaim(payload,"iat");
@@ -2396,7 +2455,14 @@ BUILDERS["regex"]=function(body){
       worker=new Worker(url);
     }catch(e){worker=null}
     if(!worker){
-      /* Fallback for browsers/contexts without Workers: run inline. */
+      /* No-Worker fallback cannot be timed out, so it is tightly
+         guarded instead of running unprotected on the main thread. */
+      var nestedQuantifier=/\([^)]*[+*][^)]*\)\s*(?:[+*]|\{)/.test(pat)||
+        /\([^)]*\|[^)]*\)\s*(?:[+*]|\{)/.test(pat);
+      if(pat.length>200||text.length>10000||nestedQuantifier){
+        fail("This browser could not start the matching worker, so the pattern was not run: without a worker there is no timeout protection. The guarded fallback only allows patterns up to 200 characters, test text up to 10,000 characters, and no nested or alternation quantifiers like (a+)+. Try a current browser for full regex testing.");
+        finish();return;
+      }
       try{showResults(regexRunLocal(pat,flags,text,rep),text,flags)}
       catch(e2){fail("That pattern could not be run — check it and try again.")}
       finish();return;
@@ -2788,6 +2854,26 @@ function sqlValidate(input){
   return null;
 }
 function sqlFormat(input,dialect){
+  /* Real dialect differences: identifier quoting (MySQL backticks,
+     SQL Server brackets, double quotes elsewhere) and SQL Server
+     TOP n instead of LIMIT n. String literals are never rewritten. */
+  var quoteChar=dialect==="mysql"?"`":null;
+  input=input.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|\[[^\]]*\]|--[^\n]*|\/\*[\s\S]*?\*\//g,function(m){
+    if(m.charAt(0)==="'"||m.slice(0,2)==="--"||m.slice(0,2)==="/*")return m;
+    var name=m.slice(1,-1).replace(/""/g,'"');
+    if(dialect==="mysql")return "`"+name.replace(/`/g,"``")+"`";
+    if(dialect==="tsql")return "["+name.replace(/\]/g,"]]")+"]";
+    return '"'+name.replace(/"/g,'""')+'"';
+  });
+  if(dialect==="tsql"){
+    var limitMatch=/\blimit\s+(\d+)\s*;?\s*$/i.exec(input);
+    if(limitMatch&&!/\btop\s+\d+/i.test(input)){
+      input=input.slice(0,limitMatch.index).replace(/\s+$/,"");
+      input=input.replace(/^(\s*select\s+)(distinct\s+)?/i,function(_,sel,dist){
+        return sel+(dist||"")+"TOP "+limitMatch[1]+" ";
+      });
+    }
+  }
   var literals=[];
   var sql=input.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`[^`]*`|--[^\n]*|\/\*[\s\S]*?\*\//g,function(m){
     literals.push(m);return "\u0001"+(literals.length-1)+"\u0002"});
@@ -2810,7 +2896,7 @@ function sqlFormat(input,dialect){
   if(dialect==="sqlite")breaks.push("ON CONFLICT");
   breaks.forEach(function(b){sql=sql.replace(new RegExp("\\s+"+b.replace(/ /g,"\\s+")+"\\b","g"),"\n"+b)});
   sql=sql.replace(/\s+\bAND\b/g,"\n  AND").replace(/\s+\bOR\b/g,"\n  OR");
-  sql=sql.replace(/SELECT /,"SELECT\n  ").replace(/,\s*/g,",\n  ");
+  sql=sql.replace(/SELECT (TOP \d+) /,"SELECT $1\n  ").replace(/SELECT (?!TOP \d+)/,"SELECT\n  ").replace(/,\s*/g,",\n  ");
   sql=sql.replace(/\n\s*\n/g,"\n");
   sql=sql.replace(/\u0001(\d+)\u0002/g,function(_,idx){return literals[Number(idx)]});
   return sql;
@@ -2820,7 +2906,7 @@ BUILDERS["sql-format"]=function(body){
   '<div class="row"><div><label class="flabel">Dialect</label><select id="dialect"><option value="sql">Standard SQL</option><option value="postgres">PostgreSQL</option><option value="mysql">MySQL</option><option value="sqlite">SQLite</option><option value="tsql">SQL Server</option></select></div>'+
   '<div class="shrink"><button class="btn" id="run" type="button">Format</button></div><div class="shrink"><button class="btn secondary" id="min" type="button">Minify to one line</button></div></div>'+
   '<div id="st"></div>'+outPre("out")+
-  '<p style="color:var(--muted);font-size:.9rem">Built-in formatter that lays out the main clauses (SELECT / FROM / WHERE / GROUP BY / ORDER BY…). The dialect selector changes which keywords are recognised (for example PostgreSQL ILIKE / ON CONFLICT, MySQL ON DUPLICATE KEY UPDATE, SQL Server TOP / OUTPUT). Input limit: '+fmtCount(SIZE_LIMITS.sql)+' characters.</p>';
+  '<p style="color:var(--muted);font-size:.9rem">Built-in formatter that lays out the main clauses (SELECT / FROM / WHERE / GROUP BY / ORDER BY…). The dialect selector changes identifier quoting (MySQL backticks, SQL Server brackets, double quotes elsewhere), converts LIMIT to TOP for SQL Server, and changes which keywords are recognised (for example PostgreSQL ILIKE / ON CONFLICT, MySQL ON DUPLICATE KEY UPDATE). Input limit: '+fmtCount(SIZE_LIMITS.sql)+' characters.</p>';
   var DIALECT_LABELS={sql:"Standard SQL",postgres:"PostgreSQL",mysql:"MySQL",sqlite:"SQLite",tsql:"SQL Server"};
   $("#run",body).onclick=function(){
     var err=sqlValidate($("#in").value);
@@ -6778,6 +6864,7 @@ BUILDERS["slug-generator"]=function(body){
   "ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ڤ":"v","ق":"q","ك":"k","گ":"g","ل":"l",
   "م":"m","ن":"n","ه":"h","ة":"a","و":"w","ؤ":"w","ي":"y","ى":"a","ئ":"y","ء":"",
   "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"};
+  var CYR={"а":"a","б":"b","в":"v","г":"g","ґ":"g","д":"d","е":"e","ё":"yo","є":"ye","ж":"zh","з":"z","и":"i","і":"i","ї":"yi","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"kh","ц":"ts","ч":"ch","ш":"sh","щ":"shch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya","ѓ":"gj","ќ":"kj","џ":"dz","ѕ":"dz","љ":"lj","њ":"nj","ћ":"c","ђ":"dj","џ":"dz"};
   function fail(msg){$("#st",body).innerHTML=statusBox("err",msg);setOut("out","");$("#len",body).textContent=""}
   $("#run",body).onclick=function(){
     var s=$("#in",body).value;
@@ -6789,6 +6876,7 @@ BUILDERS["slug-generator"]=function(body){
     var hasCjk=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(s);
     var t=s.replace(/[ßæÆøØđĐłŁþÞðÐœŒ]/g,function(c){return MAP[c]});
     t=t.replace(/[\u0600-\u06ff]/g,function(c){return AR[c]!==undefined?AR[c]:""});
+    t=t.replace(/[\u0400-\u04ff]/g,function(c){var l=c.toLowerCase();return CYR[l]!==undefined?CYR[l]:""});
     t=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
     if(lower)t=t.toLowerCase();
     t=t.replace(lower?/[^a-z0-9]+/g:/[^A-Za-z0-9]+/g,sep);
@@ -6799,7 +6887,7 @@ BUILDERS["slug-generator"]=function(body){
     }
     if(!t){fail(hasCjk
       ?"Could not build a slug: Chinese, Japanese, and Korean characters are not transliterated by this tool yet (Arabic and accented Latin are). Enter Latin letters or digits instead."
-      :"The text contains no letters or digits to build a slug from.");return}
+      :"The text contains no letters or digits this tool can transliterate (Latin, Arabic, and Cyrillic are supported).");return}
     $("#st",body).innerHTML=hasCjk
       ?statusBox("warn","Slug generated, but Chinese/Japanese/Korean characters were dropped \u2014 this tool does not transliterate them yet.")
       :"";
@@ -7968,6 +8056,8 @@ function bdCardCheck(raw){
   else if(((first2>=51&&first2<=55)||(first4>=2221&&first4<=2720))&&len===16)brand="Mastercard";
   else if((first2===34||first2===37)&&len===15)brand="American Express";
   else if((first4===6011||(first6>=622126&&first6<=622925)||(first3>=644&&first3<=649)||first2===65)&&(len===16||len===19))brand="Discover";
+  else if(first4>=3528&&first4<=3589&&len>=16&&len<=19)brand="JCB";
+  else if(([5018,5020,5038,5893,6304,6759].indexOf(first4)>-1||(first4>=6761&&first4<=6763))&&len>=12&&len<=19)brand="Maestro";
   var formatted;
   if(brand==="American Express"){
     formatted=digits.slice(0,4)+" "+digits.slice(4,10)+" "+digits.slice(10);
@@ -7976,13 +8066,13 @@ function bdCardCheck(raw){
   }
   var checks=[
     {label:"Contains only digits (spaces and hyphens allowed)",ok:true},
-    {label:"Length is 13–19 digits",ok:len>=13&&len<=19},
+    {label:"Length is 12–19 digits",ok:len>=12&&len<=19},
     {label:"Luhn check digit is correct",ok:luhn},
     {label:"Card brand recognized",ok:brand!=="Unknown"},
     {label:"Not a placeholder (repeated digit or leading zero)",ok:!/^(\d)\1+$/.test(digits)&&digits[0]!=="0"}
   ];
   var result={digits:digits,brand:brand,length:len,luhn:luhn,formatted:formatted,checks:checks};
-  if(len<13||len>19){result.error="Card number must be 13 to 19 digits long.";return result}
+  if(len<12||len>19){result.error="Card number must be 12 to 19 digits long.";return result}
   if(/^(\d)\1+$/.test(digits)||digits[0]==="0"){result.error="Invalid card number — a repeated-digit or leading-zero number is a placeholder, not a plausible card number.";return result}
   if(!luhn){result.error="Invalid card number — the check digit (Luhn) does not match.";return result}
   result.valid=true;
