@@ -8,8 +8,8 @@ Guidance for AI agents working in this repository. Read this before changing any
 
 ## Architecture
 
-- Homepage `index.html` is a single self-contained file that works offline (`file://` keeps hash routing).
-- Each tool also has a static page at `/<tool-id>/index.html` (97 pages) sharing `assets/app.css` and `assets/app.js`, with unique title/meta/canonical/OG/JSON-LD, an H1, About/How-to/Privacy content, FAQs with FAQPage JSON-LD, and related-tool links.
+- Homepage `index.html` inlines the shared core (helpers, registry, catalogue, search) and works offline for browsing (`file://` keeps hash routing); opening a tool lazy-loads `assets/tools/<id>.js` (and any `assets/lib-*.js` it needs) relative to the page, so the `assets/` folder must sit next to `index.html` — a missing file shows a clear error, never a blank tool.
+- Each tool also has a static page at `/<tool-id>/index.html` (97 pages) sharing `assets/app.css` and core `assets/app.js` (no tool builders; each builder lazy-loads from `assets/tools/<id>.js` on open), with unique title/meta/canonical/OG/JSON-LD, an H1, About/How-to/Privacy content, FAQs with FAQPage JSON-LD, and related-tool links.
 - Clean URLs only: `/jwt/`, never `/jwt/#jwt`. Legacy `/#jwt` redirects via `location.replace`. Clean-URL mode is gated to http(s) on developertools.cloud / www / localhost.
 - `sitemap.xml` lists 102 URLs (homepage + 97 tools + /privacy/ /about/ /contact/ /terms/). Keep it in sync when tools change.
 - Tabs order: All (default) → Most Popular → Encryption → remaining categories.

@@ -18,20 +18,22 @@ Live at https://developertools.cloud — open source under the MIT license.
 ## Run locally
 
 Open `index.html` — that's it. No build step, no server, no install.
-The homepage works offline; keep the `assets/` folder next to it so the
-few tools with lazily-loaded libraries (YAML, QR reader, barcode, bcrypt,
-Argon2, certificate decoder) can load them on first use.
+The homepage catalogue works offline; keep the `assets/` folder next to it
+so each tool can lazy-load its own builder (`assets/tools/<id>.js`) and any
+library it needs on first use — no page downloads all 97 tools.
 The per-tool pages (`/<tool-id>/`) load shared assets, so serve the folder
 over HTTP (any static server) if you want those pages to work locally too.
 
 ## Tech
 
-Static site, no backend. The homepage is one HTML file with its core code inline;
-each of the 97 tools also has its own indexable page (`/<tool-id>/`,
-e.g. `/regex/`, `/jwt/`) sharing cached `/assets/app.css` + `/assets/app.js`,
-so search engines can find every tool directly. Libraries (js-yaml, marked,
-DOMPurify, fast-xml-parser, jsQR, JsBarcode and more) are bundled locally —
-no CDN calls at runtime.
+Static site, no backend. The homepage is one HTML file with the shared core
+code inline; each of the 97 tools also has its own indexable page
+(`/<tool-id>/`, e.g. `/regex/`, `/jwt/`) sharing cached `/assets/app.css` +
+`/assets/app.js` (core only), so search engines can find every tool
+directly. Each tool's builder lives in `assets/tools/<id>.js` and loads on
+demand, as do libraries (js-yaml, marked, DOMPurify, fast-xml-parser, jsQR,
+JsBarcode and more) from `assets/lib-*.js` — all same-origin, no CDN calls
+at runtime.
 
 ## Contributing
 
