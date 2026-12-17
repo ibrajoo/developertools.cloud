@@ -2,21 +2,52 @@
 "use strict";
 function jsBeautify(src){
   var out=[],indent=0,line="",i=0,inStr=null,inLine=false,inBlock=false;
+  /* Track the previous significant token so a regex literal (whose
+     braces/semicolons must not be treated as code, e.g. /a{2,3}/) can
+     be told apart from a division operator. */
+  var prevSig="",prevWord="",curWord="",wordPrev="";
+  function note(c){
+    if(/[A-Za-z0-9_$]/.test(c)){if(!curWord)wordPrev=prevSig;curWord+=c;prevWord=curWord;prevSig=c}
+    else if(/\s/.test(c)){curWord=""}
+    else{prevSig=c;prevWord="";curWord=""}
+  }
+  function regexAllowed(){
+    if(prevWord)return wordPrev!=="."&&/^(return|typeof|case|in|of|new|delete|void|instanceof|do|else|throw|yield|await)$/.test(prevWord);
+    if(prevSig===""||"(,=:[!&|?{};+-*%<>^~".indexOf(prevSig)>-1)return true;
+    return false;
+  }
   function push(){var t=line.trim(); if(t)out.push("  ".repeat(Math.max(0,indent-(t.charAt(0)==="}"?1:0)))+t); line=""}
   while(i<src.length){
     var c=src[i],two=src.substr(i,2);
     if(inLine){line+=c; if(c==="\n"){inLine=false;push()} i++; continue}
     if(inBlock){line+=c; if(two==="*/"){line+="/";i+=2;inBlock=false} else i++; continue}
-    if(inStr){line+=c; if(c==="\\"){line+=src[i+1]||"";i+=2;continue} if(c===inStr)inStr=null; i++; continue}
+    if(inStr){line+=c; if(c==="\\"){line+=src[i+1]||"";i+=2;continue} if(c===inStr){inStr=null;prevSig=c;prevWord="";curWord=""} i++; continue}
     if(two==="//"){inLine=true;line+=c;i++;continue}
     if(two==="/*"){inBlock=true;line+=c;i++;continue}
     if(c==='"'||c==="'"||c==="`"){inStr=c;line+=c;i++;continue}
-    if(c==="{"){line+=c;push();indent++;i++;continue}
-    if(c==="}"){push();indent=Math.max(0,indent-1);line+="}";i++;
-      if(src[i]===";"||src[i]===","){line+=src[i];i++} push(); continue}
-    if(c===";"){line+=c;push();i++;continue}
-    if(c==="\n"){push();i++;continue}
-    line+=c;i++;
+    if(c==="/"&&regexAllowed()){
+      /* Copy the whole regex literal (character classes included)
+         verbatim so its braces never affect indentation. */
+      var inClass=false;
+      line+=c;i++;
+      while(i<src.length){
+        var rc=src[i];line+=rc;i++;
+        if(rc==="\\"){line+=src[i]||"";i++;continue}
+        if(rc==="\n")break;
+        if(rc==="[")inClass=true;
+        else if(rc==="]")inClass=false;
+        else if(rc==="/"&&!inClass)break;
+      }
+      while(i<src.length&&/[a-z]/i.test(src[i])){line+=src[i];i++}
+      prevSig="0";prevWord="";curWord="";
+      continue;
+    }
+    if(c==="{"){line+=c;push();indent++;note(c);i++;continue}
+    if(c==="}"){push();indent=Math.max(0,indent-1);line+="}";note(c);i++;
+      if(src[i]===";"||src[i]===","){line+=src[i];note(src[i]);i++} push(); continue}
+    if(c===";"){line+=c;push();note(c);i++;continue}
+    if(c==="\n"){push();note(c);i++;continue}
+    line+=c;note(c);i++;
   }
   push();
   return out.join("\n").replace(/\n{2,}/g,"\n");

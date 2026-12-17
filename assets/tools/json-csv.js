@@ -24,7 +24,12 @@ BUILDERS["json-csv"]=function(body){
       var keys=[]; arr.forEach(function(o){Object.keys(o).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k)})});
       if(!keys.length){fail("The objects have no keys, so there are no columns to write.");return}
       var rows=[keys]; arr.forEach(function(o){rows.push(keys.map(function(k){var v=o[k];return v!==null&&typeof v==="object"?JSON.stringify(v):v}))});
-      setOut("out",toCSV(rows));
+      /* Local CSV writer: fields containing a carriage return must be
+         quoted too, or parsers split the row at the CR. */
+      setOut("out",rows.map(function(r){return r.map(function(v){
+        v=v==null?"":String(v);
+        return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+      }).join(",")}).join("\n"));
       var warn=jsonWarningText(text);
       var summary="Converted: "+arr.length+" rows, "+keys.length+" columns ✓";
       $("#st").innerHTML=warn?statusBox("warn",summary+" "+warn):statusBox("ok",summary);

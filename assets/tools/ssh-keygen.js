@@ -11,13 +11,13 @@ BUILDERS["ssh-keygen"]=function(body){
   '<label class="flabel">Public key (OpenSSH authorized_keys format)</label>'+outPre("outPub")+
   '<div class="btnrow">'+
   '<button class="btn secondary" id="dlPub" type="button">Download .pub</button></div>'+
-  '<label class="flabel">Private key (PEM, PKCS#8, unencrypted)</label>'+outPre("outPriv")+
+  '<label class="flabel" id="privLabel">Private key (PEM, PKCS#8, unencrypted)</label>'+outPre("outPriv")+
   '<div class="btnrow">'+
   '<button class="btn secondary" id="dlPriv" type="button">Download private key</button></div>'+
   '<label class="flabel">Fingerprint (SHA-256)</label>'+outPre("outFp")+
   '<div class="btnrow"></div>'+
   bdNote("Keys are generated locally in your browser and never leave it.")+
-  bdNote("The private key is unencrypted (PKCS#8) — store it safely and never share it.")+
+  bdNote("The private key is unencrypted — store it safely and never share it. Ed25519 uses the OpenSSH private-key format (OpenSSH cannot load a PKCS#8 Ed25519 key); RSA and ECDSA use PKCS#8 PEM, which OpenSSH accepts.")+
   bdNote("Ed25519 needs a modern browser with WebCrypto Ed25519 support — if it fails, try RSA or ECDSA.");
   var lastType="Ed25519";
   function b64OfBytes(bytes){
@@ -77,6 +77,30 @@ BUILDERS["ssh-keygen"]=function(body){
     var point=concatBytes([new Uint8Array([4]),b64urlToBytes(jwk.x),b64urlToBytes(jwk.y)]);
     return {name:name,blob:concatBytes([sshString(textBytes(name)),sshString(textBytes(curve)),sshString(point)])};
   }
+  function pemWrap(header,bytes,lineLen){
+    var b64=b64OfBytes(bytes),lines=[];
+    for(var i=0;i<b64.length;i+=lineLen)lines.push(b64.slice(i,i+lineLen));
+    return "-----BEGIN "+header+"-----\n"+lines.join("\n")+"\n-----END "+header+"-----";
+  }
+  /* OpenSSH rejects PKCS#8 Ed25519 private keys ("invalid format"), so
+     Ed25519 is emitted in the unencrypted openssh-key-v1 format instead:
+     the PKCS#8 export ends with the 32-byte seed, and the private section
+     stores seed||public. RSA/ECDSA PKCS#8 is accepted by OpenSSH as-is. */
+  function opensshEd25519Pem(pkcs8,pubBlob,pubBytes){
+    var seed=pkcs8.subarray(pkcs8.length-32);
+    var check=randBytes(4);
+    var privParts=[check,check,sshString(textBytes("ssh-ed25519")),
+      sshString(pubBytes),sshString(concatBytes([seed,pubBytes])),sshString(new Uint8Array(0))];
+    var priv=concatBytes(privParts);
+    var padLen=(8-(priv.length%8))%8,pad=new Uint8Array(padLen);
+    for(var i=0;i<padLen;i++)pad[i]=i+1;
+    var one=new Uint8Array([0,0,0,1]);
+    var body=concatBytes([textBytes("openssh-key-v1\0"),
+      sshString(textBytes("none")),sshString(textBytes("none")),
+      sshString(new Uint8Array(0)),one,sshString(pubBlob),
+      sshString(concatBytes([priv,pad]))]);
+    return pemWrap("OPENSSH PRIVATE KEY",body,70);
+  }
   function clearOutputs(){setOut("outPub","");setOut("outPriv","");setOut("outFp","")}
   function generate(){
     var type=$("#type",body).value;
@@ -93,11 +117,13 @@ BUILDERS["ssh-keygen"]=function(body){
         crypto.subtle.exportKey("jwk",kp.publicKey)
       ]);
     }).then(function(res){
-      var pemBody=b64OfBytes(new Uint8Array(res[0]));
-      var lines=[];
-      for(var i=0;i<pemBody.length;i+=64)lines.push(pemBody.slice(i,i+64));
-      var pem="-----BEGIN PRIVATE KEY-----\n"+lines.join("\n")+"\n-----END PRIVATE KEY-----";
       var w=wireBlob(type,res[1]);
+      var pem=type==="Ed25519"
+        ?opensshEd25519Pem(new Uint8Array(res[0]),w.blob,b64urlToBytes(res[1].x))
+        :pemWrap("PRIVATE KEY",new Uint8Array(res[0]),64);
+      $("#privLabel",body).textContent=type==="Ed25519"
+        ?"Private key (OpenSSH format, unencrypted)"
+        :"Private key (PEM, PKCS#8, unencrypted)";
       return crypto.subtle.digest("SHA-256",w.blob).then(function(digest){
         var fp="SHA256:"+b64OfBytes(new Uint8Array(digest)).replace(/=+$/,"");
         lastType=type;

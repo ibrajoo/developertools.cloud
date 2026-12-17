@@ -78,8 +78,16 @@ BUILDERS["json-sql"]=function(body){
     var rendered=rows.map(function(row){
       return columns.map(function(col){return render(row[col])});
     });
-    setOut("out",baSqlGenerate(table,$("#dialect",body).value,columns,types,rendered,
-      $("#create",body).checked,$("#multi",body).checked));
+    var sql=baSqlGenerate(table,$("#dialect",body).value,columns,types,rendered,
+      $("#create",body).checked,$("#multi",body).checked);
+    /* Quote the table name in INSERT the same way CREATE TABLE does,
+       so reserved words (order, user, group) stay valid SQL. The table
+       name is validated to [A-Za-z0-9_] above, so this cannot misfire
+       on the statement lines baSqlGenerate emits. */
+    var quote=$("#dialect",body).value==="mysql"?"`":'"';
+    sql=sql.replace(new RegExp("^INSERT INTO "+table+" ","gm"),
+      "INSERT INTO "+quote+table+quote+" ");
+    setOut("out",sql);
     $("#st",body).innerHTML=statusBox("ok","Converted ✓ — "+rows.length+" row(s), "+columns.length+" column(s).");
   };
   baWireCopyDownload(body,"output.sql","text/plain");

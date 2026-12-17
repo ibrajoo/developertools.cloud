@@ -51,6 +51,9 @@ BUILDERS["md-table"]=function(body){
       for(var c=0;c<gridCols;c++)row.push(cells[r*gridCols+c].value);
       rows.push(row);
     }
+    /* Markdown tables need a header row; with the header option off,
+       emit a blank header so every grid row stays a data row. */
+    if(!$("#gridHeader",body).checked)rows.unshift(new Array(gridCols).fill(""));
     setOut("out",mdTableBuild(rows,$("#align",body).value));
     $("#st",body).innerHTML=statusBox("ok","Table generated ✓");
   };
@@ -65,6 +68,7 @@ BUILDERS["md-table"]=function(body){
         bbErr(body,"Row "+(i+1)+" has "+rows[i].length+" columns, expected "+rows[0].length+".");return;
       }
     }
+    if(!$("#csvHeader",body).checked)rows.unshift(new Array(rows[0].length).fill(""));
     setOut("out",mdTableBuild(rows,$("#align",body).value));
     $("#st",body).innerHTML=statusBox("ok","Converted ✓");
   };

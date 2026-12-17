@@ -69,7 +69,15 @@ BUILDERS["random-number"]=function(body){
       for(i=0;i<count;i++)nums.push(min+randUnit()*(max-min));
     }
     if($("#sort",body).checked)nums.sort(function(a,b){return a-b});
-    var lines=nums.map(function(n){return type==="dec"?n.toFixed(places):String(n)});
+    var lines=nums.map(function(n){
+      if(type!=="dec")return String(n);
+      var s=n.toFixed(places),step=Math.pow(10,-places);
+      /* Rounding must not push the displayed value outside [min, max):
+         e.g. 0.6 at 0 places in [0,1) would display as "1". */
+      if(parseFloat(s)>=max&&max-step>=min)s=(max-step).toFixed(places);
+      else if(parseFloat(s)<min&&min+step<max)s=(min+step).toFixed(places);
+      return s;
+    });
     $("#st",body).innerHTML="";
     setOut("out",lines.join("\n"));
     $("#summary",body).textContent="Generated "+count+" number(s) between "+min+" and "+max+".";

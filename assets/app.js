@@ -283,7 +283,7 @@ function parseCSVInfo(text){
 }
 function parseCSV(text){return parseCSVInfo(text).rows}
 function toCSV(rows){
-  return rows.map(function(r){return r.map(function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")}).join("\n");
+  return rows.map(function(r){return r.map(function(v){v=v==null?"":String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")}).join("\n");
 }
 /* ---------- simple YAML stringify (fallback + primary for JSON->YAML) ---------- */
 function yamlScalar(v){
@@ -1191,11 +1191,11 @@ function baSqlGenerate(table,dialect,columns,types,rows,includeCreate,multi){
   }
   var colList="("+columns.map(ident).join(", ")+")";
   if(multi){
-    statements.push("INSERT INTO "+table+" "+colList+" VALUES\n"+
+    statements.push("INSERT INTO "+ident(table)+" "+colList+" VALUES\n"+
       rows.map(function(row){return "  ("+row.join(", ")+")"}).join(",\n")+";");
   }else{
     statements.push(rows.map(function(row){
-      return "INSERT INTO "+table+" "+colList+" VALUES ("+row.join(", ")+");";
+      return "INSERT INTO "+ident(table)+" "+colList+" VALUES ("+row.join(", ")+");";
     }).join("\n"));
   }
   return statements.join("\n\n")+"\n";

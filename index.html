@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8wkLJJpq4MwwS+V5t1No1VN9cEvaEBMso/aDWdgyZfg=' 'sha256-qHOCeBnD1ayUK6+uM+x2Fpf46iU8mehNiucIyl4BJCM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-MnlCf99mJ3sOid0b2Vs9tCHDu4Bo3G6gQSIOnpz63eI=' 'sha256-8wkLJJpq4MwwS+V5t1No1VN9cEvaEBMso/aDWdgyZfg=' 'sha256-IHDl/GCE4u7MqZsr8k0qN9AmWMIJ3eumRb4hpOaGFDo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="97 free developer tools that run in your browser: JSON formatter, Base64 encoder, JWT decoder, regex tester, UUID and password generators, and more." />
@@ -1288,7 +1288,7 @@ function parseCSVInfo(text){
 }
 function parseCSV(text){return parseCSVInfo(text).rows}
 function toCSV(rows){
-  return rows.map(function(r){return r.map(function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")}).join("\n");
+  return rows.map(function(r){return r.map(function(v){v=v==null?"":String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")}).join("\n");
 }
 /* ---------- simple YAML stringify (fallback + primary for JSON->YAML) ---------- */
 function yamlScalar(v){
@@ -2196,11 +2196,11 @@ function baSqlGenerate(table,dialect,columns,types,rows,includeCreate,multi){
   }
   var colList="("+columns.map(ident).join(", ")+")";
   if(multi){
-    statements.push("INSERT INTO "+table+" "+colList+" VALUES\n"+
+    statements.push("INSERT INTO "+ident(table)+" "+colList+" VALUES\n"+
       rows.map(function(row){return "  ("+row.join(", ")+")"}).join(",\n")+";");
   }else{
     statements.push(rows.map(function(row){
-      return "INSERT INTO "+table+" "+colList+" VALUES ("+row.join(", ")+");";
+      return "INSERT INTO "+ident(table)+" "+colList+" VALUES ("+row.join(", ")+");";
     }).join("\n"));
   }
   return statements.join("\n\n")+"\n";
