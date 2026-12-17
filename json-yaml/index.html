@@ -127,7 +127,7 @@
   <div id="homeView" class="hidden">
     <div class="chips" id="catChips" role="group" aria-label="Tool categories"></div>
     <div id="catalog"></div>
-    <p class="noresults hidden" id="noResults" aria-live="polite">No tool matches your search.</p>
+    <p class="noresults hidden" id="noResults">No tool matches your search.</p>
   </div>
 
   <div id="toolView">
@@ -222,7 +222,7 @@ limits:
     <h3>How to use</h3>
     <p>Paste valid JSON into the Input box and click Convert to YAML. Review the indented result in the output area, then either Copy output to paste it elsewhere or Download .yaml to save it as a file.</p>
     <h3>Privacy</h3>
-    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after the page has loaded.</p>
+    <p>Your data never leaves your browser. Nothing you type, paste, or open in this tool is uploaded to a server, stored, or tracked — the site sets no cookies and uses no analytics, and the tool keeps working offline after it has loaded. This tool loads one extra same-origin library file the first time it is opened, so that first open needs a connection; after the library has loaded, it keeps working offline while the page stays open.</p>
     <h2>Frequently asked questions</h2>
     <h3>Will strings like yes, no, or 123 stay strings in YAML?</h3>
     <p>Yes. The converter quotes values that YAML parsers might otherwise read as booleans or numbers, so a string stays a string after conversion. This matters because YAML 1.1 treats words like yes and on as booleans, which silently changes config meaning if quoting is skipped.</p>
