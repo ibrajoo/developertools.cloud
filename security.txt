@@ -1,0 +1,4 @@
+Contact: mailto:contact@developertools.cloud
+Expires: 2027-12-16T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://developertools.cloud/.well-known/security.txt
